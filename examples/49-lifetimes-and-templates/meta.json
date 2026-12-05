@@ -1,0 +1,11 @@
+{
+  "id": "49",
+  "section": "2.2.11 Lifetimes and templates",
+  "kind": "cannot-express",
+  "circle": "declaration",
+  "ours": "rejects",
+  "our_error": "error: a field holding a raw pointer, reference or view is not allowed in Safe C++; store an owning type (std::string, std::vector, std::unique_ptr, std::shared_ptr) or an index",
+  "explanation": "Pair<T0+, T1+> invents a template lifetime parameter for each view it holds, so Pair<string_view, string_view> is a lifetime binder. The closest C++ instantiation is refused because a field holding a view is not allowed.",
+  "lost": "A generic aggregate that holds borrows, with lifetimes taken from its template arguments.",
+  "outcome": "cannot-express"
+}

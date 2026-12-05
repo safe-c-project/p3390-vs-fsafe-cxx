@@ -1,0 +1,11 @@
+{
+  "id": "74",
+  "section": "2.8.1 expression-outlives-constraint",
+  "kind": "cannot-express",
+  "circle": "not-code",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "A proposed expression-outlives-constraint, not implemented in Circle, that ties make_box's result to the lifetimes of the arguments that construct T. The closest C++ forwarding factory has no such constraint and is accepted; making a box that holds a borrow is refused by our ban on owners that hold borrows.",
+  "lost": "A constraint that relates a variadic factory's result lifetimes to the arguments it forwards.",
+  "outcome": "cannot-express"
+}

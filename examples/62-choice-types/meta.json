@@ -1,0 +1,11 @@
+{
+  "id": "62",
+  "section": "2.5 Choice types",
+  "kind": "cannot-express",
+  "circle": "accepts",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "Choice declarations with and without payloads, a default alternative, and choice initializers. The closest C++ (enum class and std::variant) is accepted, but enum class still converts from its underlying type and variant alternatives are named only by their types.",
+  "lost": "Named alternatives with no conversion to or from an integer, which is what makes exhaustive matching possible.",
+  "outcome": "cannot-express"
+}

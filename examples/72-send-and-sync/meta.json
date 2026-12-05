@@ -1,0 +1,11 @@
+{
+  "id": "72",
+  "section": "2.7 send and sync",
+  "kind": "cannot-express",
+  "circle": "declaration",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "std2::mutex<T> is send and sync when T is send. Our closest form is a generic monitor class shared through std::shared_ptr with a std::jthread, which is accepted; the monitor rule does not depend on T, and a type with thread affinity cannot say so.",
+  "lost": "Thread-safety properties of a wrapper that follow from its element type.",
+  "outcome": "cannot-express"
+}

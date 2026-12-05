@@ -1,0 +1,11 @@
+{
+  "id": "44",
+  "section": "2.2.8 Lifetime parameters",
+  "kind": "not-code",
+  "circle": "not-code",
+  "ours": "n/a",
+  "our_error": "",
+  "explanation": "Pseudo-MIR for example 43 showing the loans and the constraint from the where-clause; not a program.",
+  "lost": "",
+  "outcome": "not-code"
+}

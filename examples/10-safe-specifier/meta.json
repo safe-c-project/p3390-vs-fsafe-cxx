@@ -1,0 +1,11 @@
+{
+  "id": "10",
+  "section": "2.1.1 safe-specifier",
+  "kind": "cannot-express",
+  "circle": "declaration",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "Circle makes `safe` part of a function type, like noexcept. We have no safe-specifier: every function in a -fsafe-cxx file is checked and __unsafe marks a declaration, not a type, so F2 and F4 can only be written as F1 and F3.",
+  "lost": "A function type that says whether its target is checked.",
+  "outcome": "cannot-express"
+}

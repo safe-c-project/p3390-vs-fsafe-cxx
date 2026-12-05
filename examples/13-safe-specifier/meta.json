@@ -1,0 +1,11 @@
+{
+  "id": "13",
+  "section": "2.1.1 safe-specifier",
+  "kind": "cannot-express",
+  "circle": "rejects",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "Circle constrains spawn with requires(safe(f(args...))), so the call that selects the unsafe operator() overload is refused. We have no safe-operator, so the constraint cannot be stated and both calls compile.",
+  "lost": "Asking at compile time whether a call is checked, so a template can require a checked callable.",
+  "outcome": "cannot-express"
+}

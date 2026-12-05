@@ -1,0 +1,11 @@
+{
+  "id": "19",
+  "section": "2.1.3 The unsafe type qualifier",
+  "kind": "cannot-express",
+  "circle": "accepts",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "Inside Vec<unsafe String>::emplace_back, T(obj...) may call the unsafe constructor because T is unsafe-qualified. We accept the closest code too, but only because __unsafe functions need no marker anywhere, not because of a qualifier.",
+  "lost": "An unsafe qualifier that flows through a template so its body may call the type's unchecked operations.",
+  "outcome": "cannot-express"
+}

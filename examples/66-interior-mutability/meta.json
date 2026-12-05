@@ -1,0 +1,11 @@
+{
+  "id": "66",
+  "section": "2.6 Interior mutability",
+  "kind": "cannot-express",
+  "circle": "declaration",
+  "ours": "rejects",
+  "our_error": "error: const_cast is not allowed in Safe C++; take a non-const reference in the first place",
+  "explanation": "unsafe_cell::get strips const so that types with interior mutability can be built on it. The closest C++ needs const_cast and &t_, both refused.",
+  "lost": "Interior mutability: changing an object through a const borrow, as the base for cell, ref_cell and mutex.",
+  "outcome": "cannot-express"
+}

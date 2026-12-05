@@ -1,0 +1,11 @@
+{
+  "id": "12",
+  "section": "2.1.1 safe-specifier",
+  "kind": "cannot-express",
+  "circle": "declaration",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "Circle lets a function pointer conversion drop `safe` but never add it. Only the noexcept half of the asserts can be written in C++; a pointer to an __unsafe function converts to the same pointer type as a checked one and is called from checked code without complaint.",
+  "lost": "Refusing to convert a pointer to an unchecked function into a pointer type that promises a checked one.",
+  "outcome": "cannot-express"
+}

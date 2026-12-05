@@ -1,0 +1,11 @@
+{
+  "id": "77",
+  "section": "3 Post-submission developments",
+  "kind": "not-code",
+  "circle": "not-code",
+  "ours": "n/a",
+  "our_error": "",
+  "explanation": "Pseudo-code showing how is_same<int^, int^> would be rewritten with invented lifetime placeholders (/#T0); not valid code.",
+  "lost": "",
+  "outcome": "not-code"
+}

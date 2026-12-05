@@ -1,0 +1,11 @@
+{
+  "id": "73",
+  "section": "2.7 send and sync",
+  "kind": "cannot-express",
+  "circle": "declaration",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "std2::thread's constructor requires F and Args to be send and to outlive /static. A library cannot state that in C++; our checker applies a fixed rule to std::jthread (a thread receives only what it owns), so a thread given an owned string is accepted and one given a reference to a local is refused.",
+  "lost": "A library-declared send and outlives-static requirement; ours is built into the checker for std::jthread only.",
+  "outcome": "cannot-express"
+}

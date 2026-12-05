@@ -1,0 +1,11 @@
+{
+  "id": "41",
+  "section": "2.2.8 Lifetime parameters",
+  "kind": "cannot-express",
+  "circle": "declaration",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "F2 carries an outlives-constraint `a : b` between its two parameter lifetimes. We have no lifetime parameters, so the closest type is void(int&, int&) with the constraint dropped; it is accepted (a call through an F2 pointer would be refused, as in 39).",
+  "lost": "An outlives-constraint between two parameter lifetimes.",
+  "outcome": "cannot-express"
+}

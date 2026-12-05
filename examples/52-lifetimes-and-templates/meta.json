@@ -1,0 +1,11 @@
+{
+  "id": "52",
+  "section": "2.2.11 Lifetimes and templates",
+  "kind": "cannot-express",
+  "circle": "not-code",
+  "ours": "rejects",
+  "our_error": "error: a variable whose type holds a borrow inside a class is not allowed in Safe C++; keep the reference, view or iterator in a variable of its own",
+  "explanation": "A proposed design that Circle does not implement: int^/_ binds a placeholder lifetime that type traits can see, and T/0 strips it. C++ references carry no lifetime, so only the unbound half can be written; we refuse even that, because Obj<int&> obj2 counts as a class holding a borrow although Obj has no fields.",
+  "lost": "Telling a type trait whether a borrow type carries a bound lifetime.",
+  "outcome": "cannot-express"
+}

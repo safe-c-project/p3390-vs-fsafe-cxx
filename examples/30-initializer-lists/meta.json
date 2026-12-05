@@ -1,0 +1,11 @@
+{
+  "id": "30",
+  "section": "2.2.3 Initializer lists",
+  "kind": "rewrite",
+  "circle": "accepts",
+  "ours": "rejects",
+  "our_error": "error: a variable whose type holds a borrow inside a class is not allowed in Safe C++; keep the reference, view or iterator in a variable of its own",
+  "explanation": "This excerpt of 29 assigns braced lists to std::initializer_list variables, whose backing arrays die at the end of each statement. Circle compiles this legacy code unchecked; we refuse it by the ban on variables of a class type that holds a borrow (initializer_list<string_view>), not by tracking the dead backing array.",
+  "lost": "",
+  "outcome": "catches-legacy-bug"
+}

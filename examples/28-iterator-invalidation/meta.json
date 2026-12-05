@@ -1,0 +1,11 @@
+{
+  "id": "28",
+  "section": "2.2.2 Iterator invalidation",
+  "kind": "cannot-express",
+  "circle": "declaration",
+  "ours": "rejects",
+  "our_error": "error: a field holding a raw pointer, reference or view is not allowed in Safe C++; store an owning type (std::string, std::vector, std::unique_ptr, std::shared_ptr) or an index",
+  "explanation": "std2::vector::push_back grows raw storage and writes the element with __rel_write. The closest C++ container owns a raw T* buffer, and a field holding a raw pointer is refused, so such a container cannot be declared in a -fsafe-cxx file even with __unsafe methods.",
+  "lost": "A container that owns raw storage, written in checked code with unsafe internals.",
+  "outcome": "cannot-express"
+}

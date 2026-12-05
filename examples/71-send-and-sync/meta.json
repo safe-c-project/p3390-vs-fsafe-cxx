@@ -1,0 +1,11 @@
+{
+  "id": "71",
+  "section": "2.7 send and sync",
+  "kind": "cannot-express",
+  "circle": "declaration",
+  "ours": "rejects",
+  "our_error": "error: a 'mutable' field is not allowed in Safe C++; const methods must not change the object",
+  "explanation": "std2::cell gives get/set through a const borrow and is declared sync(false). The closest C++ uses a mutable member behind const methods, which is refused.",
+  "lost": "Single-threaded interior mutability, marked so it cannot be shared across threads.",
+  "outcome": "cannot-express"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "64",
+  "section": "2.5.1 Pattern matching",
+  "kind": "cannot-express",
+  "circle": "accepts",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "A match with value, range, variant-type, structured-binding, guard and wildcard patterns; removing the wildcard is an exhaustiveness error. The closest C++ switches on std::variant::index() with checked std::get and is accepted, but nothing checks exhaustiveness and every pattern is spelled out by hand.",
+  "lost": "Pattern matching with compile-time exhaustiveness checking.",
+  "outcome": "cannot-express"
+}

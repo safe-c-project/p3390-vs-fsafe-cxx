@@ -1,0 +1,11 @@
+{
+  "id": "27",
+  "section": "2.2.2 Iterator invalidation",
+  "kind": "cannot-express",
+  "circle": "declaration",
+  "ours": "rejects",
+  "our_error": "error: two fields of a view class borrowing one argument is not allowed in Safe C++; take each borrow as its own parameter",
+  "explanation": "slice_iterator keeps raw begin and end pointers into a slice and yields borrows tied to it. The closest C++ view class with two pointer fields from one span is refused, and a version that holds a span and advances it is refused too (a view class may not change what it borrows).",
+  "lost": "A stateful iterator that advances through a borrowed slice and yields borrows tied to that slice.",
+  "outcome": "cannot-express"
+}

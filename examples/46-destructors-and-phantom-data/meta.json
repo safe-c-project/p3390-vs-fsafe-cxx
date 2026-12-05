@@ -1,0 +1,11 @@
+{
+  "id": "46",
+  "section": "2.2.9 Destructors and phantom data",
+  "kind": "cannot-express",
+  "circle": "declaration",
+  "ours": "rejects",
+  "our_error": "error: a field holding a raw pointer, reference or view is not allowed in Safe C++; store an owning type (std::string, std::vector, std::unique_ptr, std::shared_ptr) or an index",
+  "explanation": "Vec holds its elements behind T* and declares `T __phantom_data` so the drop check knows its destructor may use T. C++ has no phantom member, and the closest container is refused anyway because a field holding a raw pointer is not allowed.",
+  "lost": "Phantom data that tells the drop check what a container's destructor may touch.",
+  "outcome": "cannot-express"
+}

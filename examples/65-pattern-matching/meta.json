@@ -1,0 +1,11 @@
+{
+  "id": "65",
+  "section": "2.5.1 Pattern matching",
+  "kind": "cannot-express",
+  "circle": "accepts",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "Choice member functions use the concise match(*self; .i8 | .i16 ...) form. The closest C++ wraps std::variant in a struct and tests holds_alternative; it is accepted.",
+  "lost": "A concise pattern test over named alternatives, checked against the choice's declared alternatives.",
+  "outcome": "cannot-express"
+}

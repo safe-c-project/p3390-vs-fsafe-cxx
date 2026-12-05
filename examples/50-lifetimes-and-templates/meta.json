@@ -1,0 +1,11 @@
+{
+  "id": "50",
+  "section": "2.2.11 Lifetimes and templates",
+  "kind": "not-code",
+  "circle": "not-code",
+  "ours": "n/a",
+  "our_error": "",
+  "explanation": "Illustration of the specialization the compiler invents (Pair/(T0.0.0, T1.0.0)); not valid code in either language.",
+  "lost": "",
+  "outcome": "not-code"
+}

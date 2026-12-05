@@ -1,0 +1,11 @@
+{
+  "id": "39",
+  "section": "2.2.8 Lifetime parameters",
+  "kind": "cannot-express",
+  "circle": "declaration",
+  "ours": "rejects",
+  "our_error": "error: a call through a function pointer that passes or returns a borrow is not allowed in Safe C++; call the function by name, or pass a lambda to a template",
+  "explanation": "f1/(a, b) takes two borrows with independent lifetimes, both on a declaration and on a function type. Our default for reference parameters already gives each its own lifetime, so f1 called by name is fine, but a call through the F1 function pointer is refused because our function types carry no lifetimes.",
+  "lost": "A function type whose borrow parameters carry lifetimes, so the function can be called through a pointer.",
+  "outcome": "cannot-express"
+}

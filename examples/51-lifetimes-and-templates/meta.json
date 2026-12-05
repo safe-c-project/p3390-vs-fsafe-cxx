@@ -1,0 +1,11 @@
+{
+  "id": "51",
+  "section": "2.2.11 Lifetimes and templates",
+  "kind": "rewrite",
+  "circle": "declaration",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "The ordinary is_same definition, which must say true for is_same<string_view, string_view>. It is plain C++ with no lifetime in the types, and the assertion is accepted.",
+  "lost": "",
+  "outcome": "rewritten"
+}

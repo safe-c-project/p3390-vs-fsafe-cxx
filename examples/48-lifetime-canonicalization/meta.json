@@ -1,0 +1,11 @@
+{
+  "id": "48",
+  "section": "2.2.10 Lifetime canonicalization",
+  "kind": "cannot-express",
+  "circle": "accepts",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "Lifetime parameters and outlives-constraints are part of a function type, so F1 != F2 and F2 != F4, while F2 == F3 and F4 == F5 after canonicalization. Without lifetimes in the type all five aliases are the same type; the closest program asserts that and is accepted.",
+  "lost": "Function types that differ by their lifetime parameters and outlives-constraints.",
+  "outcome": "cannot-express"
+}

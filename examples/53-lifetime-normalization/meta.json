@@ -1,0 +1,11 @@
+{
+  "id": "53",
+  "section": "2.2.12 Lifetime normalization",
+  "kind": "cannot-express",
+  "circle": "declaration",
+  "ours": "rejects",
+  "our_error": "error: taking the address of an object is not allowed in Safe C++; use a reference",
+  "explanation": "func/(where T1:static, T2:T3) constrains the lifetimes inside its type arguments, and normalization rebuilds the constraint per specialization. The closest C++ template has no such constraint; &func<...> is refused only by our ban on taking addresses (it applies to functions too), and the same pointer formed without & is accepted.",
+  "lost": "Outlives-constraints on type parameters, such as requiring that a type argument holds no borrow of the stack.",
+  "outcome": "cannot-express"
+}

@@ -1,0 +1,1 @@
+using F2 = void/(a, b where a : b)(int^/a x, int^/b y) safe;

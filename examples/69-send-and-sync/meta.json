@@ -1,0 +1,11 @@
+{
+  "id": "69",
+  "section": "2.7 send and sync",
+  "kind": "cannot-express",
+  "circle": "declaration",
+  "ours": "rejects",
+  "our_error": "error: a field holding a raw pointer, reference or view is not allowed in Safe C++; store an owning type (std::string, std::vector, std::unique_ptr, std::shared_ptr) or an index",
+  "explanation": "std2::rc, a non-atomic reference-counted pointer, is declared send(false) so it cannot cross threads. C++ has no send marker and no non-atomic shared owner, and a user-written rc is refused because it needs raw pointer fields.",
+  "lost": "A per-type marker that keeps a type from being sent to another thread.",
+  "outcome": "cannot-express"
+}

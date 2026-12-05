@@ -1,0 +1,11 @@
+{
+  "id": "42",
+  "section": "2.2.8 Lifetime parameters",
+  "kind": "cannot-express",
+  "circle": "declaration",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "A function template with `where a : b` on its two borrow parameters. The closest C++ template drops the where-clause and is accepted; example 43 already shows the call.",
+  "lost": "An outlives-constraint between two parameter lifetimes of a template.",
+  "outcome": "cannot-express"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "20",
+  "section": "2.1.4 unsafe subscripts",
+  "kind": "rewrite",
+  "circle": "accepts",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "Circle's `[i; unsafe]` skips the bounds check on one subscript of an array, slice or vector. Our form is an __unsafe function that indexes data() directly; the escape covers the whole function, not a single subscript.",
+  "lost": "",
+  "outcome": "rewritten"
+}

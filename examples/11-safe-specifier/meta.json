@@ -1,0 +1,11 @@
+{
+  "id": "11",
+  "section": "2.1.1 safe-specifier",
+  "kind": "cannot-express",
+  "circle": "declaration",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "In Circle, function types that differ only in `safe` compare different. Our closest program shows the opposite: a checked function and an __unsafe one have the same type, and the static_assert that says so is accepted.",
+  "lost": "Telling checked and unchecked functions apart by type.",
+  "outcome": "cannot-express"
+}

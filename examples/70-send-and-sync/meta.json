@@ -1,0 +1,11 @@
+{
+  "id": "70",
+  "section": "2.7 send and sync",
+  "kind": "cannot-express",
+  "circle": "declaration",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "std2::arc is send and sync exactly when T is both, and gives out only const borrows. The closest C++, std::shared_ptr<const T> passed to a std::jthread, is accepted by our fixed thread rule (a shared_ptr<T> that is changed is refused).",
+  "lost": "Thread-safety properties that a type declares and that follow from its template arguments.",
+  "outcome": "cannot-express"
+}

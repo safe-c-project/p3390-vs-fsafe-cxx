@@ -1,0 +1,11 @@
+{
+  "id": "56",
+  "section": "2.3 Explicit mutation",
+  "kind": "not-code",
+  "circle": "not-code",
+  "ours": "n/a",
+  "our_error": "",
+  "explanation": "Syntax table comparing Rust and Circle borrow operators at a call site; no program. The call-site marking of mutable borrows it describes is compared in 54, 55 and 57.",
+  "lost": "",
+  "outcome": "not-code"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "18",
+  "section": "2.1.3 The unsafe type qualifier",
+  "kind": "cannot-express",
+  "circle": "rejects",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "Circle refuses direct construction String(\"A string\") in safe code because the type being initialized is not unsafe-qualified. We have neither the qualifier nor a call-site marker, so the same call is accepted.",
+  "lost": "Refusing a direct call to an unsafe constructor from checked code when no unsafe token covers it.",
+  "outcome": "cannot-express"
+}

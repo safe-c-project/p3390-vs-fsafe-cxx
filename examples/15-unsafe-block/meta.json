@@ -1,0 +1,11 @@
+{
+  "id": "15",
+  "section": "2.1.2 unsafe-block",
+  "kind": "cannot-express",
+  "circle": "accepts",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "Circle requires an `unsafe` token on a mem-initializer, an if-condition or a match-body that calls an unsafe function. Our __unsafe functions are called with no call-site marker, so the closest code is the same program without the tokens, and it is accepted.",
+  "lost": "A marker at each call to an unchecked function, so every such call is visible where it is made.",
+  "outcome": "cannot-express"
+}

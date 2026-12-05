@@ -1,0 +1,11 @@
+{
+  "id": "40",
+  "section": "2.2.8 Lifetime parameters",
+  "kind": "rewrite",
+  "circle": "declaration",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "basic_string_view/(a) declares a class that binds a lifetime. Our form is a [[gsl::Pointer]] view class, which the checker tracks like a string_view; the declaration and a use are accepted.",
+  "lost": "",
+  "outcome": "rewritten"
+}

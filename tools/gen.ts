@@ -28,7 +28,7 @@ const OUTCOME: Record<string, string> = {
   "stricter": "we reject at compile time what Circle stops at run time",
   "catches-legacy-bug": "we reject a bug Circle compiles unchecked (legacy code)",
   "rewritten": "expressed differently, same verdict",
-  "rewritten-differs": "expressed differently, verdict differs",
+  "rewritten-differs": "expressed differently, we reject safe code",
   "cannot-express": "no -fsafe-cxx form",
   "not-code": "not a program",
   "accepts-memory-error": "we accept a memory error",
@@ -77,6 +77,12 @@ for (const d of readdirSync("examples").sort()) {
     if (f === "ours.cpp") {
       const want = m.ours;
       if (want === "traps") verdict = runTrap(dir, f);
+      // A rejection only counts if the file is valid C++ without the flag.
+      if (c.verdict === "rejects" &&
+          spawnSync(CXX, [...flags, "-D__unsafe=", "-fsyntax-only", f], { cwd: dir }).status !== 0) {
+        failures++;
+        console.log(`FAIL ${d}: ours.cpp is not valid C++ without -fsafe-cxx`);
+      }
       if (want !== "n/a" && verdict !== want) {
         failures++;
         console.log(`FAIL ${d}: meta says ${want}, compiler ${verdict}`);

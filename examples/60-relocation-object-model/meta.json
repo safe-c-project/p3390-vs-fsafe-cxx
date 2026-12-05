@@ -1,0 +1,11 @@
+{
+  "id": "60",
+  "section": "2.4 Relocation object model",
+  "kind": "cannot-express",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "error: a mutable global or static variable is not allowed in Safe C++; pass it as a parameter, or make it const",
+  "explanation": "rel refuses to relocate out of a tuple element reached through get, a runtime array subscript, and a global's subobject, since none is an owned place. std::move leaves a valid object, so C++ has nothing to refuse in the first two and we accept them; our only error is the ban on a mutable global, which Circle's non-safe main here does not apply.",
+  "lost": "Relocation, a move that ends the source object, with errors when the source is not an owned place.",
+  "outcome": "cannot-express"
+}

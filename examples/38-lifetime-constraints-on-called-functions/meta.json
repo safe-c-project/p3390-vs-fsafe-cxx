@@ -1,0 +1,11 @@
+{
+  "id": "38",
+  "section": "2.2.7 Lifetime constraints on called functions",
+  "kind": "not-code",
+  "circle": "not-code",
+  "ours": "n/a",
+  "our_error": "",
+  "explanation": "Annotated MIR for example 37 with loans and outlives-constraints; not a program.",
+  "lost": "",
+  "outcome": "not-code"
+}
