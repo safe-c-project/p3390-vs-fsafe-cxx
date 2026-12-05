@@ -8,9 +8,9 @@ From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs
 
 **Result:** no -fsafe-cxx form.
 
-std2::mutex<T> owns T and a lock; lock() returns a guard whose borrow() hands out T^ that cannot outlive the guard, and the guard unlocks in its destructor. The closest C++ is refused several ways: a class nested in a monitor, a reference field in the guard, a monitor method returning a borrow.
+std2::mutex<T> owns T and a lock; lock() returns a guard whose borrow() hands out T^ that cannot outlive the guard, and the guard unlocks in its destructor. The closest C++ is refused several ways: a class nested in a monitor, a reference field in the guard, a monitor method returning a borrow. A generic MutexProtected<T> that passes the data to a callback under the lock is accepted, and a borrow leaking out of the callback is refused (example T1).
 
-**What Circle can say that -fsafe-cxx cannot:** A generic mutex<T> whose guard lends out the data for exactly as long as the lock is held; we offer only hand-written monitor classes.
+**What Circle can say that -fsafe-cxx cannot:** A guard object that lends out the data for exactly as long as the lock is held. A generic mutex<T> does work, but it hands the data to a callback instead (see example T1).
 
 ## Circle (from the proposal)
 

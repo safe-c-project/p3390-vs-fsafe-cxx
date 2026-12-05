@@ -27,11 +27,11 @@ both verdicts and the real compiler output.
 | we reject safe code | 4 |
 | we reject at compile time what Circle stops at run time | 1 |
 | we reject a bug Circle compiles unchecked (legacy code) | 3 |
-| expressed differently, same verdict | 5 |
+| expressed differently, same verdict | 6 |
 | expressed differently, we reject safe code | 3 |
 | no -fsafe-cxx form | 33 |
 | not a program | 6 |
-| **Total** | **77** |
+| **Total** | **78** |
 
 Memory errors -fsafe-cxx accepts: **0**.
 
@@ -63,7 +63,7 @@ Memory errors -fsafe-cxx accepts: **0**.
 - [64](examples/64-pattern-matching): Pattern matching with compile-time exhaustiveness checking.
 - [65](examples/65-pattern-matching): A concise pattern test over named alternatives, checked against the choice's declared alternatives.
 - [66](examples/66-interior-mutability): Interior mutability: changing an object through a const borrow, as the base for cell, ref_cell and mutex.
-- [67](examples/67-interior-mutability): A generic mutex<T> whose guard lends out the data for exactly as long as the lock is held; we offer only hand-written monitor classes.
+- [67](examples/67-interior-mutability): A guard object that lends out the data for exactly as long as the lock is held. A generic mutex<T> does work, but it hands the data to a callback instead (see example T1).
 - [69](examples/69-send-and-sync): A per-type marker that keeps a type from being sent to another thread.
 - [70](examples/70-send-and-sync): Thread-safety properties that a type declares and that follow from its template arguments.
 - [71](examples/71-send-and-sync): Single-threaded interior mutability, marked so it cannot be shared across threads.
@@ -152,6 +152,7 @@ Memory errors -fsafe-cxx accepts: **0**.
 | [75](examples/75-non-static-member-functions-with-lifetim) | 2.8.3 Non-static member functions with lifetimes | declaration | rejects | expressed differently, we reject safe code |
 | [76](examples/76-relocation-out-of-references) | 2.8.4 Relocation out of references | rejects | rejects | we reject safe code |
 | [77](examples/77-post-submission-developments) | 3 Post-submission developments | not-code | n/a | not a program |
+| [T1](examples/T1-fearless-concurrency-tweet) | Fearless concurrency (Sean Baxter on X, 12 April 2024) | accepts | accepts | expressed differently, same verdict |
 
 ## Run it
 
