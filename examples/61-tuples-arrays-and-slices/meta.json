@@ -1,0 +1,11 @@
+{
+  "id": "61",
+  "section": "2.4.1 Tuples, arrays and slices",
+  "kind": "port",
+  "circle": "accepts",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "Nested tuples built from values and one field read out; std::tuple stands in for first-class tuples.",
+  "lost": "",
+  "outcome": "agrees"
+}

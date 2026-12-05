@@ -1,0 +1,11 @@
+{
+  "id": "03",
+  "section": "1.5.2 Type safety",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "'p' is used after it was moved from; assign it a new value first",
+  "explanation": "box -> unique_ptr<std::string> (string_view element would hit the unrelated borrow-in-class ban); both Circle errors reported: use after move and deref of a maybe-null p.",
+  "lost": "",
+  "outcome": "agrees"
+}

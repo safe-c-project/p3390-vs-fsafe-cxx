@@ -1,0 +1,11 @@
+{
+  "id": "08",
+  "section": "1.5.4 Runtime checks",
+  "kind": "port",
+  "circle": "panics",
+  "ours": "traps",
+  "our_error": "",
+  "explanation": "out-of-bounds vector subscript; hardened libc++ traps, exit 133.",
+  "lost": "",
+  "outcome": "agrees"
+}

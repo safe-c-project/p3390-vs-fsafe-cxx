@@ -1,0 +1,104 @@
+# 76. 2.8.4 Relocation out of references
+
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.8.4 Relocation out of references.
+
+| | Circle | -fsafe-cxx |
+|---|---|---|
+| Verdict | rejects | rejects |
+
+**Result:** we reject safe code.
+
+Swap by moving out of a reference and back; safe in C++; Circle refuses relocation out of a reference, we refuse only the name swap (renamed copy ours-renamed.cpp is accepted and correct), so the verdicts agree for unrelated reasons.
+
+## Circle (from the proposal)
+
+```cpp
+template<typename T>
+void swap(T^ a, T^ b) safe {
+  T tmp = rel *a;
+  *a = rel *b;
+  *b = rel tmp;
+}
+```
+
+## Variant ours-renamed.cpp (accepts)
+
+```cpp
+// Example 76: swap_vals by moving out of one reference and back in before returning.
+#include <string>
+#include <utility>
+
+template <typename T> void swap_vals(T &a, T &b) {
+  T tmp = std::move(a);
+  a = std::move(b);
+  b = std::move(tmp);
+}
+
+int main() {
+  std::string a = "a", b = "b";
+  ::swap_vals(a, b);
+  return a == "b" && b == "a" ? 0 : 1;
+}
+```
+
+## -fsafe-cxx version (rejects)
+
+```cpp
+// Example 76: swap by moving out of one reference and back in before returning.
+#include <string>
+#include <utility>
+
+template <typename T> void swap(T &a, T &b) {
+  T tmp = std::move(a);
+  a = std::move(b);
+  b = std::move(tmp);
+}
+
+int main() {
+  std::string a = "a", b = "b";
+  ::swap(a, b);
+  return a == "b" && b == "a" ? 0 : 1;
+}
+```
+
+Compiler output:
+
+```text
+ours.cpp:5:28: error: a swap, iter_swap or iter_move of our own is not allowed in Safe C++; the library calls it with an object and itself; use the standard one, which moves member by member
+    5 | template <typename T> void swap(T &a, T &b) {
+      |                            ^
+ours.cpp:13:5: note: in instantiation of function template specialization 'swap<std::string>' requested here
+   13 |   ::swap(a, b);
+      |     ^
+1 error generated.
+```
+
+## Diff
+
+```diff
+--- circle.cxx
++++ ours.cpp
+@@ -1,6 +1,15 @@
+-template<typename T>
+-void swap(T^ a, T^ b) safe {
+-  T tmp = rel *a;
+-  *a = rel *b;
+-  *b = rel tmp;
+-}
+\ No newline at end of file
++// Example 76: swap by moving out of one reference and back in before returning.
++#include <string>
++#include <utility>
++
++template <typename T> void swap(T &a, T &b) {
++  T tmp = std::move(a);
++  a = std::move(b);
++  b = std::move(tmp);
++}
++
++int main() {
++  std::string a = "a", b = "b";
++  ::swap(a, b);
++  return a == "b" && b == "a" ? 0 : 1;
++}
+```

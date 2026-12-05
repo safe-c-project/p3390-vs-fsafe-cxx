@@ -1,0 +1,11 @@
+{
+  "id": "22",
+  "section": "2.2.1 Use-after-free",
+  "kind": "port",
+  "circle": "accepts",
+  "ours": "rejects",
+  "our_error": "temporary object does not live long enough [-Werror,-Wlifetime-safety-use-after-scope]",
+  "explanation": "legacy C++ that Circle compiles unchecked by design (prints garbage); we reject the real dangling view; Circle safe form is 23.",
+  "lost": "",
+  "outcome": "catches-legacy-bug"
+}

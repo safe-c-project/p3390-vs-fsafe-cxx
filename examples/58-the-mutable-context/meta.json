@@ -1,0 +1,11 @@
+{
+  "id": "58",
+  "section": "2.3.1 The mutable context",
+  "kind": "port",
+  "circle": "accepts",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "Shared borrow into B stays live across A[B[0]] += 1; no borrow error; run traps (exit 133) on the empty-vector bounds check, as in 57.",
+  "lost": "",
+  "outcome": "agrees"
+}

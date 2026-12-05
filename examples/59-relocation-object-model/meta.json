@@ -1,0 +1,11 @@
+{
+  "id": "59",
+  "section": "2.4 Relocation object model",
+  "kind": "port",
+  "circle": "accepts",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "Initialize, append, move out of, copy and print a string; moved-from s is not used again (std::puts stands in for println).",
+  "lost": "",
+  "outcome": "agrees"
+}

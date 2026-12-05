@@ -1,0 +1,11 @@
+{
+  "id": "02",
+  "section": "1.5.1 Lifetime safety",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "local variable 's2' does not live long enough [-Werror,-Wlifetime-safety-use-after-scope]",
+  "explanation": "vector<string_view> keeps a view of an inner-scope string used after it dies.",
+  "lost": "",
+  "outcome": "agrees"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "33",
+  "section": "2.2.4 Scope and liveness",
+  "kind": "port",
+  "circle": "accepts",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "liveness illustration with no borrows.",
+  "lost": "",
+  "outcome": "agrees"
+}

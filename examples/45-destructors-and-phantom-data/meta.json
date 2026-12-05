@@ -1,0 +1,11 @@
+{
+  "id": "45",
+  "section": "2.2.9 Destructors and phantom data",
+  "kind": "port",
+  "circle": "accepts",
+  "ours": "rejects",
+  "our_error": "a variable whose type holds a borrow inside a class is not allowed in Safe C++; keep the reference, view or iterator in a variable of its own",
+  "explanation": "Vector of borrows outlives its referent but is only destroyed, which is safe; we refuse any container element that holds a borrow, so this is a by-design false positive (string_view stands in for const int^).",
+  "lost": "",
+  "outcome": "false-positive"
+}

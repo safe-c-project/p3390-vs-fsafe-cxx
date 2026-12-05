@@ -1,0 +1,11 @@
+{
+  "id": "36",
+  "section": "2.2.6 Lifetime error reporting",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "this points into 's', which a later call may move or free before this is used",
+  "explanation": "view into s, s assigned, view used; our message says \"this\" where it should name view.",
+  "lost": "",
+  "outcome": "agrees"
+}

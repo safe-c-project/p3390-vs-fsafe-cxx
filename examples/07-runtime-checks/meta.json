@@ -1,0 +1,11 @@
+{
+  "id": "07",
+  "section": "1.5.4 Runtime checks",
+  "kind": "port",
+  "circle": "panics",
+  "ours": "rejects",
+  "our_error": "indexing a C array or raw pointer is not allowed in Safe C++; use std::array, std::vector or std::span, whose operator[] is checked",
+  "explanation": "stricter, not a hole: C array indexing is banned outright; the std::array form ours-stdarray.cpp traps (exit 133) like Circle panics.",
+  "lost": "",
+  "outcome": "stricter"
+}

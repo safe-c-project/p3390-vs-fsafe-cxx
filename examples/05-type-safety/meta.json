@@ -1,0 +1,11 @@
+{
+  "id": "05",
+  "section": "1.5.2 Type safety",
+  "kind": "port",
+  "circle": "accepts",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "choice+match ported as std::variant+std::visit (the nearest C++ form); runs.",
+  "lost": "",
+  "outcome": "agrees"
+}

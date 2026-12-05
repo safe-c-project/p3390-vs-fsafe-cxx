@@ -1,0 +1,11 @@
+{
+  "id": "68",
+  "section": "2.6 Interior mutability",
+  "kind": "port",
+  "circle": "accepts",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "Threads share a mutex-protected string via a shared owner and append under the lock; arc<mutex<string>> maps to shared_ptr to a monitor class.",
+  "lost": "",
+  "outcome": "agrees"
+}

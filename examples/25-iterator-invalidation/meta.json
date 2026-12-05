@@ -1,0 +1,11 @@
+{
+  "id": "25",
+  "section": "2.2.2 Iterator invalidation",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "'__end1' points into 'vec', which a later call may move or free before '__end1' is used",
+  "explanation": "same program as 01.",
+  "lost": "",
+  "outcome": "agrees"
+}

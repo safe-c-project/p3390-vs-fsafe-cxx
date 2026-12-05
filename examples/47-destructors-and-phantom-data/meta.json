@@ -1,0 +1,11 @@
+{
+  "id": "47",
+  "section": "2.2.9 Destructors and phantom data",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "a field holding a raw pointer, reference or view is not allowed in Safe C++; store an owning type (std::string, std::vector, std::unique_ptr, std::shared_ptr) or an index",
+  "explanation": "Ported the DropOnly=false half (destructor reads a dangling borrow, a real use after free); we refuse the view-holding field, not the drop; the drop_only half has no C++ analog.",
+  "lost": "",
+  "outcome": "agrees"
+}

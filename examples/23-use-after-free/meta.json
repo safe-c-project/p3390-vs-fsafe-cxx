@@ -1,0 +1,11 @@
+{
+  "id": "23",
+  "section": "2.2.1 Use-after-free",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "temporary object does not live long enough [-Werror,-Wlifetime-safety-use-after-scope]",
+  "explanation": "string_view of the temporary s + \"World\" used after the temporary dies.",
+  "lost": "",
+  "outcome": "agrees"
+}

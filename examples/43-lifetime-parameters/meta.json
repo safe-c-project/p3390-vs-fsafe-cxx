@@ -1,0 +1,11 @@
+{
+  "id": "43",
+  "section": "2.2.8 Lifetime parameters",
+  "kind": "port",
+  "circle": "accepts",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "Mutable borrow of x and shared borrow of y passed to one call; distinct objects, so no overlap.",
+  "lost": "",
+  "outcome": "agrees"
+}

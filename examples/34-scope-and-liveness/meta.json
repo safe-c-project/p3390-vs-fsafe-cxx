@@ -1,0 +1,11 @@
+{
+  "id": "34",
+  "section": "2.2.4 Scope and liveness",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "local variable 'y' does not live long enough [-Werror,-Wlifetime-safety-use-after-scope]",
+  "explanation": "int* rebound from &x to &y, used after y dies; flagged by dataflow (not the &x ban); ours-view.cpp with string_view gives the same error.",
+  "lost": "",
+  "outcome": "agrees"
+}

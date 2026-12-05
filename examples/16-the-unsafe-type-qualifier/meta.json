@@ -1,0 +1,11 @@
+{
+  "id": "16",
+  "section": "2.1.3 The unsafe type qualifier",
+  "kind": "port",
+  "circle": "accepts",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "legacy std::string in a vector, append via operator[]; we need no qualifier since std:: is trusted; runs.",
+  "lost": "",
+  "outcome": "agrees"
+}

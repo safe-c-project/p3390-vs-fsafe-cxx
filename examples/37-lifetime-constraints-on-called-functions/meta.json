@@ -1,0 +1,11 @@
+{
+  "id": "37",
+  "section": "2.2.7 Lifetime constraints on called functions",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "local variable 'y' does not live long enough [-Werror,-Wlifetime-safety-use-after-scope]",
+  "explanation": "/a /b ported as [[clang::lifetimebound]] on string_view params; error points at the ref2 use; ours-ok.cpp (ref1 only) is accepted.",
+  "lost": "",
+  "outcome": "agrees"
+}

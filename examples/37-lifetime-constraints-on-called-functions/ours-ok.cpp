@@ -1,0 +1,21 @@
+// Circle 37 with the bad ref2 use removed: only the safe ref1 use remains (precision check).
+#include <cstdio>
+#include <string>
+#include <string_view>
+
+
+std::string_view get_x(std::string_view x [[clang::lifetimebound]], std::string_view y) { return x; }
+std::string_view get_y(std::string_view x, std::string_view y [[clang::lifetimebound]]) { return y; }
+
+int main() {
+  std::string_view ref1;
+  std::string_view ref2;
+  std::string x = "1";
+  {
+    std::string y = "2";
+    ref1 = get_x(x, y);
+    ref2 = get_y(x, y);
+  }
+  char val1 = ref1[0];
+  std::printf("%c\n", val1);
+}

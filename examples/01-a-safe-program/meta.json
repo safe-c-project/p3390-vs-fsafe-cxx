@@ -1,0 +1,11 @@
+{
+  "id": "01",
+  "section": "1.3 A safe program",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "'__end1' points into 'vec', which a later call may move or free before '__end1' is used",
+  "explanation": "push_back on the vector inside a range-for over it (iterator invalidation).",
+  "lost": "",
+  "outcome": "agrees"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "29",
+  "section": "2.2.3 Initializer lists",
+  "kind": "port",
+  "circle": "accepts",
+  "ours": "rejects",
+  "our_error": "a variable whose type holds a borrow inside a class is not allowed in Safe C++; keep the reference, view or iterator in a variable of its own",
+  "explanation": "legacy C++ Circle compiles unchecked (UB); we reject, but by the type ban on initializer_list (and vector<string_view>), not by tracking the dead backing array.",
+  "lost": "",
+  "outcome": "catches-legacy-bug"
+}

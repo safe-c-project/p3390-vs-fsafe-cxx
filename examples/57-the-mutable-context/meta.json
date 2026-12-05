@@ -1,0 +1,11 @@
+{
+  "id": "57",
+  "section": "2.3.1 The mutable context",
+  "kind": "port",
+  "circle": "accepts",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "Shared borrow into B stays live across A[0] += B[0]; no borrow error; both vectors are empty as in the proposal, so the run traps (exit 133) on the bounds check.",
+  "lost": "",
+  "outcome": "agrees"
+}

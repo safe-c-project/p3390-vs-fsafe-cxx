@@ -1,0 +1,11 @@
+{
+  "id": "54",
+  "section": "2.3 Explicit mutation",
+  "kind": "port",
+  "circle": "accepts",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "Const vs non-const member overload returning a reference into a by-value parameter; overload choice differs from Circle but no memory-safety property is involved.",
+  "lost": "",
+  "outcome": "agrees"
+}
