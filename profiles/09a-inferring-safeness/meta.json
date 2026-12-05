@@ -1,0 +1,11 @@
+{
+  "id": "09a",
+  "section": "2.3 Inferring safeness",
+  "kind": "port",
+  "circle": "accepts",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "sort(vec1.begin(), vec1.end()) is accepted; Profiles would refuse it for mutable aliasing.",
+  "lost": "",
+  "outcome": "agrees"
+}

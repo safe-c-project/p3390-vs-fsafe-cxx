@@ -1,0 +1,11 @@
+{
+  "id": "compile-fail/ref_cell1",
+  "section": "compile-fail",
+  "kind": "cannot-express",
+  "circle": "rejects",
+  "ours": "n/a",
+  "our_error": "",
+  "explanation": "ref_cell explicit-ctor test; std has no ref_cell.",
+  "lost": "ref_cell explicit-ctor test; std has no ref_cell.",
+  "outcome": "cannot-express"
+}

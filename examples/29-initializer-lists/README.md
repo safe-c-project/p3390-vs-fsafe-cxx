@@ -1,6 +1,6 @@
 # 29. 2.2.3 Initializer lists
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.2.3 Initializer lists.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -10,7 +10,7 @@ From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs
 
 legacy C++ Circle compiles unchecked (UB); we reject, but by the type ban on initializer_list (and vector<string_view>), not by tracking the dead backing array.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 #include <vector>

@@ -1,0 +1,11 @@
+{
+  "id": "compile-fail/panic/optional1",
+  "section": "compile-fail/panic",
+  "kind": "port",
+  "circle": "traps",
+  "ours": "traps",
+  "our_error": "",
+  "explanation": "expect() on empty optional; port uses value(), which throws bad_optional_access, uncaught, abort (exit 134).",
+  "lost": "",
+  "outcome": "agrees"
+}

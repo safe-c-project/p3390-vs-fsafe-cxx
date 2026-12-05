@@ -1,0 +1,11 @@
+{
+  "id": "compile-fail/unsafe/pointer_unsafe",
+  "section": "compile-fail/unsafe",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "taking the address of an object is not allowed in Safe C++; use a reference",
+  "explanation": "Port is f3 only (deref, ++, +, < on a raw pointer); f1 (unsafe block) and f2 (unsafe pointer qualifier) have no plain C++ form. We already refuse the &x that Circle allows.",
+  "lost": "",
+  "outcome": "agrees"
+}

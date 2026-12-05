@@ -1,0 +1,11 @@
+{
+  "id": "compile-fail/unsafe/object_mutable",
+  "section": "compile-fail/unsafe",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "a 'mutable' field is not allowed in Safe C++; const methods must not change the object",
+  "explanation": "Changes a mutable member through a const object. Port adds {} to the field (we require field initializers; aggregate init unchanged).",
+  "lost": "",
+  "outcome": "agrees"
+}

@@ -23,13 +23,26 @@ type Meta = {
   variants?: Record<string, string>;
 };
 
+type Source = { dir: string; title: string; cite: string; theirs: string; min: number };
+const SOURCES: Source[] = [
+  { dir: "examples", title: "The Safe C++ proposal", theirs: "Circle", min: 78,
+    cite: "From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html))" },
+  { dir: "profiles", title: "Why Safety Profiles Failed", theirs: "Baxter's verdict", min: 33,
+    cite: "From Sean Baxter's [Why Safety Profiles Failed](https://www.circle-lang.org/draft-profiles.html); the reference verdict is the one the paper says a sound checker must give" },
+  { dir: "std2-tests", title: "The std2 test suite", theirs: "Circle", min: 59,
+    cite: "From the std2 test suite in [cppalliance/safe-cpp](https://github.com/cppalliance/safe-cpp/tree/master/libsafecxx/test), ported from std2 types to std types" },
+];
+
 const OUTCOME: Record<string, string> = {
-  "agrees": "same verdict as Circle",
+  "agrees": "same verdict",
   "false-positive": "we reject safe code",
   "stricter": "we reject at compile time what Circle stops at run time",
   "catches-legacy-bug": "we reject a bug Circle compiles unchecked (legacy code)",
   "rewritten": "expressed differently, same verdict",
   "rewritten-differs": "expressed differently, we reject safe code",
+  "traps-instead": "we stop at run time what Circle rejects at compile time",
+  "unmarked-call": "we accept a call Circle wants marked unsafe (no memory error)",
+  "plain-cpp-rejects": "plain C++ already rejects it",
   "cannot-express": "no -fsafe-cxx form",
   "not-code": "not a program",
   "accepts-memory-error": "we accept a memory error",
@@ -54,83 +67,93 @@ const unifiedDiff = (dir: string, a: string, b: string) =>
   spawnSync("diff", ["-u", "--label", a, "--label", b, a, b], { cwd: dir }).stdout.toString();
 
 let failures = 0;
-const rows: Meta[] = [];
-const lost: Meta[] = [];
+const emit = (path: string, text: string) => {
+  if (!check) return writeFileSync(path, text);
+  if (!existsSync(path) || readFileSync(path, "utf8") !== text) { failures++; console.log(`STALE ${path}`); }
+};
 
-for (const d of readdirSync("examples").sort()) {
-  const dir = join("examples", d);
-  const m: Meta = JSON.parse(readFileSync(join(dir, "meta.json"), "utf8"));
-  rows.push(m);
-  if (m.kind === "cannot-express") lost.push(m);
+const bySource = new Map<string, Meta[]>();
+const folderOf = new Map<Meta, string>();
+for (const src of SOURCES) {
+  const rows: Meta[] = [];
+  bySource.set(src.dir, rows);
+  for (const d of readdirSync(src.dir).sort()) {
+    const dir = join(src.dir, d);
+    const m: Meta = JSON.parse(readFileSync(join(dir, "meta.json"), "utf8"));
+    rows.push(m);
+    folderOf.set(m, dir);
 
-  let page = `# ${m.id}. ${m.section}\n\n`;
-  page += `From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section ${m.section}.\n\n`;
-  page += `| | Circle | -fsafe-cxx |\n|---|---|---|\n| Verdict | ${m.circle} | ${m.ours} |\n\n`;
-  page += `**Result:** ${OUTCOME[m.outcome] ?? m.outcome}.\n\n${m.explanation}\n\n`;
-  if (m.lost) page += `**What Circle can say that -fsafe-cxx cannot:** ${m.lost}\n\n`;
+    let page = `# ${m.id}. ${m.section}\n\n${src.cite}.\n\n`;
+    page += `| | ${src.theirs} | -fsafe-cxx |\n|---|---|---|\n| Verdict | ${m.circle} | ${m.ours} |\n\n`;
+    page += `**Result:** ${OUTCOME[m.outcome] ?? m.outcome}.\n\n${m.explanation}\n\n`;
+    if (m.lost) page += `**What Circle can say that -fsafe-cxx cannot:** ${m.lost}\n\n`;
+    if (existsSync(join(dir, "circle.cxx")))
+      page += `## Original\n\n` + fence("cpp", readFileSync(join(dir, "circle.cxx"), "utf8"));
 
-  if (existsSync(join(dir, "circle.cxx")))
-    page += `## Circle (from the proposal)\n\n` + fence("cpp", readFileSync(join(dir, "circle.cxx"), "utf8"));
-
-  for (const f of readdirSync(dir).filter(f => /^ours(-.*)?\.cpp$/.test(f)).sort()) {
-    const c = compile(dir, f);
-    let verdict = c.verdict;
-    if (f === "ours.cpp") {
-      const want = m.ours;
-      if (want === "traps") verdict = runTrap(dir, f);
-      // A rejection only counts if the file is valid C++ without the flag.
-      if (c.verdict === "rejects" &&
-          spawnSync(CXX, [...flags, "-D__unsafe=", "-fsyntax-only", f], { cwd: dir }).status !== 0) {
-        failures++;
-        console.log(`FAIL ${d}: ours.cpp is not valid C++ without -fsafe-cxx`);
+    for (const f of readdirSync(dir).filter(f => /^ours(-.*)?\.cpp$/.test(f)).sort()) {
+      const c = compile(dir, f);
+      let verdict = c.verdict;
+      if (f === "ours.cpp") {
+        const want = m.ours;
+        if (want === "traps") verdict = runTrap(dir, f);
+        // A rejection only counts if the file is valid C++ without the flag.
+        if (c.verdict === "rejects" && m.outcome !== "plain-cpp-rejects" &&
+            spawnSync(CXX, [...flags, "-D__unsafe=", "-fsyntax-only", f], { cwd: dir }).status !== 0) {
+          failures++;
+          console.log(`FAIL ${dir}: ours.cpp is not valid C++ without -fsafe-cxx`);
+        }
+        if (want !== "n/a" && verdict !== want) {
+          failures++;
+          console.log(`FAIL ${dir}: meta says ${want}, compiler ${verdict}`);
+        }
       }
-      if (want !== "n/a" && verdict !== want) {
+      const wantVariant = m.variants?.[f];
+      if (f !== "ours.cpp" && wantVariant && verdict !== wantVariant) {
         failures++;
-        console.log(`FAIL ${d}: meta says ${want}, compiler ${verdict}`);
+        console.log(`FAIL ${dir}: ${f} expected ${wantVariant}, compiler ${verdict}`);
       }
+      page += `\n## ${f === "ours.cpp" ? "-fsafe-cxx version" : "Variant " + f} (${verdict})\n\n`;
+      page += fence("cpp", readFileSync(join(dir, f), "utf8"));
+      if (c.out) page += `\nCompiler output:\n\n` + fence("text", c.out.split("\n").slice(0, 12).join("\n"));
     }
-    const wantVariant = m.variants?.[f];
-    if (f !== "ours.cpp" && wantVariant && verdict !== wantVariant) {
-      failures++;
-      console.log(`FAIL ${d}: ${f} expected ${wantVariant}, compiler ${verdict}`);
-    }
-    page += `\n## ${f === "ours.cpp" ? "-fsafe-cxx version" : "Variant " + f} (${verdict})\n\n`;
-    page += fence("cpp", readFileSync(join(dir, f), "utf8"));
-    if (c.out) page += `\nCompiler output:\n\n` + fence("text", c.out.split("\n").slice(0, 12).join("\n"));
+    if (existsSync(join(dir, "circle.cxx")) && existsSync(join(dir, "ours.cpp")))
+      page += `\n## Diff\n\n` + fence("diff", unifiedDiff(dir, "circle.cxx", "ours.cpp"));
+    emit(join(dir, "README.md"), page);
   }
-  if (existsSync(join(dir, "circle.cxx")) && existsSync(join(dir, "ours.cpp")))
-    page += `\n## Diff\n\n` + fence("diff", unifiedDiff(dir, "circle.cxx", "ours.cpp"));
-
-  const path = join(dir, "README.md");
-  if (check) {
-    if (!existsSync(path) || readFileSync(path, "utf8") !== page) { failures++; console.log(`STALE ${path}`); }
-  } else writeFileSync(path, page);
+  if (rows.length < src.min) { failures++; console.log(`FAIL only ${rows.length} examples in ${src.dir}`); }
 }
 
 // The summary counts come from meta.json, so a verdict change shows up here too.
-const count = (o: string) => rows.filter(r => r.outcome === o).length;
+const count = (rows: Meta[], ...os: string[]) => rows.filter(r => os.includes(r.outcome)).length;
+const all = SOURCES.flatMap(s => bySource.get(s.dir)!);
+const cols = [...SOURCES.map(s => bySource.get(s.dir)!), all];
+const line = (label: string, ...os: string[]) => `| ${label} | ${cols.map(r => count(r, ...os)).join(" | ")} |\n`;
+const link = (m: Meta) => `[${m.id}](${folderOf.get(m)})`;
+
 let top = readFileSync("tools/README.head.md", "utf8");
-const sum = (...os: string[]) => os.reduce((n, o) => n + count(o), 0);
-top += `\n## Results\n\n| | Examples |\n|---|---|\n`;
-top += `| **Memory errors -fsafe-cxx accepts** | **${count("accepts-memory-error")}** |\n`;
-top += `| **Safe programs -fsafe-cxx rejects** | **${sum("false-positive", "rewritten-differs")}** |\n`;
-top += `| Same verdict as Circle | ${sum("agrees", "rewritten")} (${count("rewritten")} of them rewritten in plain C++) |\n`;
-top += `| Stricter than Circle (a compile error where Circle traps, or a bug in code Circle leaves unchecked) | ${sum("stricter", "catches-legacy-bug")} |\n`;
-top += `| No -fsafe-cxx form (closest C++ and its error shown) | ${count("cannot-express")} |\n`;
-top += `| Not a program (MIR, tables, compiler output) | ${count("not-code")} |\n`;
-top += `| **Total** | **${rows.length}** |\n`;
+top += `\n## Results\n\n| | ${SOURCES.map(s => s.title).join(" | ")} | **Total** |\n|---|${SOURCES.map(() => "---|").join("")}---|\n`;
+top += line("**Memory errors -fsafe-cxx accepts**", "accepts-memory-error");
+top += line("**Safe programs -fsafe-cxx rejects**", "false-positive", "rewritten-differs");
+top += line("Same verdict", "agrees", "rewritten");
+top += line("Stricter (compile error where Circle traps, or a bug in code Circle leaves unchecked)", "stricter", "catches-legacy-bug");
+top += line("Weaker but safe (traps where Circle rejects, or an unmarked call)", "traps-instead", "unmarked-call");
+top += line("No -fsafe-cxx form (closest C++ and its error shown)", "cannot-express");
+top += line("Not compared (not a program, or plain C++ already rejects it)", "not-code", "plain-cpp-rejects");
+top += `| **Total** | ${cols.map(r => `**${r.length}**`).join(" | ")} |\n`;
+
+for (const m of all)
+  if (m.outcome === "accepts-memory-error") top += `\nMemory error accepted, ${link(m)}: ${m.explanation}\n`;
+
 top += `\n## What -fsafe-cxx cannot express\n\n`;
-for (const m of lost) top += `- [${m.id}](examples/${readdirSync("examples").find(d => d.startsWith(m.id + "-"))}): ${m.lost}\n`;
-top += `\n## Every example\n\n| # | Section | Circle | -fsafe-cxx | Result |\n|---|---|---|---|---|\n`;
-for (const m of rows) {
-  const d = readdirSync("examples").find(x => x.startsWith(m.id + "-"));
-  top += `| [${m.id}](examples/${d}) | ${m.section} | ${m.circle} | ${m.ours} | ${OUTCOME[m.outcome] ?? m.outcome} |\n`;
+for (const m of all) if (m.kind === "cannot-express") top += `- ${link(m)}: ${m.lost}\n`;
+
+for (const src of SOURCES) {
+  top += `\n## ${src.title}\n\n| # | Section | ${src.theirs} | -fsafe-cxx | Result |\n|---|---|---|---|---|\n`;
+  for (const m of bySource.get(src.dir)!)
+    top += `| ${link(m)} | ${m.section} | ${m.circle} | ${m.ours} | ${OUTCOME[m.outcome] ?? m.outcome} |\n`;
 }
 top += "\n" + readFileSync("tools/README.tail.md", "utf8");
-if (check) {
-  if (readFileSync("README.md", "utf8") !== top) { failures++; console.log("STALE README.md"); }
-} else writeFileSync("README.md", top);
+emit("README.md", top);
 
-if (rows.length < 29) { failures++; console.log(`FAIL only ${rows.length} examples found`); }
-console.log(`${rows.length} examples, ${failures} failures`);
+console.log(`${all.length} examples, ${failures} failures`);
 process.exit(failures ? 1 : 0);

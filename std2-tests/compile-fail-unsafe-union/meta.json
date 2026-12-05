@@ -1,0 +1,11 @@
+{
+  "id": "compile-fail/unsafe/union",
+  "section": "compile-fail/unsafe",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "a union is not allowed in Safe C++; use std::variant",
+  "explanation": "Reads an inactive union member.",
+  "lost": "",
+  "outcome": "agrees"
+}

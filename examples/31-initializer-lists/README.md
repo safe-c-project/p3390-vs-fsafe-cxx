@@ -1,16 +1,16 @@
 # 31. 2.2.3 Initializer lists
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.2.3 Initializer lists.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
 | Verdict | rejects | rejects |
 
-**Result:** same verdict as Circle.
+**Result:** same verdict.
 
 initializer_list assigned from a braced list then used; refused by type ban on initializer_list variables (ours-int.cpp with int elements is refused the same way).
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 #feature on safety

@@ -1,0 +1,11 @@
+{
+  "id": "compile-fail/mutex2",
+  "section": "compile-fail",
+  "kind": "cannot-express",
+  "circle": "rejects",
+  "ours": "n/a",
+  "our_error": "",
+  "explanation": "Expected error is \"cannot convert const int^ to int^\": a mutable borrow through a non-mut guard. std::mutex guards no data and C++ has no mut; no analog.",
+  "lost": "Expected error is \"cannot convert const int^ to int^\": a mutable borrow through a non-mut guard. std::mutex guards no data and C++ has no mut; no analog.",
+  "outcome": "cannot-express"
+}

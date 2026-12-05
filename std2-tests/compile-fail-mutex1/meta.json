@@ -1,0 +1,11 @@
+{
+  "id": "compile-fail/mutex1",
+  "section": "compile-fail",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "a monitor method that returns a borrow or a shared object is not allowed in Safe C++; the borrow would outlive the lock; return an owned copy",
+  "explanation": "Borrow of the guarded int escapes the lock and is written later; port is a monitor class returning int&. Circle's CMake regex expects an explicit-ctor error on mutex<int> = 14, not the escape.",
+  "lost": "",
+  "outcome": "agrees"
+}

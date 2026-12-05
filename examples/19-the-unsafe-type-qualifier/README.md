@@ -1,6 +1,6 @@
 # 19. 2.1.3 The unsafe type qualifier
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.1.3 The unsafe type qualifier.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -12,7 +12,7 @@ Inside Vec<unsafe String>::emplace_back, T(obj...) may call the unsafe construct
 
 **What Circle can say that -fsafe-cxx cannot:** An unsafe qualifier that flows through a template so its body may call the type's unchecked operations.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 #feature on safety

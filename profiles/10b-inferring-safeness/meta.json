@@ -1,0 +1,11 @@
+{
+  "id": "10b",
+  "section": "2.3 Inferring safeness",
+  "kind": "port",
+  "circle": "n/a",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "Same opaque sort with vec1.begin(), vec1.end(); correct use, Circle wants an unsafe block, we trust the external callee.",
+  "lost": "",
+  "outcome": "unmarked-call"
+}

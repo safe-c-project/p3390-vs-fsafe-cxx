@@ -1,16 +1,16 @@
 # 68. 2.6 Interior mutability
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.6 Interior mutability.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
 | Verdict | accepts | accepts |
 
-**Result:** same verdict as Circle.
+**Result:** same verdict.
 
 Threads share a mutex-protected string via a shared owner and append under the lock; arc<mutex<string>> maps to shared_ptr to a monitor class.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 void entry_point(arc<mutex<string>> data, int thread_id) safe {

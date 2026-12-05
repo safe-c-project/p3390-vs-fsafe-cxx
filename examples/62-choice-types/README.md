@@ -1,6 +1,6 @@
 # 62. 2.5 Choice types
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.5 Choice types.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -12,7 +12,7 @@ Choice declarations with and without payloads, a default alternative, and choice
 
 **What Circle can say that -fsafe-cxx cannot:** Named alternatives with no conversion to or from an integer, which is what makes exhaustive matching possible.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 #feature on safety

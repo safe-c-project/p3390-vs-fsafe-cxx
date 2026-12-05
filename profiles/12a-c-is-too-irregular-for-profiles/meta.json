@@ -1,0 +1,11 @@
+{
+  "id": "12a",
+  "section": "5 C++ is too irregular for Profiles",
+  "kind": "port",
+  "circle": "accepts",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "Analog: std::find result is not tied to the temporary value; accepted with no annotation.",
+  "lost": "",
+  "outcome": "agrees"
+}

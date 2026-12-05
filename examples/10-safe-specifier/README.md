@@ -1,6 +1,6 @@
 # 10. 2.1.1 safe-specifier
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.1.1 safe-specifier.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -12,7 +12,7 @@ Circle makes `safe` part of a function type, like noexcept. We have no safe-spec
 
 **What Circle can say that -fsafe-cxx cannot:** A function type that says whether its target is checked.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 // `safe` is part of the function type.

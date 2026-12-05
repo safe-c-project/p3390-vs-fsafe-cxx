@@ -1,16 +1,16 @@
 # 01. 1.3 A safe program
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 1.3 A safe program.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
 | Verdict | rejects | rejects |
 
-**Result:** same verdict as Circle.
+**Result:** same verdict.
 
 push_back on the vector inside a range-for over it (iterator invalidation).
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 #feature on safety

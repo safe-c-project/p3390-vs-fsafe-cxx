@@ -1,0 +1,11 @@
+{
+  "id": "tuple_test",
+  "section": "run",
+  "kind": "port",
+  "circle": "accepts",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "Empty element takes no space in std::tuple; runs, exit 0.",
+  "lost": "",
+  "outcome": "agrees"
+}

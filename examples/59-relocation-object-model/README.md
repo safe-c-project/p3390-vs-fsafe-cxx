@@ -1,16 +1,16 @@
 # 59. 2.4 Relocation object model
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.4 Relocation object model.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
 | Verdict | accepts | accepts |
 
-**Result:** same verdict as Circle.
+**Result:** same verdict.
 
 Initialize, append, move out of, copy and print a string; moved-from s is not used again (std::puts stands in for println).
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 #feature on safety

@@ -1,0 +1,11 @@
+{
+  "id": "08",
+  "section": "2.3 Inferring safeness",
+  "kind": "port",
+  "circle": "n/a",
+  "ours": "n/a",
+  "our_error": "",
+  "explanation": "Declaration of std::sort only; its calls are tested in 09 and 11.",
+  "lost": "",
+  "outcome": "not-code"
+}

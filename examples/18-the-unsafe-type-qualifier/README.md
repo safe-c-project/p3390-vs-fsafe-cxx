@@ -1,6 +1,6 @@
 # 18. 2.1.3 The unsafe type qualifier
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.1.3 The unsafe type qualifier.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -12,7 +12,7 @@ Circle refuses direct construction String("A string") in safe code because the t
 
 **What Circle can say that -fsafe-cxx cannot:** Refusing a direct call to an unsafe constructor from checked code when no unsafe token covers it.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 #feature on safety

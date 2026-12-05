@@ -1,6 +1,6 @@
 # 52. 2.2.11 Lifetimes and templates
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.2.11 Lifetimes and templates.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -12,7 +12,7 @@ A proposed design that Circle does not implement: int^/_ binds a placeholder lif
 
 **What Circle can say that -fsafe-cxx cannot:** Telling a type trait whether a borrow type carries a bound lifetime.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 // Types are unbound

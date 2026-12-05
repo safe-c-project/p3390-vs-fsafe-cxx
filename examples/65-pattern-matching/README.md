@@ -1,6 +1,6 @@
 # 65. 2.5.1 Pattern matching
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.5.1 Pattern matching.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -12,7 +12,7 @@ Choice member functions use the concise match(*self; .i8 | .i16 ...) form. The c
 
 **What Circle can say that -fsafe-cxx cannot:** A concise pattern test over named alternatives, checked against the choice's declared alternatives.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 #feature on safety

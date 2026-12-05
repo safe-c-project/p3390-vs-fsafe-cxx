@@ -1,0 +1,11 @@
+{
+  "id": "compile-fail/thread2",
+  "section": "compile-fail",
+  "kind": "cannot-express",
+  "circle": "rejects",
+  "ours": "n/a",
+  "our_error": "",
+  "explanation": "Thread entry point is a non-safe function; we have no safe/unsafe function colouring.",
+  "lost": "Thread entry point is a non-safe function; we have no safe/unsafe function colouring.",
+  "outcome": "cannot-express"
+}

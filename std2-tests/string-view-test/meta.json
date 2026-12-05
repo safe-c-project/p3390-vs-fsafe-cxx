@@ -1,0 +1,11 @@
+{
+  "id": "string_view_test",
+  "section": "run",
+  "kind": "port",
+  "circle": "accepts",
+  "ours": "rejects",
+  "our_error": "a raw pointer from data(), begin() or end() is not allowed in Safe C++; index the container, or use std::span",
+  "explanation": "We reject safe code: comparing data() pointers (the source's identity checks), span over a string literal, string_view built from span iterators. False positives. UTF-validation throws have no std analog and are dropped.",
+  "lost": "",
+  "outcome": "false-positive"
+}

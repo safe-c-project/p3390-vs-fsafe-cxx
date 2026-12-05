@@ -1,6 +1,6 @@
 # 75. 2.8.3 Non-static member functions with lifetimes
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.8.3 Non-static member functions with lifetimes.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -10,7 +10,7 @@ From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs
 
 Member functions of a class with a lifetime: self-parameter syntax (supported in Circle) and ^, const^ and rel ref-qualifiers (proposed, not implemented). C++23 has explicit object parameters and &, const & and && qualifiers, and with Foo as a view class we accept func2 to func5 but refuse func1, since `this Foo &self` is a non-const reference to a view.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 struct Foo/a {

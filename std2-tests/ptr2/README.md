@@ -1,0 +1,65 @@
+# ptr2. run
+
+From the std2 test suite in [cppalliance/safe-cpp](https://github.com/cppalliance/safe-cpp/tree/master/libsafecxx/test), ported from std2 types to std types.
+
+| | Circle | -fsafe-cxx |
+|---|---|---|
+| Verdict | accepts | rejects |
+
+**Result:** we reject safe code.
+
+Namespace-scope non-const function pointer to call<int&>. We refuse the declaration; Circle only refuses naming a mutable global in safe code. False positive by design; a const pointer is the rewrite.
+
+## Original
+
+```cpp
+#feature on safety
+
+template<typename T>
+T call(T t) { return t; }
+
+int^(*pf)(int^) = call<int^>;
+
+int main() safe {}
+```
+
+## -fsafe-cxx version (rejects)
+
+```cpp
+// Port of ptr2: a namespace-scope function pointer to a template instantiation that takes and
+// returns a borrow.
+template <typename T>
+T call(T t) { return t; }
+int& (*pf)(int&) = call<int&>;
+int main() {}
+```
+
+Compiler output:
+
+```text
+ours.cpp:5:8: error: a mutable global or static variable is not allowed in Safe C++; pass it as a parameter, or make it const
+    5 | int& (*pf)(int&) = call<int&>;
+      |        ^
+1 error generated.
+```
+
+## Diff
+
+```diff
+--- circle.cxx
++++ ours.cpp
+@@ -1,8 +1,6 @@
+-#feature on safety
+-
+-template<typename T>
++// Port of ptr2: a namespace-scope function pointer to a template instantiation that takes and
++// returns a borrow.
++template <typename T>
+ T call(T t) { return t; }
+-
+-int^(*pf)(int^) = call<int^>;
+-
+-int main() safe {}
++int& (*pf)(int&) = call<int&>;
++int main() {}
+```

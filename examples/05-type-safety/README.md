@@ -1,16 +1,16 @@
 # 05. 1.5.2 Type safety
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 1.5.2 Type safety.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
 | Verdict | accepts | accepts |
 
-**Result:** same verdict as Circle.
+**Result:** same verdict.
 
 choice+match ported as std::variant+std::visit (the nearest C++ form); runs.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 #feature on safety

@@ -1,6 +1,6 @@
 # 28. 2.2.2 Iterator invalidation
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.2.2 Iterator invalidation.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -12,7 +12,7 @@ std2::vector::push_back grows raw storage and writes the element with __rel_writ
 
 **What Circle can say that -fsafe-cxx cannot:** A container that owns raw storage, written in checked code with unsafe internals.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 template<class T+>

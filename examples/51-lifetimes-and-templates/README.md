@@ -1,6 +1,6 @@
 # 51. 2.2.11 Lifetimes and templates
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.2.11 Lifetimes and templates.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -10,7 +10,7 @@ From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs
 
 The ordinary is_same definition, which must say true for is_same<string_view, string_view>. It is plain C++ with no lifetime in the types, and the assertion is accepted.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 template<typename T0, typename T1>

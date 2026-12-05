@@ -1,0 +1,11 @@
+{
+  "id": "05a",
+  "section": "2.2 Inferring lifetimes",
+  "kind": "port",
+  "circle": "accepts",
+  "ours": "rejects",
+  "our_error": "parameter in intra-TU function should be marked [[clang::lifetimebound]] [-Werror,-Wlifetime-safety-intra-tu-suggestions]",
+  "explanation": "r4 = f4(map, 40) is safe; refused at f4 for the missing lifetimebound, not at the use; paper writes int& r4, ported as const int&.",
+  "lost": "",
+  "outcome": "false-positive"
+}

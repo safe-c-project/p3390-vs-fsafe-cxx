@@ -1,6 +1,6 @@
 # 41. 2.2.8 Lifetime parameters
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.2.8 Lifetime parameters.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -12,7 +12,7 @@ F2 carries an outlives-constraint `a : b` between its two parameter lifetimes. W
 
 **What Circle can say that -fsafe-cxx cannot:** An outlives-constraint between two parameter lifetimes.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 using F2 = void/(a, b where a : b)(int^/a x, int^/b y) safe;

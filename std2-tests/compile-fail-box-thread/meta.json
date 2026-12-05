@@ -1,0 +1,11 @@
+{
+  "id": "compile-fail/box_thread",
+  "section": "compile-fail",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "changing an object shared through std::shared_ptr is not allowed in Safe C++; use std::shared_ptr<const T>, or give the object one owner",
+  "explanation": "Ten threads append to one shared string. Circle rejects the box copy; the port copies a shared_ptr (unique_ptr copy is ill-formed) so the race is real; we reject the write through shared_ptr.",
+  "lost": "",
+  "outcome": "agrees"
+}

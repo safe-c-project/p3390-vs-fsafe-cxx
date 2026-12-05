@@ -1,6 +1,6 @@
 # 07. 1.5.4 Runtime checks
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 1.5.4 Runtime checks.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -10,7 +10,7 @@ From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs
 
 stricter, not a hole: C array indexing is banned outright; the std::array form ours-stdarray.cpp traps (exit 133) like Circle panics.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 #feature on safety

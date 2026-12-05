@@ -1,0 +1,11 @@
+{
+  "id": "12b",
+  "section": "5 C++ is too irregular for Profiles",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "an iterator range whose ends may come from different containers is not allowed in Safe C++; take both ends from the same container",
+  "explanation": "Analog: all_of with first/last from different vectors; refused.",
+  "lost": "",
+  "outcome": "agrees"
+}

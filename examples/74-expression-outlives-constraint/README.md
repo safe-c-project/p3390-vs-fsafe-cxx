@@ -1,6 +1,6 @@
 # 74. 2.8.1 expression-outlives-constraint
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.8.1 expression-outlives-constraint.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -12,7 +12,7 @@ A proposed expression-outlives-constraint, not implemented in Circle, that ties 
 
 **What Circle can say that -fsafe-cxx cannot:** A constraint that relates a variadic factory's result lifetimes to the arguments it forwards.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 template<typename T+, typename... Ts+>

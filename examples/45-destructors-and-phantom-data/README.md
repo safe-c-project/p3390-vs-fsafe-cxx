@@ -1,6 +1,6 @@
 # 45. 2.2.9 Destructors and phantom data
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.2.9 Destructors and phantom data.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -10,7 +10,7 @@ From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs
 
 Vector of borrows outlives its referent but is only destroyed, which is safe; we refuse any container element that holds a borrow, so this is a by-design false positive (string_view stands in for const int^).
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 #feature on safety

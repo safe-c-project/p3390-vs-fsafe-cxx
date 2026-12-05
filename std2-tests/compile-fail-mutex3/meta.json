@@ -1,0 +1,11 @@
+{
+  "id": "compile-fail/mutex3",
+  "section": "compile-fail",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "call to deleted constructor of 'std::mutex'",
+  "explanation": "Relocating a mutex. std::move of std::mutex is ill-formed plain C++ (deleted ctor). The test is also commented out in Circle's CMakeLists.",
+  "lost": "",
+  "outcome": "plain-cpp-rejects"
+}

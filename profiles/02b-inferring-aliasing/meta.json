@@ -1,0 +1,11 @@
+{
+  "id": "02b",
+  "section": "2.1 Inferring aliasing",
+  "kind": "port",
+  "circle": "accepts",
+  "ours": "rejects",
+  "our_error": "an iterator range whose ends may come from different containers is not allowed in Safe C++; take both ends from the same container",
+  "explanation": "Correct call f1(vec1.begin(), vec1.end()) is refused because f1s body is refused; Circle would also need an unsafe block in f1.",
+  "lost": "",
+  "outcome": "false-positive"
+}

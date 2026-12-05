@@ -1,6 +1,6 @@
 # 24. 2.2.1 Use-after-free
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.2.1 Use-after-free.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -10,7 +10,7 @@ From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs
 
 basic_string_view/(a) is tied to the string it views, and basic_string returns one from str() and from a conversion operator. We refuse the conversion operator because the checker does not see implicit conversions; with only the named str() method the view class is accepted and a view of a dead temporary is caught.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 class basic_string_view/(a) {

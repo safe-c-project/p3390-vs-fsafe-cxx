@@ -1,0 +1,11 @@
+{
+  "id": "02a",
+  "section": "2.1 Inferring aliasing",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "an iterator range whose ends may come from different containers is not allowed in Safe C++; take both ends from the same container",
+  "explanation": "Bad call f1(vec1.begin(), vec2.end()); refused, but at f1s body (line 5), not at the call; with __unsafe f1 the bad call compiles (var/u02a.cpp).",
+  "lost": "",
+  "outcome": "agrees"
+}

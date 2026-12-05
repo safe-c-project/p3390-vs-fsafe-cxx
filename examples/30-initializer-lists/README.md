@@ -1,6 +1,6 @@
 # 30. 2.2.3 Initializer lists
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.2.3 Initializer lists.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -10,7 +10,7 @@ From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs
 
 This excerpt of 29 assigns braced lists to std::initializer_list variables, whose backing arrays die at the end of each statement. Circle compiles this legacy code unchecked; we refuse it by the ban on variables of a class type that holds a borrow (initializer_list<string_view>), not by tracking the dead backing array.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
   // initializer lists holds dangling pointers into backing array.

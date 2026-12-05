@@ -1,0 +1,11 @@
+{
+  "id": "06",
+  "section": "2.2 Inferring lifetimes",
+  "kind": "port",
+  "circle": "accepts",
+  "ours": "rejects",
+  "our_error": "parameter in intra-TU function should be marked [[clang::lifetimebound]] [-Werror,-Wlifetime-safety-intra-tu-suggestions]",
+  "explanation": "Same as 05a, the -Wlifetime false positive in the paper; one [[clang::lifetimebound]] on map makes it compile, and then the use is not flagged (unlike -Wlifetime).",
+  "lost": "",
+  "outcome": "false-positive"
+}

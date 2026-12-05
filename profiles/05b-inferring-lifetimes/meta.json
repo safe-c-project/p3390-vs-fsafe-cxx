@@ -1,0 +1,11 @@
+{
+  "id": "05b",
+  "section": "2.2 Inferring lifetimes",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "temporary object does not live long enough [-Werror,-Wlifetime-safety-use-after-scope]",
+  "explanation": "r5 = f5(50, 51) dangles; refused as use after scope.",
+  "lost": "",
+  "outcome": "agrees"
+}

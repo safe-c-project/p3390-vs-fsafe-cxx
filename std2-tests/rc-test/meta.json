@@ -1,0 +1,11 @@
+{
+  "id": "rc_test",
+  "section": "run",
+  "kind": "cannot-express",
+  "circle": "accepts",
+  "ours": "n/a",
+  "our_error": "",
+  "explanation": "rc and rc<ref_cell>; no std analog for rc or ref_cell.",
+  "lost": "rc and rc<ref_cell>; no std analog for rc or ref_cell.",
+  "outcome": "cannot-express"
+}

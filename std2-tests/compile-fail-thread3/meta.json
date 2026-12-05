@@ -1,0 +1,11 @@
+{
+  "id": "compile-fail/thread3",
+  "section": "compile-fail",
+  "kind": "cannot-express",
+  "circle": "rejects",
+  "ours": "n/a",
+  "our_error": "",
+  "explanation": "Not-send callable as a thread entry; C++ has no send trait.",
+  "lost": "Not-send callable as a thread entry; C++ has no send trait.",
+  "outcome": "cannot-express"
+}

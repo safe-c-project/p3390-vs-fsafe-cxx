@@ -1,16 +1,16 @@
 # 14. 2.1.2 unsafe-block
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.1.2 unsafe-block.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
 | Verdict | accepts | accepts |
 
-**Result:** same verdict as Circle.
+**Result:** same verdict.
 
 pointer ops behind an explicit escape; our escape is per function (__unsafe), not per block; ours-noescape.cpp without it is rejected (pointer arithmetic).
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 #feature on safety

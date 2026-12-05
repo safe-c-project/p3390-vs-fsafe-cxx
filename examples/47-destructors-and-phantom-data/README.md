@@ -1,16 +1,16 @@
 # 47. 2.2.9 Destructors and phantom data
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.2.9 Destructors and phantom data.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
 | Verdict | rejects | rejects |
 
-**Result:** same verdict as Circle.
+**Result:** same verdict.
 
 Ported the DropOnly=false half (destructor reads a dangling borrow, a real use after free); we refuse the view-holding field, not the drop; the drop_only half has no C++ analog.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 #feature on safety

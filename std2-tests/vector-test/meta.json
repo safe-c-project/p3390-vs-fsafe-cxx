@@ -1,0 +1,11 @@
+{
+  "id": "vector_test",
+  "section": "run",
+  "kind": "port",
+  "circle": "accepts",
+  "ours": "rejects",
+  "our_error": "temporary object does not live long enough [-Werror,-Wlifetime-safety-use-after-scope]",
+  "explanation": "We reject safe code: vector<int^> and vector<int^^> (ported as reference_wrapper; blanket ban on containers of borrows), vector<string_view>, and line 70 binding a reference_wrapper element of std::span(vec)[0] (likely lifetime-warning false positive; plain int span case is accepted).",
+  "lost": "",
+  "outcome": "false-positive"
+}

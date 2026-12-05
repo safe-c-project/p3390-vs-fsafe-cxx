@@ -1,0 +1,11 @@
+{
+  "id": "13a",
+  "section": "5 C++ is too irregular for Profiles",
+  "kind": "port",
+  "circle": "accepts",
+  "ours": "rejects",
+  "our_error": "using a map, set, list or deque iterator directly is not allowed in Safe C++; its bounds are not checked; use at(), contains(), a range-for loop or a standard algorithm",
+  "explanation": "Analog: m.find(1) then it->second is safe; refused by our map-iterator ban (style cost, rewrite with contains/at), not by lifetime.",
+  "lost": "",
+  "outcome": "false-positive"
+}

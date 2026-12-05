@@ -1,6 +1,6 @@
 # 66. 2.6 Interior mutability
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.6 Interior mutability.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -12,7 +12,7 @@ unsafe_cell::get strips const so that types with interior mutability can be buil
 
 **What Circle can say that -fsafe-cxx cannot:** Interior mutability: changing an object through a const borrow, as the base for cell, ref_cell and mutex.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 template<class T+>

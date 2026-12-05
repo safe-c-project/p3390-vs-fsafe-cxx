@@ -1,0 +1,11 @@
+{
+  "id": "18",
+  "section": "5.1 C++ cannot enforce exclusivity",
+  "kind": "port",
+  "circle": "n/a",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "Circle mut x syntax; the C++ form is identical to 17.",
+  "lost": "",
+  "outcome": "rewritten"
+}

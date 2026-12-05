@@ -1,0 +1,11 @@
+{
+  "id": "compile-fail/box_incomplete",
+  "section": "compile-fail",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "invalid application of 'sizeof' to an incomplete type 'incomplete'",
+  "explanation": "box of an incomplete type. unique_ptr<incomplete> destroyed is ill-formed plain C++ (sizeof incomplete), so nothing for the checker.",
+  "lost": "",
+  "outcome": "plain-cpp-rejects"
+}

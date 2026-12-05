@@ -1,0 +1,11 @@
+{
+  "id": "01c",
+  "section": "2.1 Inferring aliasing",
+  "kind": "port",
+  "circle": "accepts",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "f3 body is fine whether or not x aliases vec.",
+  "lost": "",
+  "outcome": "agrees"
+}

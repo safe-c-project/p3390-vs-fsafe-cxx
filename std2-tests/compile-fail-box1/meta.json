@@ -1,0 +1,11 @@
+{
+  "id": "compile-fail/box1",
+  "section": "compile-fail",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "no viable overloaded '='",
+  "explanation": "Assigns an int to the inner box; explicit-ctor test. The unique_ptr analog is ill-formed plain C++.",
+  "lost": "",
+  "outcome": "plain-cpp-rejects"
+}

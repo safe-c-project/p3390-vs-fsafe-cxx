@@ -1,0 +1,76 @@
+# 01b. 2.1 Inferring aliasing
+
+From Sean Baxter's [Why Safety Profiles Failed](https://www.circle-lang.org/draft-profiles.html); the reference verdict is the one the paper says a sound checker must give.
+
+| | Baxter's verdict | -fsafe-cxx |
+|---|---|---|
+| Verdict | accepts | accepts |
+
+**Result:** same verdict.
+
+f2 body is fine if vec and x never alias; we enforce that at call sites instead (see 02c).
+
+## Original
+
+```cpp
+// i and j must always alias. They must refer to the same container.
+void f1(std::vector<int>::iterator i, std::vector<int>::iterator j) {
+  // If i and j point into different vectors, you have real problems.
+  std::sort(i, j);
+}
+
+// vec must not alias x.
+void f2(std::vector<int>& vec, int& x) {
+  // Resizing vec may invalidate x if x is a member of vec.
+  vec.push_back(5);
+
+  // Potential use-after-free.
+  x = 6;
+}
+
+// vec may or may not alias x. It doesn't matter.
+void f3(std::vector<int>& vec, const int& x) {
+  vec.push_back(x);
+}
+```
+
+## -fsafe-cxx version (accepts)
+
+```cpp
+// Baxter 01, f2: vec must not alias x (push_back may invalidate x).
+#include <vector>
+void f2(std::vector<int>& vec, int& x) {
+  vec.push_back(5);
+  x = 6;
+}
+```
+
+## Diff
+
+```diff
+--- circle.cxx
++++ ours.cpp
+@@ -1,19 +1,6 @@
+-// i and j must always alias. They must refer to the same container.
+-void f1(std::vector<int>::iterator i, std::vector<int>::iterator j) {
+-  // If i and j point into different vectors, you have real problems.
+-  std::sort(i, j);
+-}
+-
+-// vec must not alias x.
++// Baxter 01, f2: vec must not alias x (push_back may invalidate x).
++#include <vector>
+ void f2(std::vector<int>& vec, int& x) {
+-  // Resizing vec may invalidate x if x is a member of vec.
+   vec.push_back(5);
+-
+-  // Potential use-after-free.
+   x = 6;
+ }
+-
+-// vec may or may not alias x. It doesn't matter.
+-void f3(std::vector<int>& vec, const int& x) {
+-  vec.push_back(x);
+-}
+\ No newline at end of file
+```

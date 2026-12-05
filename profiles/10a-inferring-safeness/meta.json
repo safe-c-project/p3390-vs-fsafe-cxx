@@ -1,0 +1,11 @@
+{
+  "id": "10a",
+  "section": "2.3 Inferring safeness",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "Opaque user sort(it, it) with its body in an unchecked TU, called with vec1.begin(), vec2.end(); accepted. ASan link fails (no libclang_rt.asan_osx_dynamic.dylib in the snapshot); a plain run with 1000-int vectors sorts a 2024-element range spanning both heap blocks and exits 0 (var/m10b.cpp).",
+  "lost": "",
+  "outcome": "accepts-memory-error"
+}

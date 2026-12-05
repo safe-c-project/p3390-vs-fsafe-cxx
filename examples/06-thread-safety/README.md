@@ -1,6 +1,6 @@
 # 06. 1.5.3 Thread safety
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 1.5.3 Thread safety.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -10,7 +10,7 @@ From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs
 
 false positive: shared_ptr to a mutex+string struct, every access locked; monitor-class rewrite ours-monitor.cpp is accepted and runs; sabotage ours-sabotage_monitor.cpp is rejected.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 #feature on safety

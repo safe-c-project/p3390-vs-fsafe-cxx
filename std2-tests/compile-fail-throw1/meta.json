@@ -1,0 +1,11 @@
+{
+  "id": "compile-fail/throw1",
+  "section": "compile-fail",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "throwing a reference, pointer, view or iterator is not allowed in Safe C++; throw a value that owns its data",
+  "explanation": "Throws a string_view of a local string; the handler reads it after unwinding destroyed the string.",
+  "lost": "",
+  "outcome": "agrees"
+}

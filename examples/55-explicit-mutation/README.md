@@ -1,6 +1,6 @@
 # 55. 2.3 Explicit mutation
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.3 Explicit mutation.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -10,7 +10,7 @@ From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs
 
 We refuse std::cout (Circle main here is not marked safe); a style-cost false positive, and with std::puts in place of cout (ours-nocout.cpp) we accept.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 #feature on safety

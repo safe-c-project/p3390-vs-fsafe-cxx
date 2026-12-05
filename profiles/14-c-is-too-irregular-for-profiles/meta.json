@@ -1,0 +1,11 @@
+{
+  "id": "14",
+  "section": "5 C++ is too irregular for Profiles",
+  "kind": "port",
+  "circle": "accepts",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "int& value = m[1] after the temporary key dies; accepted, unlike Profiles.",
+  "lost": "",
+  "outcome": "agrees"
+}

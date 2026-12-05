@@ -1,6 +1,6 @@
 # 49. 2.2.11 Lifetimes and templates
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.2.11 Lifetimes and templates.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -12,7 +12,7 @@ Pair<T0+, T1+> gives each view it holds its own lifetime. In -fsafe-cxx a pair o
 
 **What Circle can say that -fsafe-cxx cannot:** Separate lifetimes for the two halves, and a generic aggregate whose fields are views; ours ties both halves to one lifetime and needs a class with a constructor.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 template<typename T0+, typename T1+>

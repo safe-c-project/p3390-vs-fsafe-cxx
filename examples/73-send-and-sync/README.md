@@ -1,6 +1,6 @@
 # 73. 2.7 send and sync
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.7 send and sync.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -12,7 +12,7 @@ std2::thread's constructor requires F and Args to be send and to outlive /static
 
 **What Circle can say that -fsafe-cxx cannot:** A library-declared send and outlives-static requirement; ours is built into the checker for std::jthread only.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 class thread {

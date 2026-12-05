@@ -1,6 +1,6 @@
 # 27. 2.2.2 Iterator invalidation
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.2.2 Iterator invalidation.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -12,7 +12,7 @@ slice_iterator keeps raw pointers into a slice and yields borrows tied to it. In
 
 **What Circle can say that -fsafe-cxx cannot:** An iterator that stores raw pointers; ours stores the span and an index, with a bounds check on each step.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 template<class T>

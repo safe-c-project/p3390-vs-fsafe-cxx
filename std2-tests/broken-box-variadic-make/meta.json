@@ -1,0 +1,11 @@
+{
+  "id": "broken/box_variadic_make",
+  "section": "broken",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "a field holding a raw pointer, reference or view is not allowed in Safe C++; store an owning type (std::string, std::vector, std::unique_ptr, std::shared_ptr) or an index",
+  "explanation": "Known Circle failure; intended verdict rejects: boxed struct holds a borrow of a local that dies, then the box is dereferenced.",
+  "lost": "",
+  "outcome": "agrees"
+}

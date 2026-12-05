@@ -1,0 +1,11 @@
+{
+  "id": "04b",
+  "section": "2.2 Inferring lifetimes",
+  "kind": "port",
+  "circle": "accepts",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "f5 returns std::min(x, y); accepted with its lifetime inferred from both params.",
+  "lost": "",
+  "outcome": "agrees"
+}

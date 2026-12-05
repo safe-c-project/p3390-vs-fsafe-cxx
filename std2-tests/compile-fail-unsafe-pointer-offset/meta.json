@@ -1,0 +1,11 @@
+{
+  "id": "compile-fail/unsafe/pointer_offset",
+  "section": "compile-fail/unsafe",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "pointer arithmetic is not allowed in Safe C++; use std::span, a container or an index",
+  "explanation": "Offsets and subscripts a raw pointer out of bounds.",
+  "lost": "",
+  "outcome": "agrees"
+}

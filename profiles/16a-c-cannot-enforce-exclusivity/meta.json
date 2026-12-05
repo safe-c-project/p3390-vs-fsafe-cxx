@@ -1,0 +1,11 @@
+{
+  "id": "16a",
+  "section": "5.1 C++ cannot enforce exclusivity",
+  "kind": "port",
+  "circle": "accepts",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "Shared borrows of vec[0] and vec[1]; accepted, as in Circle.",
+  "lost": "",
+  "outcome": "agrees"
+}

@@ -1,6 +1,6 @@
 # 15. 2.1.2 unsafe-block
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.1.2 unsafe-block.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -12,7 +12,7 @@ Circle requires an `unsafe` token on a mem-initializer, an if-condition or a mat
 
 **What Circle can say that -fsafe-cxx cannot:** A marker at each call to an unchecked function, so every such call is visible where it is made.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 #feature on safety

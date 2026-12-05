@@ -1,16 +1,16 @@
 # 34. 2.2.4 Scope and liveness
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.2.4 Scope and liveness.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
 | Verdict | rejects | rejects |
 
-**Result:** same verdict as Circle.
+**Result:** same verdict.
 
 int* rebound from &x to &y, used after y dies; flagged by dataflow (not the &x ban); ours-view.cpp with string_view gives the same error.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 #feature on safety

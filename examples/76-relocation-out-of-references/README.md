@@ -1,6 +1,6 @@
 # 76. 2.8.4 Relocation out of references
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.8.4 Relocation out of references.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -10,7 +10,7 @@ From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs
 
 Swap by moving out of a reference and back; safe in C++; Circle refuses relocation out of a reference, we refuse only the name swap (renamed copy ours-renamed.cpp is accepted and correct), so the verdicts agree for unrelated reasons.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 template<typename T>

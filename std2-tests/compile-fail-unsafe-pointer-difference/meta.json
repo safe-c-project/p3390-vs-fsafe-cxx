@@ -1,0 +1,11 @@
+{
+  "id": "compile-fail/unsafe/pointer_difference",
+  "section": "compile-fail/unsafe",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "pointer arithmetic is not allowed in Safe C++; use std::span, a container or an index",
+  "explanation": "Subtracts pointers into different arrays.",
+  "lost": "",
+  "outcome": "agrees"
+}

@@ -1,6 +1,6 @@
 # T1. Fearless concurrency (Sean Baxter on X, 12 April 2024)
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section Fearless concurrency (Sean Baxter on X, 12 April 2024).
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -10,7 +10,7 @@ From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs
 
 Not from the proposal: Baxter's demo that shared_ptr<mutex<T>> in Circle is Rust's Arc<Mutex<T>>. With `drop lock_guard;` uncommented, Circle rejects println(*s) (use of *s depends on expired loan). In -fsafe-cxx the same program is a generic MutexProtected<T> that hands the data to a callback while the lock is held (ours.cpp, runs and prints the same triangle of fires); a borrow leaking out of the callback is refused (ours-leak.cpp), and a hand-written monitor class also works (ours-monitor.cpp). As Baxter put it in the thread, the borrow checker takes the place of the callback.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 #feature on safety

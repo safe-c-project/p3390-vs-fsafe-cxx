@@ -1,6 +1,6 @@
 # 63. 2.5 Choice types
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.5 Choice types.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -12,7 +12,7 @@ std2::expected and std2::optional are choice types whose member functions match 
 
 **What Circle can say that -fsafe-cxx cannot:** Sum types whose payload can be read only through an exhaustive match.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 template<class T+, class E+>

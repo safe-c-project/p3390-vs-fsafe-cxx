@@ -1,6 +1,6 @@
 # 77. 3 Post-submission developments
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 3 Post-submission developments.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -10,7 +10,7 @@ From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs
 
 Pseudo-code showing how is_same<int^, int^> would be rewritten with invented lifetime placeholders (/#T0); not valid code.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 std::is_same<int^, int^>::value;

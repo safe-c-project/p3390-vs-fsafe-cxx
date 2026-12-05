@@ -1,0 +1,11 @@
+{
+  "id": "compile-fail/cell2",
+  "section": "compile-fail",
+  "kind": "cannot-express",
+  "circle": "rejects",
+  "ours": "n/a",
+  "our_error": "",
+  "explanation": "cell::get requires a copyable T; std has no cell.",
+  "lost": "cell::get requires a copyable T; std has no cell.",
+  "outcome": "cannot-express"
+}

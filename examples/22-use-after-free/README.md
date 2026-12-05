@@ -1,6 +1,6 @@
 # 22. 2.2.1 Use-after-free
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.2.1 Use-after-free.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -10,7 +10,7 @@ From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs
 
 legacy C++ that Circle compiles unchecked by design (prints garbage); we reject the real dangling view; Circle safe form is 23.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 #include <iostream>

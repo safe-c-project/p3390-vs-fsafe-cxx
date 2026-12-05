@@ -1,0 +1,11 @@
+{
+  "id": "broken/ref_cell",
+  "section": "broken",
+  "kind": "cannot-express",
+  "circle": "accepts",
+  "ours": "n/a",
+  "our_error": "",
+  "explanation": "rc<ref_cell<string>> borrow; no std analog.",
+  "lost": "rc<ref_cell<string>> borrow; no std analog.",
+  "outcome": "cannot-express"
+}

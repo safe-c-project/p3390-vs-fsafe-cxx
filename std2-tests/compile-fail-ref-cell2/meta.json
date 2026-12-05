@@ -1,0 +1,11 @@
+{
+  "id": "compile-fail/ref_cell2",
+  "section": "compile-fail",
+  "kind": "cannot-express",
+  "circle": "rejects",
+  "ours": "n/a",
+  "our_error": "",
+  "explanation": "Shared and mutable borrow through a ref_cell guard; std has no ref_cell.",
+  "lost": "Shared and mutable borrow through a ref_cell guard; std has no ref_cell.",
+  "outcome": "cannot-express"
+}

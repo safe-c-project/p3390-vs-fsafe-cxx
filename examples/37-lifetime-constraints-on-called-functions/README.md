@@ -1,16 +1,16 @@
 # 37. 2.2.7 Lifetime constraints on called functions
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.2.7 Lifetime constraints on called functions.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
 | Verdict | rejects | rejects |
 
-**Result:** same verdict as Circle.
+**Result:** same verdict.
 
 /a /b ported as [[clang::lifetimebound]] on string_view params; error points at the ref2 use; ours-ok.cpp (ref1 only) is accepted.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 #feature on safety

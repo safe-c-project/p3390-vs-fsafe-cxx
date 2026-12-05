@@ -1,0 +1,11 @@
+{
+  "id": "03",
+  "section": "2.1 Inferring aliasing",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "an argument that overlaps a mutable reference argument is not allowed in Safe C++; pass the object once, or copy what the call needs first",
+  "explanation": "Write after free through x when x is vec[0]; refused at the call.",
+  "lost": "",
+  "outcome": "agrees"
+}

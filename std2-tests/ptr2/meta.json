@@ -1,0 +1,11 @@
+{
+  "id": "ptr2",
+  "section": "run",
+  "kind": "port",
+  "circle": "accepts",
+  "ours": "rejects",
+  "our_error": "a mutable global or static variable is not allowed in Safe C++; pass it as a parameter, or make it const",
+  "explanation": "Namespace-scope non-const function pointer to call<int&>. We refuse the declaration; Circle only refuses naming a mutable global in safe code. False positive by design; a const pointer is the rewrite.",
+  "lost": "",
+  "outcome": "false-positive"
+}

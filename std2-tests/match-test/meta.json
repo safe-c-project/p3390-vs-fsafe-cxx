@@ -1,0 +1,11 @@
+{
+  "id": "match_test",
+  "section": "run",
+  "kind": "cannot-express",
+  "circle": "accepts",
+  "ours": "n/a",
+  "our_error": "",
+  "explanation": "Pattern matching and a choice type (cow) with lifetime parameters; C++ has no choice/match.",
+  "lost": "Pattern matching and a choice type (cow) with lifetime parameters; C++ has no choice/match.",
+  "outcome": "cannot-express"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "11",
+  "section": "2.3 Inferring safeness",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "an iterator range whose ends may come from different containers is not allowed in Safe C++; take both ends from the same container",
+  "explanation": "std::sort(v1.end(), v2.end()) that double-frees in the paper; refused.",
+  "lost": "",
+  "outcome": "agrees"
+}

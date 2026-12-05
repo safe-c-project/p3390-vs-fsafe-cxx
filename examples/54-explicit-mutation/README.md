@@ -1,16 +1,16 @@
 # 54. 2.3 Explicit mutation
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.3 Explicit mutation.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
 | Verdict | accepts | accepts |
 
-**Result:** same verdict as Circle.
+**Result:** same verdict.
 
 Const vs non-const member overload returning a reference into a by-value parameter; overload choice differs from Circle but no memory-safety property is involved.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 struct Obj {

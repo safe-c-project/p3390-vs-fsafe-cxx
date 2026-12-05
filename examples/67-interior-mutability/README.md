@@ -1,6 +1,6 @@
 # 67. 2.6 Interior mutability
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.6 Interior mutability.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -12,7 +12,7 @@ std2::mutex<T> owns T and a lock; lock() returns a guard whose borrow() hands ou
 
 **What Circle can say that -fsafe-cxx cannot:** A guard object that lends out the data for exactly as long as the lock is held. A generic mutex<T> does work, but it hands the data to a callback instead (see example T1).
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 template<class T+>

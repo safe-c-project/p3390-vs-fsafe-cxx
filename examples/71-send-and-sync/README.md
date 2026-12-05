@@ -1,6 +1,6 @@
 # 71. 2.7 send and sync
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.7 send and sync.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -12,7 +12,7 @@ std2::cell gives get/set through a const borrow and is declared sync(false). The
 
 **What Circle can say that -fsafe-cxx cannot:** Single-threaded interior mutability, marked so it cannot be shared across threads.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 template<class T+>

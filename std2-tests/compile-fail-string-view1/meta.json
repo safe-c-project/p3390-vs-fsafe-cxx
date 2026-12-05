@@ -1,0 +1,11 @@
+{
+  "id": "compile-fail/string_view1",
+  "section": "compile-fail",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "local variable 'buf' does not live long enough [-Werror,-Wlifetime-safety-use-after-scope]",
+  "explanation": "string_view outlives the array it views, then size() is called.",
+  "lost": "",
+  "outcome": "agrees"
+}

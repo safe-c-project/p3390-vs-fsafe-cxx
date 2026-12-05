@@ -1,0 +1,11 @@
+{
+  "id": "01a",
+  "section": "2.1 Inferring aliasing",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "an iterator range whose ends may come from different containers is not allowed in Safe C++; take both ends from the same container",
+  "explanation": "f1 sorts two unrelated iterators; Baxter treats it as unsafe (sort has preconditions), and we refuse the body.",
+  "lost": "",
+  "outcome": "agrees"
+}

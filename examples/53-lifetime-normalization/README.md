@@ -1,6 +1,6 @@
 # 53. 2.2.12 Lifetime normalization
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.2.12 Lifetime normalization.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -12,7 +12,7 @@ func/(where T1:static, T2:T3) constrains the lifetimes inside its type arguments
 
 **What Circle can say that -fsafe-cxx cannot:** Outlives-constraints on type parameters, such as requiring that a type argument holds no borrow of the stack.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 template<typename T1, typename T2, typename T3>

@@ -1,6 +1,6 @@
 # 46. 2.2.9 Destructors and phantom data
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.2.9 Destructors and phantom data.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -12,7 +12,7 @@ Vec holds its elements behind T* and declares `T __phantom_data` so the drop che
 
 **What Circle can say that -fsafe-cxx cannot:** Phantom data that tells the drop check what a container's destructor may touch.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 template<typename T+>

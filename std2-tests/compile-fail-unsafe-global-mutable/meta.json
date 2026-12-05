@@ -1,0 +1,11 @@
+{
+  "id": "compile-fail/unsafe/global_mutable",
+  "section": "compile-fail/unsafe",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "a mutable global or static variable is not allowed in Safe C++; pass it as a parameter, or make it const",
+  "explanation": "Increments a mutable global.",
+  "lost": "",
+  "outcome": "agrees"
+}

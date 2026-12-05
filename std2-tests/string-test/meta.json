@@ -1,0 +1,11 @@
+{
+  "id": "string_test",
+  "section": "run",
+  "kind": "port",
+  "circle": "accepts",
+  "ours": "rejects",
+  "our_error": "raw pointer passed to unchecked library function 'basic_string<0>'; only a string literal or a std::string's c_str() can be passed",
+  "explanation": "We reject safe code: std::string from a local char array (decays to pointer), string_view of it, span over a C array, string from span iterators. False positives (easy rewrites). Capacity checks dropped.",
+  "lost": "",
+  "outcome": "false-positive"
+}

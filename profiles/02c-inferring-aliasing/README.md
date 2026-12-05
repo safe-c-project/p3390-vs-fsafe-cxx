@@ -1,0 +1,99 @@
+# 02c. 2.1 Inferring aliasing
+
+From Sean Baxter's [Why Safety Profiles Failed](https://www.circle-lang.org/draft-profiles.html); the reference verdict is the one the paper says a sound checker must give.
+
+| | Baxter's verdict | -fsafe-cxx |
+|---|---|---|
+| Verdict | rejects | rejects |
+
+**Result:** same verdict.
+
+f2(vec1, vec1[2]) writes through x after push_back may reallocate; refused by the overlap rule.
+
+## Original
+
+```cpp
+int main() {
+  std::vector<int> vec1, vec2;
+
+  // *Incorrectly* permits call.
+  // UB, because the iterators point into different containers.
+  f1(vec1.begin(), vec2.end());
+
+  // *Incorrectly* rejects call.
+  // This is the correct usage, but mutable aliasing prevents compilation.
+  f1(vec1.begin(), vec1.end());
+
+  // *Correctly* rejects call.
+  f2(vec1, vec1[2]);
+
+  // *Incorrectly* rejects call.
+  f3(vec1, vec1[2]);
+}
+```
+
+## -fsafe-cxx version (rejects)
+
+```cpp
+// Baxter 02, call #3: f2(vec1, vec1[2]) writes through x after push_back may reallocate.
+#include <vector>
+void f2(std::vector<int>& vec, int& x) {
+  vec.push_back(5);
+  x = 6;
+}
+int main() {
+  std::vector<int> vec1{1, 2, 3}, vec2;
+  f2(vec1, vec1[2]);
+}
+```
+
+Compiler output:
+
+```text
+ours.cpp:9:12: error: an argument that overlaps a mutable reference argument is not allowed in Safe C++; pass the object once, or copy what the call needs first
+    9 |   f2(vec1, vec1[2]);
+      |            ^
+ours.cpp:9:12: error: this points into 'vec1', which a later call may move or free before this is used
+    9 |   f2(vec1, vec1[2]);
+      |            ^~~~
+ours.cpp:9:3: note: this call may move or free what 'vec1' holds
+    9 |   f2(vec1, vec1[2]);
+      |   ^~~~~~~~~~~~~~~~~
+ours.cpp:9:12: note: this is used here; keep an index instead of a reference, iterator or view, or take it again after the call
+    9 |   f2(vec1, vec1[2]);
+      |            ^~~~~~~
+```
+
+## Diff
+
+```diff
+--- circle.cxx
++++ ours.cpp
+@@ -1,17 +1,10 @@
++// Baxter 02, call #3: f2(vec1, vec1[2]) writes through x after push_back may reallocate.
++#include <vector>
++void f2(std::vector<int>& vec, int& x) {
++  vec.push_back(5);
++  x = 6;
++}
+ int main() {
+-  std::vector<int> vec1, vec2;
+-
+-  // *Incorrectly* permits call.
+-  // UB, because the iterators point into different containers.
+-  f1(vec1.begin(), vec2.end());
+-
+-  // *Incorrectly* rejects call.
+-  // This is the correct usage, but mutable aliasing prevents compilation.
+-  f1(vec1.begin(), vec1.end());
+-
+-  // *Correctly* rejects call.
++  std::vector<int> vec1{1, 2, 3}, vec2;
+   f2(vec1, vec1[2]);
+-
+-  // *Incorrectly* rejects call.
+-  f3(vec1, vec1[2]);
+-}
+\ No newline at end of file
++}
+```

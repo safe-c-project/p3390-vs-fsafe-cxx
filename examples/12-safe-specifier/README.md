@@ -1,6 +1,6 @@
 # 12. 2.1.1 safe-specifier
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.1.1 safe-specifier.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -12,7 +12,7 @@ Circle lets a function pointer conversion drop `safe` but never add it. Only the
 
 **What Circle can say that -fsafe-cxx cannot:** Refusing to convert a pointer to an unchecked function into a pointer type that promises a checked one.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 // You can strip off `safe` in function pointers.

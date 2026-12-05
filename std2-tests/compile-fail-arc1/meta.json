@@ -1,0 +1,11 @@
+{
+  "id": "compile-fail/arc1",
+  "section": "compile-fail",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "no viable overloaded '='",
+  "explanation": "Assigns an int to arc; checks arc's ctor from T is explicit. The std analog (shared_ptr = int) is ill-formed plain C++ (\"no viable overloaded '='\"), so nothing for the checker.",
+  "lost": "",
+  "outcome": "plain-cpp-rejects"
+}

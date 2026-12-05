@@ -1,0 +1,11 @@
+{
+  "id": "compile-fail/vector2",
+  "section": "compile-fail",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "local variable 'vec' does not live long enough [-Werror,-Wlifetime-safety-use-after-scope]",
+  "explanation": "Iterator outlives its vector, then is dereferenced and advanced.",
+  "lost": "",
+  "outcome": "agrees"
+}

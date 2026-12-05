@@ -1,6 +1,6 @@
 # 60. 2.4 Relocation object model
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.4 Relocation object model.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -12,7 +12,7 @@ rel refuses to relocate out of a tuple element reached through get, a runtime ar
 
 **What Circle can say that -fsafe-cxx cannot:** Relocation, a move that ends the source object, with errors when the source is not an owned place.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 #feature on safety

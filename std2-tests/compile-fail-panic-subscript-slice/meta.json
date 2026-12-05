@@ -1,0 +1,11 @@
+{
+  "id": "compile-fail/panic/subscript_slice",
+  "section": "compile-fail/panic",
+  "kind": "port",
+  "circle": "traps",
+  "ours": "traps",
+  "our_error": "",
+  "explanation": "Out-of-bounds subscript of a span over an array (exit 133). Port uses std::array because a span over a C array is refused at compile time.",
+  "lost": "",
+  "outcome": "agrees"
+}

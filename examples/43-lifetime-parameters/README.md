@@ -1,16 +1,16 @@
 # 43. 2.2.8 Lifetime parameters
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.2.8 Lifetime parameters.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
 | Verdict | accepts | accepts |
 
-**Result:** same verdict as Circle.
+**Result:** same verdict.
 
 Mutable borrow of x and shared borrow of y passed to one call; distinct objects, so no overlap.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 template<typename T>

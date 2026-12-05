@@ -1,6 +1,6 @@
 # 20. 2.1.4 unsafe subscripts
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.1.4 unsafe subscripts.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -10,7 +10,7 @@ From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs
 
 Circle's `[i; unsafe]` skips the bounds check on one subscript of an array, slice or vector. Our form is an __unsafe function that indexes data() directly; the escape covers the whole function, not a single subscript.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 #feature on safety

@@ -1,0 +1,11 @@
+{
+  "id": "02d",
+  "section": "2.1 Inferring aliasing",
+  "kind": "port",
+  "circle": "accepts",
+  "ours": "rejects",
+  "our_error": "an argument that overlaps a mutable reference argument is not allowed in Safe C++; pass the object once, or copy what the call needs first",
+  "explanation": "f3(vec1, vec1[2]) is safe (push_back(const T&) handles self-reference) but our overlap rule refuses it, exactly the Profiles false positive Baxter names.",
+  "lost": "",
+  "outcome": "false-positive"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "01b",
+  "section": "2.1 Inferring aliasing",
+  "kind": "port",
+  "circle": "accepts",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "f2 body is fine if vec and x never alias; we enforce that at call sites instead (see 02c).",
+  "lost": "",
+  "outcome": "agrees"
+}

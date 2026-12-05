@@ -1,0 +1,11 @@
+{
+  "id": "compile-fail/unsafe/asm",
+  "section": "compile-fail/unsafe",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "inline assembly is not allowed in Safe C++; move it into an unchecked function",
+  "explanation": "Inline asm; x86 rdtsc replaced by arm64 mrs cntvct_el0 for this host.",
+  "lost": "",
+  "outcome": "agrees"
+}

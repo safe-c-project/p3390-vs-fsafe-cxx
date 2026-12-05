@@ -1,0 +1,11 @@
+{
+  "id": "ref_cell_test",
+  "section": "run",
+  "kind": "cannot-express",
+  "circle": "accepts",
+  "ours": "n/a",
+  "our_error": "",
+  "explanation": "cell and ref_cell; no std analog.",
+  "lost": "cell and ref_cell; no std analog.",
+  "outcome": "cannot-express"
+}

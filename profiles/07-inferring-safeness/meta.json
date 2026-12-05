@@ -1,0 +1,11 @@
+{
+  "id": "07",
+  "section": "2.3 Inferring safeness",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "a field holding a raw pointer, reference or view is not allowed in Safe C++; store an owning type (std::string, std::vector, std::unique_ptr, std::shared_ptr) or an index",
+  "explanation": "Hand-written vector with raw-pointer subscript; Circle needs an unsafe block, we refuse the raw-pointer field (our escape is __unsafe, not tested since it is not plain C++).",
+  "lost": "",
+  "outcome": "agrees"
+}

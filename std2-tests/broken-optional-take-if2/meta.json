@@ -1,0 +1,11 @@
+{
+  "id": "broken/optional_take_if2",
+  "section": "broken",
+  "kind": "port",
+  "circle": "accepts",
+  "ours": "rejects",
+  "our_error": "a call through a function pointer that passes or returns a borrow is not allowed in Safe C++; call the function by name, or pass a lambda to a template",
+  "explanation": "As optional_take_if with a conditional expression. Same false positive.",
+  "lost": "",
+  "outcome": "false-positive"
+}

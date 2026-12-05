@@ -1,6 +1,6 @@
 # 39. 2.2.8 Lifetime parameters
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.2.8 Lifetime parameters.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -12,7 +12,7 @@ f1/(a, b) takes two borrows with independent lifetimes, both on a declaration an
 
 **What Circle can say that -fsafe-cxx cannot:** A function type whose borrow parameters carry lifetimes, so the function can be called through a pointer.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 // A function type declarator.

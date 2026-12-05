@@ -1,6 +1,6 @@
 # 48. 2.2.10 Lifetime canonicalization
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.2.10 Lifetime canonicalization.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -12,7 +12,7 @@ Lifetime parameters and outlives-constraints are part of a function type, so F1 
 
 **What Circle can say that -fsafe-cxx cannot:** Function types that differ by their lifetime parameters and outlives-constraints.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 #feature on safety

@@ -1,16 +1,16 @@
 # 02. 1.5.1 Lifetime safety
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 1.5.1 Lifetime safety.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
 | Verdict | rejects | rejects |
 
-**Result:** same verdict as Circle.
+**Result:** same verdict.
 
 vector<string_view> keeps a view of an inner-scope string used after it dies.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 #feature on safety

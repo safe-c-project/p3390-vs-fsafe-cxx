@@ -1,6 +1,6 @@
 # 70. 2.7 send and sync
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.7 send and sync.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -12,7 +12,7 @@ std2::arc is send and sync exactly when T is both, and gives out only const borr
 
 **What Circle can say that -fsafe-cxx cannot:** Thread-safety properties that a type declares and that follow from its template arguments.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 template<class T+>

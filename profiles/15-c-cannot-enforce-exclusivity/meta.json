@@ -1,0 +1,11 @@
+{
+  "id": "15",
+  "section": "5.1 C++ cannot enforce exclusivity",
+  "kind": "port",
+  "circle": "accepts",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "f1(vec[0], vec[1]) with const int& params via non-const operator[]; accepted (we judge the parameter type, not the overload picked).",
+  "lost": "",
+  "outcome": "agrees"
+}

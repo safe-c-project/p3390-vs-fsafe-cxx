@@ -1,0 +1,11 @@
+{
+  "id": "box_test",
+  "section": "run",
+  "kind": "port",
+  "circle": "accepts",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "unique_ptr and nested unique_ptr, mutable borrow of the pointee; runs, exit 0. Niche sizeof check dropped (no analog).",
+  "lost": "",
+  "outcome": "agrees"
+}

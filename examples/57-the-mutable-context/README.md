@@ -1,16 +1,16 @@
 # 57. 2.3.1 The mutable context
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.3.1 The mutable context.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
 | Verdict | accepts | accepts |
 
-**Result:** same verdict as Circle.
+**Result:** same verdict.
 
 Shared borrow into B stays live across A[0] += B[0]; no borrow error; both vectors are empty as in the proposal, so the run traps (exit 133) on the bounds check.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 #feature on safety

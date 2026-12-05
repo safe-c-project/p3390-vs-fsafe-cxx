@@ -1,6 +1,6 @@
 # 40. 2.2.8 Lifetime parameters
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.2.8 Lifetime parameters.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -10,7 +10,7 @@ From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs
 
 basic_string_view/(a) declares a class that binds a lifetime. Our form is a [[gsl::Pointer]] view class, which the checker tracks like a string_view; the declaration and a use are accepted.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 template<typename char_type>

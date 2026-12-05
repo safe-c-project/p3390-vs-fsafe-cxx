@@ -1,0 +1,11 @@
+{
+  "id": "ptr1",
+  "section": "run",
+  "kind": "port",
+  "circle": "accepts",
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "Function template called by value and a pointer to call<int>; runs, exit 0. func1 (lifetime parameters, where-clauses) has no C++ form.",
+  "lost": "",
+  "outcome": "agrees"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "compile-fail/panic/optional3",
+  "section": "compile-fail/panic",
+  "kind": "port",
+  "circle": "traps",
+  "ours": "rejects",
+  "our_error": "dereferencing 'mx', which may be null here is not allowed in Safe C++; check it first (if (p)), or give it a value",
+  "explanation": "unwrap() on empty optional; port uses *mx, refused at compile time (Circle panics at run time).",
+  "lost": "",
+  "outcome": "stricter"
+}

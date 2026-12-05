@@ -1,0 +1,11 @@
+{
+  "id": "04a",
+  "section": "2.2 Inferring lifetimes",
+  "kind": "port",
+  "circle": "accepts",
+  "ours": "rejects",
+  "our_error": "parameter in intra-TU function should be marked [[clang::lifetimebound]] [-Werror,-Wlifetime-safety-intra-tu-suggestions]",
+  "explanation": "f4 is safe but we demand [[clang::lifetimebound]] on map; with it added the whole 06 program compiles (var/lb06.cpp).",
+  "lost": "",
+  "outcome": "false-positive"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "compile-fail/thread4",
+  "section": "compile-fail",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "a thread given something it does not own is not allowed in Safe C++; capture by value only owned data (move it in); share std::shared_ptr<const T>, an atomic or a monitor class",
+  "explanation": "Thread receives a mutable borrow of a local (std::ref(x)).",
+  "lost": "",
+  "outcome": "agrees"
+}

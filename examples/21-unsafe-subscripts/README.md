@@ -1,6 +1,6 @@
 # 21. 2.1.4 unsafe subscripts
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.1.4 unsafe subscripts.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
@@ -10,7 +10,7 @@ From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs
 
 std2::vector gets an unchecked operator[] overload selected by a no_runtime_check tag. C++23 multi-argument operator[] expresses the same overload set; the unchecked overload is __unsafe, and unlike Circle the caller writes no unsafe token, only the tag.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 template<class T+>

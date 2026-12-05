@@ -1,0 +1,11 @@
+{
+  "id": "13b",
+  "section": "5 C++ is too irregular for Profiles",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "an iterator that may not come from this container is not allowed in Safe C++; take the iterator from the same container, by name, in this call",
+  "explanation": "Analog: m1.insert(m2.begin(), v) breaks the hint precondition; refused.",
+  "lost": "",
+  "outcome": "agrees"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "compile-fail/thread1",
+  "section": "compile-fail",
+  "kind": "cannot-express",
+  "circle": "rejects",
+  "ours": "n/a",
+  "our_error": "",
+  "explanation": "Passes a type marked not-send to a thread; C++ has no send trait.",
+  "lost": "Passes a type marked not-send to a thread; C++ has no send trait.",
+  "outcome": "cannot-express"
+}

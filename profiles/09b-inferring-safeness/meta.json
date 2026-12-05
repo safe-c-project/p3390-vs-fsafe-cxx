@@ -1,0 +1,11 @@
+{
+  "id": "09b",
+  "section": "2.3 Inferring safeness",
+  "kind": "port",
+  "circle": "rejects",
+  "ours": "rejects",
+  "our_error": "an iterator range whose ends may come from different containers is not allowed in Safe C++; take both ends from the same container",
+  "explanation": "sort(vec1.begin(), vec2.end()) is refused by the same-container range rule.",
+  "lost": "",
+  "outcome": "agrees"
+}

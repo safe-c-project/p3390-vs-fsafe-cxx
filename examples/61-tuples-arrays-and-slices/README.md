@@ -1,16 +1,16 @@
 # 61. 2.4.1 Tuples, arrays and slices
 
-From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)), section 2.4.1 Tuples, arrays and slices.
+From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html)).
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
 | Verdict | accepts | accepts |
 
-**Result:** same verdict as Circle.
+**Result:** same verdict.
 
 Nested tuples built from values and one field read out; std::tuple stands in for first-class tuples.
 
-## Circle (from the proposal)
+## Original
 
 ```cpp
 #feature on safety

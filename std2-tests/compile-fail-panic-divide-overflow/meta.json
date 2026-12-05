@@ -1,0 +1,11 @@
+{
+  "id": "compile-fail/panic/divide_overflow",
+  "section": "compile-fail/panic",
+  "kind": "port",
+  "circle": "traps",
+  "ours": "traps",
+  "our_error": "",
+  "explanation": "INT_MIN / -1 stops the program (exit 133).",
+  "lost": "",
+  "outcome": "agrees"
+}
