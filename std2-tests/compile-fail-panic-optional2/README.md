@@ -4,11 +4,11 @@ From the std2 test suite in [cppalliance/safe-cpp](https://github.com/cppallianc
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
-| Verdict | traps | rejects |
+| Verdict | traps | traps |
 
-**Result:** we reject at compile time what Circle stops at run time.
+**Result:** same verdict.
 
-ok_or then unwrap of an error. We reject only because std::expected is not on our library list, so the check on value() is never exercised (library gap, not a hole).
+ok_or then unwrap of an error. With std::expected on the library list, reading the value of an expected holding an error stops the program (libc++ hardening), as Circle panics.
 
 ## Original
 
@@ -37,7 +37,7 @@ int main()
 }
 ```
 
-## -fsafe-cxx version (rejects)
+## -fsafe-cxx version (traps)
 
 ```cpp
 // Port of compile-fail/panic/optional2: ok_or on an empty optional, then unwrap the expected
@@ -62,15 +62,7 @@ Compiler output:
 ours.cpp:13:3: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
    13 |   mx2.value();
       |   ^~~~~~~~~~~
-ours.cpp:11:34: error: std::expected is not allowed in Safe C++; it is not on the Safe C++ library list yet
-   11 |   std::expected<int, error_code> mx2 =
-      |                                  ^
-ours.cpp:12:12: error: 'expected' is not allowed in Safe C++; it is not on the Safe C++ library list yet; use a listed alternative, or call it from a file that is not Safe C++
-   12 |       mx ? std::expected<int, error_code>(*mx) : std::unexpected(error_code{});
-      |            ^
-ours.cpp:12:50: error: 'expected' is not allowed in Safe C++; it is not on the Safe C++ library list yet; use a listed alternative, or call it from a file that is not Safe C++
-   12 |       mx ? std::expected<int, error_code>(*mx) : std::unexpected(error_code{});
-      |                                                  ^
+1 warning generated.
 ```
 
 ## Diff

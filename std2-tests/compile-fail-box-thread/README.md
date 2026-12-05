@@ -77,9 +77,9 @@ ours.cpp:13:3: error: a global standard stream is not allowed in Safe C++; every
 ours.cpp:13:16: error: changing an object shared through std::shared_ptr is not allowed in Safe C++; use std::shared_ptr<const T>, or give the object one owner
    13 |   std::cout << *data << "\n";
       |                ^
-ours.cpp:14:3: error: 'sleep_for' is not allowed in Safe C++; it is not on the Safe C++ library list yet; use a listed alternative, or call it from a file that is not Safe C++
-   14 |   std::this_thread::sleep_for(std::chrono::milliseconds(10));
-      |   ^
+ours.cpp:17:76: error: a pointer, string literal or iterator forwarded to a constructor is not allowed in Safe C++; build the object first and pass it: v.push_back(std::string("ab")), not v.emplace_back("ab")
+   17 |   std::shared_ptr<std::string> shared_data = std::make_shared<std::string>("Hello world - ");
+      |                                                                            ^
 ```
 
 ## Diff

@@ -62,17 +62,10 @@ int main() { source_location(); }
 Compiler output:
 
 ```text
-ours.cpp:6:8: error: std::source_location is not allowed in Safe C++; it is not on the Safe C++ library list yet
-    6 |   auto loc = std::source_location::current();
-      |        ^
-ours.cpp:6:14: error: 'current' is not allowed in Safe C++; it is not on the Safe C++ library list yet; use a listed alternative, or call it from a file that is not Safe C++
-    6 |   auto loc = std::source_location::current();
-      |              ^
 ours.cpp:7:13: error: raw pointer passed to unchecked library function 'puts'; only a string literal or a std::string's c_str() can be passed
     7 |   std::puts(loc.file_name());
       |             ^
-ours.cpp:7:13: error: 'file_name' is not allowed in Safe C++; it is not on the Safe C++ library list yet; use a listed alternative, or call it from a file that is not Safe C++
-4 errors generated.
+1 error generated.
 ```
 
 ## Diff

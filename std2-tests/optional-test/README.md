@@ -241,18 +241,13 @@ int main() {
 Compiler output:
 
 ```text
-ours.cpp:30:36: error: std::expected is not allowed in Safe C++; it is not on the Safe C++ library list yet
-   30 |     std::expected<int, error_code> mx2 =
-      |                                    ^
-ours.cpp:31:14: error: 'expected' is not allowed in Safe C++; it is not on the Safe C++ library list yet; use a listed alternative, or call it from a file that is not Safe C++
-   31 |         mx ? std::expected<int, error_code>(*mx) : std::unexpected(error_code{});
-      |              ^
-ours.cpp:31:52: error: 'expected' is not allowed in Safe C++; it is not on the Safe C++ library list yet; use a listed alternative, or call it from a file that is not Safe C++
-   31 |         mx ? std::expected<int, error_code>(*mx) : std::unexpected(error_code{});
-      |                                                    ^
-ours.cpp:31:52: error: 'unexpected' is not allowed in Safe C++; it is not on the Safe C++ library list yet; use a listed alternative, or call it from a file that is not Safe C++
-ours.cpp:32:15: error: 'value' is not allowed in Safe C++; it is not on the Safe C++ library list yet; use a listed alternative, or call it from a file that is not Safe C++
-   32 |     assert_eq(mx2.value(), -1);
+ours.cpp:21:9: error: a call through a function pointer that passes or returns a borrow is not allowed in Safe C++; call the function by name, or pass a lambda to a template
+   21 |     if (p(x))
+      |         ^
+ours.cpp:72:16: note: in instantiation of function template specialization 'take_if<int, bool (*)(int &)>' requested here
+   72 |     auto m_p = take_if(opt, C::invoke);
+      |                ^
+1 error generated.
 ```
 
 ## Diff

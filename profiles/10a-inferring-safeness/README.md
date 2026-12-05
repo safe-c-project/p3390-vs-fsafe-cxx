@@ -4,11 +4,11 @@ From Sean Baxter's [Why Safety Profiles Failed](https://www.circle-lang.org/draf
 
 | | Baxter's verdict | -fsafe-cxx |
 |---|---|---|
-| Verdict | rejects | accepts |
+| Verdict | rejects | rejects |
 
-**Result:** we accept a memory error.
+**Result:** same verdict.
 
-Opaque user sort(it, it) with its body in an unchecked TU, called with vec1.begin(), vec2.end(); accepted. ASan link fails (no libclang_rt.asan_osx_dynamic.dylib in the snapshot); a plain run with 1000-int vectors sorts a 2024-element range spanning both heap blocks and exits 0 (var/m10b.cpp).
+Opaque user sort(it, it) with its body in an unchecked file, called with vec1.begin(), vec2.end(). Two iterators of one type in a row, passed to any function, must come from one container, so the call is rejected without seeing the body.
 
 ## Original
 
@@ -32,7 +32,7 @@ void func(vector<int> vec1, vector<int> vec2) safe {
 }
 ```
 
-## -fsafe-cxx version (accepts)
+## -fsafe-cxx version (rejects)
 
 ```cpp
 // Baxter 10: opaque user sort (no safe specifier, body elsewhere) called with mismatched iterators.
@@ -41,6 +41,15 @@ void sort(std::vector<int>::iterator begin, std::vector<int>::iterator end);
 void func(std::vector<int> vec1, std::vector<int> vec2) {
   sort(vec1.begin(), vec2.end());
 }
+```
+
+Compiler output:
+
+```text
+ours.cpp:5:27: error: an iterator range whose ends may come from different containers is not allowed in Safe C++; take both ends from the same container
+    5 |   sort(vec1.begin(), vec2.end());
+      |                           ^
+1 error generated.
 ```
 
 ## Diff

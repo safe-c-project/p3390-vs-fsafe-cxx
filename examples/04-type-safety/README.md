@@ -4,11 +4,11 @@ From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
-| Verdict | declaration | rejects |
+| Verdict | declaration | accepts |
 
-**Result:** no -fsafe-cxx form.
+**Result:** expressed differently, same verdict.
 
-std2::optional is a choice type whose payload can only be reached through match. The closest C++ uses std::optional, where hardened libc++ traps on a bad *o at run time instead of the compiler ruling it out; we refuse the file because std::expected (needed for ok_or) is not on our library list yet, and the optional-only part is accepted.
+std2::optional is a choice type whose payload can only be reached through match. The closest C++ uses std::optional, where hardened libc++ traps on a bad *o at run time instead of the compiler ruling it out; we refuse the file because std::expected (needed for ok_or) is not on our library list yet, and the optional-only part is accepted. Since std::expected joined the library list, the std::expected version compiles; reading the wrong state traps at run time instead of failing to compile.
 
 **What Circle can say that -fsafe-cxx cannot:** A sum type whose payload can be read only through an exhaustive match, so reading the wrong state is a compile error rather than a run-time trap.
 
@@ -45,7 +45,7 @@ choice optional
 };
 ```
 
-## -fsafe-cxx version (rejects)
+## -fsafe-cxx version (accepts)
 
 ```cpp
 // Circle 04: std2::optional as a choice type with ok_or, expect, unwrap.
@@ -78,23 +78,6 @@ int main() {
   std::expected<std::string, int> r = ok_or(none, 7);
   std::printf("%s %d\n", unwrap(some).c_str(), r.error());
 }
-```
-
-Compiler output:
-
-```text
-ours.cpp:28:35: error: std::expected is not allowed in Safe C++; it is not on the Safe C++ library list yet
-   28 |   std::expected<std::string, int> r = ok_or(none, 7);
-      |                                   ^
-ours.cpp:29:48: error: 'error' is not allowed in Safe C++; it is not on the Safe C++ library list yet; use a listed alternative, or call it from a file that is not Safe C++
-   29 |   std::printf("%s %d\n", unwrap(some).c_str(), r.error());
-      |                                                ^
-ours.cpp:10:49: error: std::expected is not allowed in Safe C++; it is not on the Safe C++ library list yet
-   10 | template <class T, class E> std::expected<T, E> ok_or(std::optional<T> o, E e) {
-      |                                                 ^
-ours.cpp:28:39: note: in instantiation of function template specialization 'ok_or<std::string, int>' requested here
-   28 |   std::expected<std::string, int> r = ok_or(none, 7);
-      |                                       ^
 ```
 
 ## Diff

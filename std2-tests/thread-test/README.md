@@ -365,18 +365,16 @@ int main() {
 Compiler output:
 
 ```text
-ours.cpp:58:5: error: 'sleep_for' is not allowed in Safe C++; it is not on the Safe C++ library list yet; use a listed alternative, or call it from a file that is not Safe C++
-   58 |     std::this_thread::sleep_for(std::chrono::milliseconds(250));
-      |     ^
 In file included from ours.cpp:10:
 In file included from /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/thread:100:
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__thread/jthread.h:98:30: error: detaching a thread is not allowed in Safe C++; a detached thread outlives what it uses; let the jthread join
    98 |   _LIBCPP_HIDE_FROM_ABI void detach() { __thread_.detach(); }
       |                              ^
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__thread/jthread.h:98:30: error: detaching a thread is not allowed in Safe C++; a detached thread outlives what it uses; let the jthread join
-ours.cpp:69:3: error: 'sleep_for' is not allowed in Safe C++; it is not on the Safe C++ library list yet; use a listed alternative, or call it from a file that is not Safe C++
-   69 |   std::this_thread::sleep_for(std::chrono::seconds(1));
-      |   ^
+ours.cpp:92:21: error: std::shared_mutex is not allowed in Safe C++; it is not on the Safe C++ library list yet
+   92 |   std::shared_mutex m_;
+      |                     ^
+3 errors generated.
 ```
 
 ## Diff

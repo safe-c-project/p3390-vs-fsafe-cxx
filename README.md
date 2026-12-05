@@ -26,20 +26,17 @@ both verdicts and the real compiler output.
 
 | | The Safe C++ proposal | Why Safety Profiles Failed | The std2 test suite | **Total** |
 |---|---|---|---|---|
-| **Memory errors -fsafe-cxx accepts** | 0 | 1 | 0 | 1 |
+| **Memory errors -fsafe-cxx accepts** | 0 | 0 | 0 | 0 |
 | **Safe programs -fsafe-cxx rejects** | 7 | 9 | 10 | 26 |
-| Same verdict | 30 | 21 | 25 | 76 |
-| Stricter (compile error where Circle traps, or a bug in code Circle leaves unchecked) | 4 | 0 | 3 | 7 |
+| Same verdict | 32 | 22 | 26 | 80 |
+| Stricter (compile error where Circle traps, or a bug in code Circle leaves unchecked) | 4 | 0 | 2 | 6 |
 | Weaker but safe (traps where Circle rejects, or an unmarked call) | 0 | 1 | 2 | 3 |
-| No -fsafe-cxx form (closest C++ and its error shown) | 31 | 0 | 18 | 49 |
+| No -fsafe-cxx form (closest C++ and its error shown) | 29 | 0 | 18 | 47 |
 | Not compared (not a program, or plain C++ already rejects it) | 6 | 1 | 4 | 11 |
 | **Total** | **78** | **33** | **62** | **173** |
 
-Memory error accepted, [10a](profiles/10a-inferring-safeness): Opaque user sort(it, it) with its body in an unchecked TU, called with vec1.begin(), vec2.end(); accepted. ASan link fails (no libclang_rt.asan_osx_dynamic.dylib in the snapshot); a plain run with 1000-int vectors sorts a 2024-element range spanning both heap blocks and exits 0 (var/m10b.cpp).
-
 ## What -fsafe-cxx cannot express
 
-- [04](examples/04-type-safety): A sum type whose payload can be read only through an exhaustive match, so reading the wrong state is a compile error rather than a run-time trap.
 - [10](examples/10-safe-specifier): A function type that says whether its target is checked.
 - [11](examples/11-safe-specifier): Telling checked and unchecked functions apart by type.
 - [12](examples/12-safe-specifier): Refusing to convert a pointer to an unchecked function into a pointer type that promises a checked one.
@@ -59,7 +56,6 @@ Memory error accepted, [10a](profiles/10a-inferring-safeness): Opaque user sort(
 - [53](examples/53-lifetime-normalization): Outlives-constraints on type parameters, such as requiring that a type argument holds no borrow of the stack.
 - [60](examples/60-relocation-object-model): Relocation, a move that ends the source object, with errors when the source is not an owned place.
 - [62](examples/62-choice-types): Named alternatives with no conversion to or from an integer, which is what makes exhaustive matching possible.
-- [63](examples/63-choice-types): Sum types whose payload can be read only through an exhaustive match.
 - [64](examples/64-pattern-matching): Pattern matching with compile-time exhaustiveness checking.
 - [65](examples/65-pattern-matching): A concise pattern test over named alternatives, checked against the choice's declared alternatives.
 - [66](examples/66-interior-mutability): Interior mutability: changing an object through a const borrow, as the base for cell, ref_cell and mutex.
@@ -96,7 +92,7 @@ Memory error accepted, [10a](profiles/10a-inferring-safeness): Opaque user sort(
 | [01](examples/01-a-safe-program) | 1.3 A safe program | rejects | rejects | same verdict |
 | [02](examples/02-lifetime-safety) | 1.5.1 Lifetime safety | rejects | rejects | same verdict |
 | [03](examples/03-type-safety) | 1.5.2 Type safety | rejects | rejects | same verdict |
-| [04](examples/04-type-safety) | 1.5.2 Type safety | declaration | rejects | no -fsafe-cxx form |
+| [04](examples/04-type-safety) | 1.5.2 Type safety | declaration | accepts | expressed differently, same verdict |
 | [05](examples/05-type-safety) | 1.5.2 Type safety | accepts | accepts | same verdict |
 | [06](examples/06-thread-safety) | 1.5.3 Thread safety | accepts | rejects | we reject safe code |
 | [07](examples/07-runtime-checks) | 1.5.4 Runtime checks | panics | rejects | we reject at compile time what Circle stops at run time |
@@ -155,7 +151,7 @@ Memory error accepted, [10a](profiles/10a-inferring-safeness): Opaque user sort(
 | [60](examples/60-relocation-object-model) | 2.4 Relocation object model | rejects | rejects | no -fsafe-cxx form |
 | [61](examples/61-tuples-arrays-and-slices) | 2.4.1 Tuples, arrays and slices | accepts | accepts | same verdict |
 | [62](examples/62-choice-types) | 2.5 Choice types | accepts | accepts | no -fsafe-cxx form |
-| [63](examples/63-choice-types) | 2.5 Choice types | declaration | rejects | no -fsafe-cxx form |
+| [63](examples/63-choice-types) | 2.5 Choice types | declaration | accepts | expressed differently, same verdict |
 | [64](examples/64-pattern-matching) | 2.5.1 Pattern matching | accepts | accepts | no -fsafe-cxx form |
 | [65](examples/65-pattern-matching) | 2.5.1 Pattern matching | accepts | accepts | no -fsafe-cxx form |
 | [66](examples/66-interior-mutability) | 2.6 Interior mutability | declaration | rejects | no -fsafe-cxx form |
@@ -195,7 +191,7 @@ Memory error accepted, [10a](profiles/10a-inferring-safeness): Opaque user sort(
 | [08](profiles/08-inferring-safeness) | 2.3 Inferring safeness | n/a | n/a | not a program |
 | [09a](profiles/09a-inferring-safeness) | 2.3 Inferring safeness | accepts | accepts | same verdict |
 | [09b](profiles/09b-inferring-safeness) | 2.3 Inferring safeness | rejects | rejects | same verdict |
-| [10a](profiles/10a-inferring-safeness) | 2.3 Inferring safeness | rejects | accepts | we accept a memory error |
+| [10a](profiles/10a-inferring-safeness) | 2.3 Inferring safeness | rejects | rejects | same verdict |
 | [10b](profiles/10b-inferring-safeness) | 2.3 Inferring safeness | n/a | accepts | we accept a call Circle wants marked unsafe (no memory error) |
 | [11](profiles/11-inferring-safeness) | 2.3 Inferring safeness | rejects | rejects | same verdict |
 | [12a](profiles/12a-c-is-too-irregular-for-profiles) | 5 C++ is too irregular for Profiles | accepts | accepts | same verdict |
@@ -237,7 +233,7 @@ Memory error accepted, [10a](profiles/10a-inferring-safeness): Opaque user sort(
 | [compile-fail/panic/divide_overflow](std2-tests/compile-fail-panic-divide-overflow) | compile-fail/panic | traps | traps | same verdict |
 | [compile-fail/panic/divide_zero](std2-tests/compile-fail-panic-divide-zero) | compile-fail/panic | traps | traps | same verdict |
 | [compile-fail/panic/optional1](std2-tests/compile-fail-panic-optional1) | compile-fail/panic | traps | traps | same verdict |
-| [compile-fail/panic/optional2](std2-tests/compile-fail-panic-optional2) | compile-fail/panic | traps | rejects | we reject at compile time what Circle stops at run time |
+| [compile-fail/panic/optional2](std2-tests/compile-fail-panic-optional2) | compile-fail/panic | traps | traps | same verdict |
 | [compile-fail/panic/optional3](std2-tests/compile-fail-panic-optional3) | compile-fail/panic | traps | rejects | we reject at compile time what Circle stops at run time |
 | [compile-fail/panic/subscript_array](std2-tests/compile-fail-panic-subscript-array) | compile-fail/panic | traps | rejects | we reject at compile time what Circle stops at run time |
 | [compile-fail/panic/subscript_slice](std2-tests/compile-fail-panic-subscript-slice) | compile-fail/panic | traps | traps | same verdict |

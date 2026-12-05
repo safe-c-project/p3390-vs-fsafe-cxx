@@ -56,7 +56,10 @@ ours.cpp:5:16: error: an iterator range whose ends may come from different conta
 ours.cpp:5:13: error: an iterator range that is not X.begin(), X.end() is not allowed in Safe C++; pass the whole container, or std::span(v).subspan(i, n), to a std::ranges algorithm
     5 |   std::sort(i, j);
       |             ^
-2 errors generated.
+ours.cpp:9:25: error: an iterator range whose ends may come from different containers is not allowed in Safe C++; take both ends from the same container
+    9 |   f1(vec1.begin(), vec2.end());
+      |                         ^
+3 errors generated.
 ```
 
 ## Diff

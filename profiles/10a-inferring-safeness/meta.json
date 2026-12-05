@@ -3,9 +3,9 @@
   "section": "2.3 Inferring safeness",
   "kind": "port",
   "circle": "rejects",
-  "ours": "accepts",
-  "our_error": "",
-  "explanation": "Opaque user sort(it, it) with its body in an unchecked TU, called with vec1.begin(), vec2.end(); accepted. ASan link fails (no libclang_rt.asan_osx_dynamic.dylib in the snapshot); a plain run with 1000-int vectors sorts a 2024-element range spanning both heap blocks and exits 0 (var/m10b.cpp).",
+  "ours": "rejects",
+  "our_error": "an iterator range whose ends may come from different containers is not allowed in Safe C++; take both ends from the same container",
+  "explanation": "Opaque user sort(it, it) with its body in an unchecked file, called with vec1.begin(), vec2.end(). Two iterators of one type in a row, passed to any function, must come from one container, so the call is rejected without seeing the body.",
   "lost": "",
-  "outcome": "accepts-memory-error"
+  "outcome": "agrees"
 }
