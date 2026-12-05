@@ -352,15 +352,15 @@ Compiler output:
 ours.cpp:70:46: warning: temporary bound to local reference 'q' will be destroyed at the end of the full-expression [-Wdangling]
    70 |       const std::reference_wrapper<int>& q = std::span(vec)[0];
       |                                              ^~~~~~~~~~~~~~
-ours.cpp:70:46: error: temporary object does not live long enough [-Werror,-Wlifetime-safety-use-after-scope]
-   70 |       const std::reference_wrapper<int>& q = std::span(vec)[0];
-      |                                              ^~~~~~~~~~~~~~
-ours.cpp:70:62: note: temporary object is destroyed here
-   70 |       const std::reference_wrapper<int>& q = std::span(vec)[0];
-      |                                                              ^
-ours.cpp:70:46: note: result of call to 'operator[]' aliases the storage of temporary object because the implicit object parameter is inferred as lifetimebound
-   70 |       const std::reference_wrapper<int>& q = std::span(vec)[0];
-      |                                              ^~~~~~~~~~~~~~~~~
+ours.cpp:51:48: error: std::reference_wrapper is not allowed in Safe C++; it is not on the Safe C++ library list yet
+   51 |       std::vector<std::reference_wrapper<int>> vec = {};
+      |                                                ^
+ours.cpp:52:21: error: 'ref' is not allowed in Safe C++; it is not on the Safe C++ library list yet; use a listed alternative, or call it from a file that is not Safe C++
+   52 |       vec.push_back(std::ref(x));
+      |                     ^
+ours.cpp:55:54: error: std::reference_wrapper is not allowed in Safe C++; it is not on the Safe C++ library list yet
+   55 |         std::span<const std::reference_wrapper<int>> elems = vec;
+      |                                                      ^
 ```
 
 ## Diff

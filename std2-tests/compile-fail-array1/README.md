@@ -58,8 +58,6 @@ Compiler output:
 ours.cpp:8:50: error: std::reference_wrapper is not allowed in Safe C++; it is not on the Safe C++ library list yet
     8 |   std::vector<std::reference_wrapper<const int>> v{std::cref(i), std::cref(j)};
       |                                                  ^
-ours.cpp:8:50: error: a variable whose type holds a borrow inside a class is not allowed in Safe C++; keep the reference, view or iterator in a variable of its own
-ours.cpp:8:50: error: a temporary of a class that holds a borrow is not allowed in Safe C++; the checker cannot follow the borrow inside it; pass the reference, view or iterator itself
 ours.cpp:8:51: error: an initializer list of references, views or iterators is not allowed in Safe C++; pass them one by one, or put owned values in the list
     8 |   std::vector<std::reference_wrapper<const int>> v{std::cref(i), std::cref(j)};
       |                                                   ^
@@ -67,6 +65,8 @@ ours.cpp:8:52: error: 'cref' is not allowed in Safe C++; it is not on the Safe C
     8 |   std::vector<std::reference_wrapper<const int>> v{std::cref(i), std::cref(j)};
       |                                                    ^
 ours.cpp:8:66: error: 'cref' is not allowed in Safe C++; it is not on the Safe C++ library list yet; use a listed alternative, or call it from a file that is not Safe C++
+    8 |   std::vector<std::reference_wrapper<const int>> v{std::cref(i), std::cref(j)};
+      |                                                                  ^
 ```
 
 ## Diff

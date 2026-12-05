@@ -4,11 +4,11 @@ From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
-| Verdict | accepts | rejects |
+| Verdict | accepts | accepts |
 
-**Result:** we reject safe code.
+**Result:** same verdict.
 
-Vector of borrows outlives its referent but is only destroyed, which is safe; we refuse any container element that holds a borrow, so this is a by-design false positive (string_view stands in for const int^).
+A vector of borrows outlives the borrowed string but is only destroyed, never read: safe, and accepted by both. Since containers of views are tracked (safe-c #62), destroying the vector is not a use of its elements; reading one after the string dies is still rejected.
 
 ## Original
 
@@ -28,7 +28,7 @@ int main() safe {
 }
 ```
 
-## -fsafe-cxx version (rejects)
+## -fsafe-cxx version (accepts)
 
 ```cpp
 // Example 45: a vector of borrows outlives the borrowed local, then is only destroyed (never read).
@@ -45,16 +45,6 @@ int main() {
   }
   // vec holds a dangling borrow but is only destroyed here.
 }
-```
-
-Compiler output:
-
-```text
-ours.cpp:8:33: error: a variable whose type holds a borrow inside a class is not allowed in Safe C++; keep the reference, view or iterator in a variable of its own
-    8 |   std::vector<std::string_view> vec{};
-      |                                 ^
-ours.cpp:8:33: error: a temporary of a class that holds a borrow is not allowed in Safe C++; the checker cannot follow the borrow inside it; pass the reference, view or iterator itself
-2 errors generated.
 ```
 
 ## Diff

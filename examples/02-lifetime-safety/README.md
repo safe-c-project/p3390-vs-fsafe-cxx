@@ -85,9 +85,7 @@ ours.cpp:17:3: note: local variable 's2' is destroyed here
 ours.cpp:19:28: note: later used here
    19 |   for (std::string_view sv : views)
       |                            ^
-ours.cpp:10:33: error: a variable whose type holds a borrow inside a class is not allowed in Safe C++; keep the reference, view or iterator in a variable of its own
-   10 |   std::vector<std::string_view> views{};
-      |                                 ^
+1 error generated.
 ```
 
 ## Diff

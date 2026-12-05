@@ -54,15 +54,10 @@ Compiler output:
 ours.cpp:13:3: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
    13 |   strs.size();
       |   ^~~~~~~~~~~
-ours.cpp:7:33: error: a variable whose type holds a borrow inside a class is not allowed in Safe C++; keep the reference, view or iterator in a variable of its own
-    7 |   std::vector<std::string_view> strs = {};
-      |                                 ^
-ours.cpp:7:40: error: a temporary of a class that holds a borrow is not allowed in Safe C++; the checker cannot follow the borrow inside it; pass the reference, view or iterator itself
-    7 |   std::vector<std::string_view> strs = {};
-      |                                        ^
 ours.cpp:10:22: error: building a view from iterators or an initializer_list is not allowed in Safe C++; view a container, then take subspan() or substr()
    10 |     std::string_view sv(buf.begin(), buf.end());
       |                      ^
+1 warning and 1 error generated.
 ```
 
 ## Diff

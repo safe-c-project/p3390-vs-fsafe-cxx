@@ -27,8 +27,8 @@ both verdicts and the real compiler output.
 | | The Safe C++ proposal | Why Safety Profiles Failed | The std2 test suite | **Total** |
 |---|---|---|---|---|
 | **Memory errors -fsafe-cxx accepts** | 0 | 0 | 0 | 0 |
-| **Safe programs -fsafe-cxx rejects** | 7 | 6 | 10 | 23 |
-| Same verdict | 32 | 25 | 26 | 83 |
+| **Safe programs -fsafe-cxx rejects** | 6 | 6 | 10 | 22 |
+| Same verdict | 33 | 25 | 26 | 84 |
 | Stricter (compile error where Circle traps, or a bug in code Circle leaves unchecked) | 4 | 0 | 2 | 6 |
 | Weaker but safe (traps where Circle rejects, or an unmarked call) | 0 | 1 | 2 | 3 |
 | No -fsafe-cxx form (closest C++ and its error shown) | 29 | 0 | 18 | 47 |
@@ -133,7 +133,7 @@ both verdicts and the real compiler output.
 | [42](examples/42-lifetime-parameters) | 2.2.8 Lifetime parameters | declaration | accepts | no -fsafe-cxx form |
 | [43](examples/43-lifetime-parameters) | 2.2.8 Lifetime parameters | accepts | accepts | same verdict |
 | [44](examples/44-lifetime-parameters) | 2.2.8 Lifetime parameters | not-code | n/a | not a program |
-| [45](examples/45-destructors-and-phantom-data) | 2.2.9 Destructors and phantom data | accepts | rejects | we reject safe code |
+| [45](examples/45-destructors-and-phantom-data) | 2.2.9 Destructors and phantom data | accepts | accepts | same verdict |
 | [46](examples/46-destructors-and-phantom-data) | 2.2.9 Destructors and phantom data | declaration | rejects | no -fsafe-cxx form |
 | [47](examples/47-destructors-and-phantom-data) | 2.2.9 Destructors and phantom data | rejects | rejects | same verdict |
 | [48](examples/48-lifetime-canonicalization) | 2.2.10 Lifetime canonicalization | accepts | accepts | no -fsafe-cxx form |

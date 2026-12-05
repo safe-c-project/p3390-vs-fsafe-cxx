@@ -94,9 +94,9 @@ ours.cpp:19:25: note: in instantiation of template class 'Vec<std::string_view>'
 ours.cpp:19:25: error: a variable whose type holds a borrow inside a class is not allowed in Safe C++; keep the reference, view or iterator in a variable of its own
    19 |   Vec<std::string_view> vec{};
       |                         ^
-ours.cpp:19:29: error: a temporary of a class that holds a borrow is not allowed in Safe C++; the checker cannot follow the borrow inside it; pass the reference, view or iterator itself
+ours.cpp:19:28: error: a temporary of a class that holds a borrow is not allowed in Safe C++; the checker cannot follow the borrow inside it; pass the reference, view or iterator itself
    19 |   Vec<std::string_view> vec{};
-      |                             ^
+      |                            ^
 ```
 
 ## Diff

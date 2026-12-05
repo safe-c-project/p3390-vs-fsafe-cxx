@@ -94,11 +94,7 @@ ours.cpp:11:43: error: a temporary of a class that holds a borrow is not allowed
 ours.cpp:14:14: error: an initializer list of references, views or iterators is not allowed in Safe C++; pass them one by one, or put owned values in the list
    14 |   initlist = {s, t, s, t};
       |              ^
-ours.cpp:15:33: error: a variable whose type holds a borrow inside a class is not allowed in Safe C++; keep the reference, view or iterator in a variable of its own
-   15 |   std::vector<std::string_view> vec(initlist);
-      |                                 ^
-ours.cpp:15:33: error: a temporary of a class that holds a borrow is not allowed in Safe C++; the checker cannot follow the borrow inside it; pass the reference, view or iterator itself
-5 errors generated.
+3 errors generated.
 ```
 
 ## Diff
