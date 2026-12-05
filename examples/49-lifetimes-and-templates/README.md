@@ -8,7 +8,7 @@ From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs
 
 **Result:** expressed differently, same verdict.
 
-Pair<T0+, T1+> gives each view it holds its own lifetime. In -fsafe-cxx a pair of views is a [[gsl::Pointer]] view class (ours.cpp), accepted, with one lifetime covering both sources: changing either one while the pair is live is refused (ours-invalidated.cpp). A generic aggregate Pair<string_view, string_view> with public fields is refused (ours-generic.cpp).
+Pair<T0+, T1+> gives each view it holds its own lifetime. ours.cpp is the same with [[clang::lifetime_params(a, b)]]: each member borrows under its own parameter, so a view of the first member outlives the second member's source, and a view of the second used after its source dies is rejected (ours-second-dangles.cpp). Circle's template is generic over any T; ours names string_view members (ours-generic.cpp shows a generic template is refused). ours-one-lifetime.cpp is the earlier [[gsl::Pointer]] version with one lifetime for both.
 
 **What Circle can say that -fsafe-cxx cannot:** Separate lifetimes for the two halves, and a generic aggregate whose fields are views; ours ties both halves to one lifetime and needs a class with a constructor.
 
@@ -98,7 +98,7 @@ ours-invalidated.cpp:15:24: note: 'p' is used here; keep an index instead of a r
 1 error generated.
 ```
 
-## -fsafe-cxx version (accepts)
+## Variant ours-one-lifetime.cpp (accepts)
 
 ```cpp
 // Circle 49 in -fsafe-cxx: a view class holding two views, one lifetime for both.
@@ -118,32 +118,109 @@ int main() {
 }
 ```
 
+## Variant ours-second-dangles.cpp (rejects)
+
+```cpp
+// The same pair, but the view kept past the scope is the one into s2.
+#include <cstdio>
+#include <string>
+#include <string_view>
+
+struct [[clang::lifetime_params(a, b)]] Pair {
+  [[clang::lifetime(a)]] std::string_view first;
+  [[clang::lifetime(b)]] std::string_view second;
+  [[clang::lifetimes(a = x, b = y)]] Pair(std::string_view x, std::string_view y)
+      : first(x), second(y) {}
+};
+
+int main() {
+  std::string s1 = "first";
+  std::string_view f;
+  {
+    std::string s2 = "second";
+    Pair p(s1, s2);
+    f = p.second; // borrows s2
+  }
+  std::printf("%zu\n", f.size()); // error: s2 is gone
+}
+```
+
+Compiler output:
+
+```text
+ours-second-dangles.cpp:18:16: error: local variable 's2' does not live long enough [-Werror,-Wlifetime-safety-use-after-scope]
+   18 |     Pair p(s1, s2);
+      |                ^~
+ours-second-dangles.cpp:20:3: note: local variable 's2' is destroyed here
+   20 |   }
+      |   ^
+ours-second-dangles.cpp:21:24: note: later used here
+   21 |   std::printf("%zu\n", f.size()); // error: s2 is gone
+      |                        ^
+1 error generated.
+```
+
+## -fsafe-cxx version (accepts)
+
+```cpp
+// Pair<T0+, T1+> with string_view members: each view has its own lifetime.
+#include <cstdio>
+#include <string>
+#include <string_view>
+
+struct [[clang::lifetime_params(a, b)]] Pair {
+  [[clang::lifetime(a)]] std::string_view first;
+  [[clang::lifetime(b)]] std::string_view second;
+  [[clang::lifetimes(a = x, b = y)]] Pair(std::string_view x, std::string_view y)
+      : first(x), second(y) {}
+};
+
+int main() {
+  std::string s1 = "first";
+  std::string_view f;
+  {
+    std::string s2 = "second";
+    Pair p(s1, s2);
+    std::printf("%zu %zu\n", p.first.size(), p.second.size());
+    f = p.first; // borrows s1 only
+  } // s2 dies here; f does not depend on it
+  std::printf("%zu\n", f.size());
+}
+```
+
 ## Diff
 
 ```diff
 --- circle.cxx
 +++ ours.cpp
-@@ -1,7 +1,15 @@
+@@ -1,7 +1,23 @@
 -template<typename T0+, typename T1+>
 -struct Pair {
 -  T0 first;
 -  T1 second;
-+// Circle 49 in -fsafe-cxx: a view class holding two views, one lifetime for both.
++// Pair<T0+, T1+> with string_view members: each view has its own lifetime.
 +#include <cstdio>
 +#include <string>
 +#include <string_view>
-+class [[gsl::Pointer]] Pair {
-+  std::string_view first_, second_;
-+public:
-+  Pair(std::string_view a, std::string_view b) : first_(a), second_(b) {}
-+  std::size_t size() const { return first_.size() + second_.size(); }
++
++struct [[clang::lifetime_params(a, b)]] Pair {
++  [[clang::lifetime(a)]] std::string_view first;
++  [[clang::lifetime(b)]] std::string_view second;
++  [[clang::lifetimes(a = x, b = y)]] Pair(std::string_view x, std::string_view y)
++      : first(x), second(y) {}
  };
--
+ 
 -class string_view/(a);
 \ No newline at end of file
 +int main() {
-+  std::string a = "a", b = "b";
-+  Pair p{a, b};
-+  std::printf("%zu\n", p.size());
++  std::string s1 = "first";
++  std::string_view f;
++  {
++    std::string s2 = "second";
++    Pair p(s1, s2);
++    std::printf("%zu %zu\n", p.first.size(), p.second.size());
++    f = p.first; // borrows s1 only
++  } // s2 dies here; f does not depend on it
++  std::printf("%zu\n", f.size());
 +}
 ```

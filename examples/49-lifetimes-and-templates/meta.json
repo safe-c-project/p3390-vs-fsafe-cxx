@@ -5,11 +5,13 @@
   "circle": "declaration",
   "ours": "accepts",
   "our_error": "",
-  "explanation": "Pair<T0+, T1+> gives each view it holds its own lifetime. In -fsafe-cxx a pair of views is a [[gsl::Pointer]] view class (ours.cpp), accepted, with one lifetime covering both sources: changing either one while the pair is live is refused (ours-invalidated.cpp). A generic aggregate Pair<string_view, string_view> with public fields is refused (ours-generic.cpp).",
+  "explanation": "Pair<T0+, T1+> gives each view it holds its own lifetime. ours.cpp is the same with [[clang::lifetime_params(a, b)]]: each member borrows under its own parameter, so a view of the first member outlives the second member's source, and a view of the second used after its source dies is rejected (ours-second-dangles.cpp). Circle's template is generic over any T; ours names string_view members (ours-generic.cpp shows a generic template is refused). ours-one-lifetime.cpp is the earlier [[gsl::Pointer]] version with one lifetime for both.",
   "lost": "Separate lifetimes for the two halves, and a generic aggregate whose fields are views; ours ties both halves to one lifetime and needs a class with a constructor.",
   "outcome": "rewritten",
   "variants": {
     "ours-invalidated.cpp": "rejects",
-    "ours-generic.cpp": "rejects"
+    "ours-generic.cpp": "rejects",
+    "ours-one-lifetime.cpp": "accepts",
+    "ours-second-dangles.cpp": "rejects"
   }
 }
