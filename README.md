@@ -27,8 +27,8 @@ both verdicts and the real compiler output.
 | | The Safe C++ proposal | Why Safety Profiles Failed | The std2 test suite | **Total** |
 |---|---|---|---|---|
 | **Memory errors -fsafe-cxx accepts** | 0 | 0 | 0 | 0 |
-| **Safe programs -fsafe-cxx rejects** | 7 | 9 | 10 | 26 |
-| Same verdict | 32 | 22 | 26 | 80 |
+| **Safe programs -fsafe-cxx rejects** | 7 | 6 | 10 | 23 |
+| Same verdict | 32 | 25 | 26 | 83 |
 | Stricter (compile error where Circle traps, or a bug in code Circle leaves unchecked) | 4 | 0 | 2 | 6 |
 | Weaker but safe (traps where Circle rejects, or an unmarked call) | 0 | 1 | 2 | 3 |
 | No -fsafe-cxx form (closest C++ and its error shown) | 29 | 0 | 18 | 47 |
@@ -180,13 +180,13 @@ both verdicts and the real compiler output.
 | [02c](profiles/02c-inferring-aliasing) | 2.1 Inferring aliasing | rejects | rejects | same verdict |
 | [02d](profiles/02d-inferring-aliasing) | 2.1 Inferring aliasing | accepts | rejects | we reject safe code |
 | [03](profiles/03-inferring-aliasing) | 2.1 Inferring aliasing | rejects | rejects | same verdict |
-| [04a](profiles/04a-inferring-lifetimes) | 2.2 Inferring lifetimes | accepts | rejects | we reject safe code |
+| [04a](profiles/04a-inferring-lifetimes) | 2.2 Inferring lifetimes | accepts | accepts | expressed differently, same verdict |
 | [04b](profiles/04b-inferring-lifetimes) | 2.2 Inferring lifetimes | accepts | accepts | same verdict |
 | [04c](profiles/04c-inferring-lifetimes) | 2.2 Inferring lifetimes | accepts | rejects | we reject safe code |
-| [05a](profiles/05a-inferring-lifetimes) | 2.2 Inferring lifetimes | accepts | rejects | we reject safe code |
+| [05a](profiles/05a-inferring-lifetimes) | 2.2 Inferring lifetimes | accepts | accepts | expressed differently, same verdict |
 | [05b](profiles/05b-inferring-lifetimes) | 2.2 Inferring lifetimes | rejects | rejects | same verdict |
 | [05c](profiles/05c-inferring-lifetimes) | 2.2 Inferring lifetimes | accepts | rejects | we reject safe code |
-| [06](profiles/06-inferring-lifetimes) | 2.2 Inferring lifetimes | accepts | rejects | we reject safe code |
+| [06](profiles/06-inferring-lifetimes) | 2.2 Inferring lifetimes | accepts | accepts | expressed differently, same verdict |
 | [07](profiles/07-inferring-safeness) | 2.3 Inferring safeness | rejects | rejects | same verdict |
 | [08](profiles/08-inferring-safeness) | 2.3 Inferring safeness | n/a | n/a | not a program |
 | [09a](profiles/09a-inferring-safeness) | 2.3 Inferring safeness | accepts | accepts | same verdict |

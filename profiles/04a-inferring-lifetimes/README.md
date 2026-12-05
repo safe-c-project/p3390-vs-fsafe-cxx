@@ -4,11 +4,11 @@ From Sean Baxter's [Why Safety Profiles Failed](https://www.circle-lang.org/draf
 
 | | Baxter's verdict | -fsafe-cxx |
 |---|---|---|
-| Verdict | accepts | rejects |
+| Verdict | accepts | accepts |
 
-**Result:** we reject safe code.
+**Result:** expressed differently, same verdict.
 
-f4 is safe but we demand [[clang::lifetimebound]] on map; with it added the whole 06 program compiles (var/lb06.cpp).
+f4 marked static: the compiler infers from its body that the result borrows only map, so no annotation is needed (#54). Left external (ours-external.cpp) it still needs [[clang::lifetimebound]] on map, because callers in other files cannot see the body.
 
 ## Original
 
@@ -34,7 +34,7 @@ const int& f6(const int& key) {
 }
 ```
 
-## -fsafe-cxx version (rejects)
+## Variant ours-external.cpp (rejects)
 
 ```cpp
 // Baxter 04, f4: result bound only to map, not key.
@@ -47,17 +47,27 @@ const int& f4(std::map<int, int>& map, const int& key) {
 Compiler output:
 
 ```text
-ours.cpp:3:38: error: parameter in intra-TU function should be marked [[clang::lifetimebound]] [-Werror,-Wlifetime-safety-intra-tu-suggestions]
+ours-external.cpp:3:38: error: parameter in intra-TU function should be marked [[clang::lifetimebound]] [-Werror,-Wlifetime-safety-intra-tu-suggestions]
     3 | const int& f4(std::map<int, int>& map, const int& key) {
       |               ~~~~~~~~~~~~~~~~~~~~~~~^
       |                                       [[clang::lifetimebound]]
-ours.cpp:4:10: note: param returned here
+ours-external.cpp:4:10: note: param returned here
     4 |   return map[key];
       |          ^~~~~~~~
-ours.cpp:3:12: note: or make the function static (or put it in an anonymous namespace); Safe C++ then takes what its result borrows from its body
+ours-external.cpp:3:12: note: or make the function static (or put it in an anonymous namespace); Safe C++ then takes what its result borrows from its body
     3 | const int& f4(std::map<int, int>& map, const int& key) {
       |            ^
 1 error generated.
+```
+
+## -fsafe-cxx version (accepts)
+
+```cpp
+// Baxter 04, f4: result bound only to map, not key.
+#include <map>
+static const int& f4(std::map<int, int>& map, const int& key) {
+  return map[key];
+}
 ```
 
 ## Diff
@@ -69,9 +79,10 @@ ours.cpp:3:12: note: or make the function static (or put it in an anonymous name
 -// The returned reference is only constrained by the lifetime of the map
 -// parameter.
 -// It is not constrained by the lifetime of the key parameter.
+-const int& f4(std::map<int, int>& map, const int& key) {
 +// Baxter 04, f4: result bound only to map, not key.
 +#include <map>
- const int& f4(std::map<int, int>& map, const int& key) {
++static const int& f4(std::map<int, int>& map, const int& key) {
    return map[key];
  }
 -
