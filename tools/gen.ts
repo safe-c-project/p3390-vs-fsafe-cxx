@@ -20,6 +20,7 @@ if (process.platform === "darwin") {
 type Meta = {
   id: string; section: string; kind: string; circle: string; ours: string;
   our_error: string; explanation: string; lost: string; outcome: string;
+  variants?: Record<string, string>;
 };
 
 const OUTCOME: Record<string, string> = {
@@ -88,6 +89,11 @@ for (const d of readdirSync("examples").sort()) {
         console.log(`FAIL ${d}: meta says ${want}, compiler ${verdict}`);
       }
     }
+    const wantVariant = m.variants?.[f];
+    if (f !== "ours.cpp" && wantVariant && verdict !== wantVariant) {
+      failures++;
+      console.log(`FAIL ${d}: ${f} expected ${wantVariant}, compiler ${verdict}`);
+    }
     page += `\n## ${f === "ours.cpp" ? "-fsafe-cxx version" : "Variant " + f} (${verdict})\n\n`;
     page += fence("cpp", readFileSync(join(dir, f), "utf8"));
     if (c.out) page += `\nCompiler output:\n\n` + fence("text", c.out.split("\n").slice(0, 12).join("\n"));
@@ -104,10 +110,15 @@ for (const d of readdirSync("examples").sort()) {
 // The summary counts come from meta.json, so a verdict change shows up here too.
 const count = (o: string) => rows.filter(r => r.outcome === o).length;
 let top = readFileSync("tools/README.head.md", "utf8");
-top += `\n## Results\n\n| Result | Examples |\n|---|---|\n`;
-for (const o of Object.keys(OUTCOME)) if (count(o)) top += `| ${OUTCOME[o]} | ${count(o)} |\n`;
+const sum = (...os: string[]) => os.reduce((n, o) => n + count(o), 0);
+top += `\n## Results\n\n| | Examples |\n|---|---|\n`;
+top += `| **Memory errors -fsafe-cxx accepts** | **${count("accepts-memory-error")}** |\n`;
+top += `| **Safe programs -fsafe-cxx rejects** | **${sum("false-positive", "rewritten-differs")}** |\n`;
+top += `| Same verdict as Circle | ${sum("agrees", "rewritten")} (${count("rewritten")} of them rewritten in plain C++) |\n`;
+top += `| Stricter than Circle (a compile error where Circle traps, or a bug in code Circle leaves unchecked) | ${sum("stricter", "catches-legacy-bug")} |\n`;
+top += `| No -fsafe-cxx form (closest C++ and its error shown) | ${count("cannot-express")} |\n`;
+top += `| Not a program (MIR, tables, compiler output) | ${count("not-code")} |\n`;
 top += `| **Total** | **${rows.length}** |\n`;
-top += `\nMemory errors -fsafe-cxx accepts: **${count("accepts-memory-error")}**.\n`;
 top += `\n## What -fsafe-cxx cannot express\n\n`;
 for (const m of lost) top += `- [${m.id}](examples/${readdirSync("examples").find(d => d.startsWith(m.id + "-"))}): ${m.lost}\n`;
 top += `\n## Every example\n\n| # | Section | Circle | -fsafe-cxx | Result |\n|---|---|---|---|---|\n`;

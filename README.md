@@ -13,7 +13,7 @@ committee's safety study group in November 2024, which prioritized Profiles
 
 **-fsafe-cxx** takes the other route: no new syntax. It accepts a subset of plain C++23 that it can check, and rejects
 the rest. So each Circle example here is rewritten as plain C++ with the same safety property, and where -fsafe-cxx has
-no way to say what Circle says (a borrow stored in a struct, explicit lifetime parameters, `choice`/`match`), the
+no way to say what Circle says (separate lifetimes inside one struct, explicit lifetime parameters, `choice`/`match`), the
 example shows the closest plain C++ and the error you get.
 
 Each folder under `examples/` has `circle.cxx` (the original, unchanged), `ours.cpp` (the -fsafe-cxx version), a diff,
@@ -21,19 +21,15 @@ both verdicts and the real compiler output.
 
 ## Results
 
-| Result | Examples |
+| | Examples |
 |---|---|
-| same verdict as Circle | 22 |
-| we reject safe code | 4 |
-| we reject at compile time what Circle stops at run time | 1 |
-| we reject a bug Circle compiles unchecked (legacy code) | 3 |
-| expressed differently, same verdict | 6 |
-| expressed differently, we reject safe code | 3 |
-| no -fsafe-cxx form | 33 |
-| not a program | 6 |
+| **Memory errors -fsafe-cxx accepts** | **0** |
+| **Safe programs -fsafe-cxx rejects** | **7** |
+| Same verdict as Circle | 30 (8 of them rewritten in plain C++) |
+| Stricter than Circle (a compile error where Circle traps, or a bug in code Circle leaves unchecked) | 4 |
+| No -fsafe-cxx form (closest C++ and its error shown) | 31 |
+| Not a program (MIR, tables, compiler output) | 6 |
 | **Total** | **78** |
-
-Memory errors -fsafe-cxx accepts: **0**.
 
 ## What -fsafe-cxx cannot express
 
@@ -46,7 +42,6 @@ Memory errors -fsafe-cxx accepts: **0**.
 - [17](examples/17-the-unsafe-type-qualifier): An unsafe qualifier on a template argument that marks, at the point of use, which type's unchecked operations are allowed.
 - [18](examples/18-the-unsafe-type-qualifier): Refusing a direct call to an unsafe constructor from checked code when no unsafe token covers it.
 - [19](examples/19-the-unsafe-type-qualifier): An unsafe qualifier that flows through a template so its body may call the type's unchecked operations.
-- [27](examples/27-iterator-invalidation): A stateful iterator that advances through a borrowed slice and yields borrows tied to that slice.
 - [28](examples/28-iterator-invalidation): A container that owns raw storage, written in checked code with unsafe internals.
 - [32](examples/32-initializer-lists): A type that both borrows storage (with a lifetime) and owns the elements in it.
 - [39](examples/39-lifetime-parameters): A function type whose borrow parameters carry lifetimes, so the function can be called through a pointer.
@@ -54,7 +49,6 @@ Memory errors -fsafe-cxx accepts: **0**.
 - [42](examples/42-lifetime-parameters): An outlives-constraint between two parameter lifetimes of a template.
 - [46](examples/46-destructors-and-phantom-data): Phantom data that tells the drop check what a container's destructor may touch.
 - [48](examples/48-lifetime-canonicalization): Function types that differ by their lifetime parameters and outlives-constraints.
-- [49](examples/49-lifetimes-and-templates): A generic aggregate that holds borrows, with lifetimes taken from its template arguments.
 - [52](examples/52-lifetimes-and-templates): Telling a type trait whether a borrow type carries a bound lifetime.
 - [53](examples/53-lifetime-normalization): Outlives-constraints on type parameters, such as requiring that a type argument holds no borrow of the stack.
 - [60](examples/60-relocation-object-model): Relocation, a move that ends the source object, with errors when the source is not an owned place.
@@ -101,7 +95,7 @@ Memory errors -fsafe-cxx accepts: **0**.
 | [24](examples/24-use-after-free) | 2.2.1 Use-after-free | declaration | rejects | expressed differently, we reject safe code |
 | [25](examples/25-iterator-invalidation) | 2.2.2 Iterator invalidation | rejects | rejects | same verdict as Circle |
 | [26](examples/26-iterator-invalidation) | 2.2.2 Iterator invalidation | declaration | rejects | expressed differently, we reject safe code |
-| [27](examples/27-iterator-invalidation) | 2.2.2 Iterator invalidation | declaration | rejects | no -fsafe-cxx form |
+| [27](examples/27-iterator-invalidation) | 2.2.2 Iterator invalidation | declaration | accepts | expressed differently, same verdict |
 | [28](examples/28-iterator-invalidation) | 2.2.2 Iterator invalidation | declaration | rejects | no -fsafe-cxx form |
 | [29](examples/29-initializer-lists) | 2.2.3 Initializer lists | accepts | rejects | we reject a bug Circle compiles unchecked (legacy code) |
 | [30](examples/30-initializer-lists) | 2.2.3 Initializer lists | accepts | rejects | we reject a bug Circle compiles unchecked (legacy code) |
@@ -123,7 +117,7 @@ Memory errors -fsafe-cxx accepts: **0**.
 | [46](examples/46-destructors-and-phantom-data) | 2.2.9 Destructors and phantom data | declaration | rejects | no -fsafe-cxx form |
 | [47](examples/47-destructors-and-phantom-data) | 2.2.9 Destructors and phantom data | rejects | rejects | same verdict as Circle |
 | [48](examples/48-lifetime-canonicalization) | 2.2.10 Lifetime canonicalization | accepts | accepts | no -fsafe-cxx form |
-| [49](examples/49-lifetimes-and-templates) | 2.2.11 Lifetimes and templates | declaration | rejects | no -fsafe-cxx form |
+| [49](examples/49-lifetimes-and-templates) | 2.2.11 Lifetimes and templates | declaration | accepts | expressed differently, same verdict |
 | [50](examples/50-lifetimes-and-templates) | 2.2.11 Lifetimes and templates | not-code | n/a | not a program |
 | [51](examples/51-lifetimes-and-templates) | 2.2.11 Lifetimes and templates | declaration | accepts | expressed differently, same verdict |
 | [52](examples/52-lifetimes-and-templates) | 2.2.11 Lifetimes and templates | not-code | rejects | no -fsafe-cxx form |

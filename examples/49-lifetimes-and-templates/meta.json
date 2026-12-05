@@ -1,11 +1,15 @@
 {
   "id": "49",
   "section": "2.2.11 Lifetimes and templates",
-  "kind": "cannot-express",
+  "kind": "rewrite",
   "circle": "declaration",
-  "ours": "rejects",
-  "our_error": "error: a field holding a raw pointer, reference or view is not allowed in Safe C++; store an owning type (std::string, std::vector, std::unique_ptr, std::shared_ptr) or an index",
-  "explanation": "Pair<T0+, T1+> invents a template lifetime parameter for each view it holds, so Pair<string_view, string_view> is a lifetime binder. The closest C++ instantiation is refused because a field holding a view is not allowed.",
-  "lost": "A generic aggregate that holds borrows, with lifetimes taken from its template arguments.",
-  "outcome": "cannot-express"
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "Pair<T0+, T1+> gives each view it holds its own lifetime. In -fsafe-cxx a pair of views is a [[gsl::Pointer]] view class (ours.cpp), accepted, with one lifetime covering both sources: changing either one while the pair is live is refused (ours-invalidated.cpp). A generic aggregate Pair<string_view, string_view> with public fields is refused (ours-generic.cpp).",
+  "lost": "Separate lifetimes for the two halves, and a generic aggregate whose fields are views; ours ties both halves to one lifetime and needs a class with a constructor.",
+  "outcome": "rewritten",
+  "variants": {
+    "ours-invalidated.cpp": "rejects",
+    "ours-generic.cpp": "rejects"
+  }
 }

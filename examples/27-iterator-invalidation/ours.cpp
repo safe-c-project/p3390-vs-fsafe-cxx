@@ -1,29 +1,20 @@
-// Circle 27: slice_iterator keeps raw pointers into a slice and yields borrows tied to it.
-// Closest C++: a view class with the same two pointer fields; next() returns nullptr at the end.
+// Circle 27 in -fsafe-cxx: a view class holding the span and an index; next() borrows what the span borrows.
+#include <cstddef>
 #include <cstdio>
+#include <optional>
 #include <span>
 #include <vector>
-
-#ifndef __SAFE_CXX__
-#define __unsafe
-#endif
-
+// A slice iterator as a view class: it holds the span and an index.
 template <class T> class [[gsl::Pointer]] slice_iterator {
-  T *p_ = nullptr;
-  T *end_ = nullptr;
-
+  std::span<T> s_;
+  std::size_t i_ = 0;
 public:
-  __unsafe explicit slice_iterator(std::span<T> s [[clang::lifetimebound]]) noexcept
-      : p_(s.data()), end_(s.data() + s.size()) {}
-
-  __unsafe T *next() noexcept [[clang::lifetimebound]] {
-    if (p_ == end_) return nullptr;
-    return p_++;
-  }
+  explicit slice_iterator(std::span<T> s) noexcept : s_(s) {}
+  bool done() const { return i_ == s_.size(); }
+  T &next() { return s_[i_++]; }
 };
-
 int main() {
   std::vector<int> vec{1, 2, 3};
   slice_iterator<int> it{std::span<int>(vec)};
-  while (int *x = it.next()) std::printf("%d\n", *x);
+  while (!it.done()) std::printf("%d\n", it.next());
 }

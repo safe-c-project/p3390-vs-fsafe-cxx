@@ -13,7 +13,7 @@ committee's safety study group in November 2024, which prioritized Profiles
 
 **-fsafe-cxx** takes the other route: no new syntax. It accepts a subset of plain C++23 that it can check, and rejects
 the rest. So each Circle example here is rewritten as plain C++ with the same safety property, and where -fsafe-cxx has
-no way to say what Circle says (a borrow stored in a struct, explicit lifetime parameters, `choice`/`match`), the
+no way to say what Circle says (separate lifetimes inside one struct, explicit lifetime parameters, `choice`/`match`), the
 example shows the closest plain C++ and the error you get.
 
 Each folder under `examples/` has `circle.cxx` (the original, unchanged), `ours.cpp` (the -fsafe-cxx version), a diff,

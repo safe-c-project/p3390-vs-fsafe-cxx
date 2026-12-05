@@ -1,11 +1,15 @@
 {
   "id": "27",
   "section": "2.2.2 Iterator invalidation",
-  "kind": "cannot-express",
+  "kind": "rewrite",
   "circle": "declaration",
-  "ours": "rejects",
-  "our_error": "error: two fields of a view class borrowing one argument is not allowed in Safe C++; take each borrow as its own parameter",
-  "explanation": "slice_iterator keeps raw begin and end pointers into a slice and yields borrows tied to it. The closest C++ view class with two pointer fields from one span is refused, and a version that holds a span and advances it is refused too (a view class may not change what it borrows).",
-  "lost": "A stateful iterator that advances through a borrowed slice and yields borrows tied to that slice.",
-  "outcome": "cannot-express"
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "slice_iterator keeps raw pointers into a slice and yields borrows tied to it. In -fsafe-cxx the same iterator is a [[gsl::Pointer]] view class holding the std::span and an index (ours.cpp); it is accepted, and growing the vector while the iterator is live is refused (ours-invalidated.cpp). The literal port with two raw pointer fields is refused (ours-raw-pointers.cpp).",
+  "lost": "An iterator that stores raw pointers; ours stores the span and an index, with a bounds check on each step.",
+  "outcome": "rewritten",
+  "variants": {
+    "ours-invalidated.cpp": "rejects",
+    "ours-raw-pointers.cpp": "rejects"
+  }
 }

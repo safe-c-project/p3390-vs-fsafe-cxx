@@ -7,5 +7,9 @@
   "our_error": "",
   "explanation": "Not from the proposal: Baxter's demo that shared_ptr<mutex<T>> in Circle is Rust's Arc<Mutex<T>>. With `drop lock_guard;` uncommented, Circle rejects println(*s) (use of *s depends on expired loan). In -fsafe-cxx the same program is a generic MutexProtected<T> that hands the data to a callback while the lock is held (ours.cpp, runs and prints the same triangle of fires); a borrow leaking out of the callback is refused (ours-leak.cpp), and a hand-written monitor class also works (ours-monitor.cpp). As Baxter put it in the thread, the borrow checker takes the place of the callback.",
   "lost": "",
-  "outcome": "rewritten"
+  "outcome": "rewritten",
+  "variants": {
+    "ours-leak.cpp": "rejects",
+    "ours-monitor.cpp": "accepts"
+  }
 }
