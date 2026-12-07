@@ -1,11 +1,28 @@
-# Safe C++ (P3390) compared with -fsafe-cxx
+# P3390 compared with -fsafe-cxx
 
-A detailed comparison of Sean Baxter's Safe C++ proposal with [-fsafe-cxx](https://github.com/safe-c-project/safe-c):
-every example is shown next to its -fsafe-cxx version, with what each compiler does with it.
+Every code example from the Safe C++ proposal (P3390) and from Baxter's *Why Safety Profiles Failed*, and every
+must-fail std2 test, next to an `-fsafe-cxx` version, with what each compiler does with it.
 
-Three sources are covered:
+> **Names.** "Safe C++" means Sean Baxter and Christian Mazakas's proposal,
+> [P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html) ([safecpp.org](https://safecpp.org/)),
+> which came first and owns the name. This page calls it **P3390**. It is implemented in **Circle**, Baxter's
+> compiler ([circle-lang.org](https://www.circle-lang.org/)), so the verdict columns say "Circle".
+> **`-fsafe-cxx`** is the C++ mode of the [Safe C](https://github.com/safe-c-project/safe-c) compiler: a separate
+> project with a different design, not affiliated with P3390 or its authors.
 
-- **P3390 examples**: every code example in the Safe C++ proposal
+## The two approaches
+
+| | P3390 (Circle) | `-fsafe-cxx` |
+|---|---|---|
+| Approach | extends C++ with new types and semantics | checks a subset of plain C++23, rejects the rest |
+| Borrows | new reference type `T^`, exclusive when mutable | plain `T&`, plus invalidation, overlap and thread rules |
+| Lifetimes | lifetime parameters in the syntax | elided or inferred; attributes where needed: `[[clang::lifetimebound]]`, `[[gsl::Owner]]`, `[[gsl::Pointer]]`, `[[clang::lifetime_params(a, b)]]`, `[[clang::lifetime(a)]]`, `[[clang::lifetimes(return = a)]]` |
+| Unsafe code | `safe` functions, `unsafe` blocks and type qualifier | `__unsafe` on a function or block |
+| Also adds | relocation, `choice`/`match`, a new standard library (std2) | nothing; where these are needed, the closest C++ and its error are shown |
+
+## Sources
+
+- **P3390 examples**: every code example in the proposal
   ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html),
   [current draft](https://safecpp.org/draft.html)).
 - **Profiles paper examples**: every example in Baxter's
@@ -15,16 +32,5 @@ Three sources are covered:
   ([cppalliance/safe-cpp](https://github.com/cppalliance/safe-cpp/tree/master/libsafecxx/test)), which are attacks on the
   safety model.
 
-**Circle** is Baxter's C++ compiler ([circle-lang.org](https://www.circle-lang.org/)); **Safe C++** is his proposal,
-implemented in Circle. It adds new syntax: borrows (`T^`), lifetime parameters, `safe` functions, relocation, `choice`
-types and a new standard library (std2).
-
-**-fsafe-cxx** keeps C++'s grammar. It checks a subset of plain C++23 and rejects the rest, and what plain C++
-cannot say is written as standard attributes: `[[clang::lifetimebound]]`, `[[gsl::Owner]]` and `[[gsl::Pointer]]`,
-lifetime parameters on classes and functions (`[[clang::lifetime_params(a, b)]]`, `[[clang::lifetime(a)]]`,
-`[[clang::lifetimes(return = a)]]`), plus one keyword, `__unsafe`. Each Circle example is rewritten this way with the
-same safety property. Where there is no way to say what Circle says (`choice`/`match`, relocation), the example shows
-the closest C++ and the error you get.
-
-Each folder has `circle.cxx` (the original), `ours.cpp` (the -fsafe-cxx version), a diff, both verdicts and the real
-compiler output.
+Each folder has `circle.cxx` (the original), `ours.cpp` (the `-fsafe-cxx` version with the same safety property), a
+diff, both verdicts and the real compiler output.

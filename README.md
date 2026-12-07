@@ -1,11 +1,28 @@
-# Safe C++ (P3390) compared with -fsafe-cxx
+# P3390 compared with -fsafe-cxx
 
-A detailed comparison of Sean Baxter's Safe C++ proposal with [-fsafe-cxx](https://github.com/safe-c-project/safe-c):
-every example is shown next to its -fsafe-cxx version, with what each compiler does with it.
+Every code example from the Safe C++ proposal (P3390) and from Baxter's *Why Safety Profiles Failed*, and every
+must-fail std2 test, next to an `-fsafe-cxx` version, with what each compiler does with it.
 
-Three sources are covered:
+> **Names.** "Safe C++" means Sean Baxter and Christian Mazakas's proposal,
+> [P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html) ([safecpp.org](https://safecpp.org/)),
+> which came first and owns the name. This page calls it **P3390**. It is implemented in **Circle**, Baxter's
+> compiler ([circle-lang.org](https://www.circle-lang.org/)), so the verdict columns say "Circle".
+> **`-fsafe-cxx`** is the C++ mode of the [Safe C](https://github.com/safe-c-project/safe-c) compiler: a separate
+> project with a different design, not affiliated with P3390 or its authors.
 
-- **P3390 examples**: every code example in the Safe C++ proposal
+## The two approaches
+
+| | P3390 (Circle) | `-fsafe-cxx` |
+|---|---|---|
+| Approach | extends C++ with new types and semantics | checks a subset of plain C++23, rejects the rest |
+| Borrows | new reference type `T^`, exclusive when mutable | plain `T&`, plus invalidation, overlap and thread rules |
+| Lifetimes | lifetime parameters in the syntax | elided or inferred; attributes where needed: `[[clang::lifetimebound]]`, `[[gsl::Owner]]`, `[[gsl::Pointer]]`, `[[clang::lifetime_params(a, b)]]`, `[[clang::lifetime(a)]]`, `[[clang::lifetimes(return = a)]]` |
+| Unsafe code | `safe` functions, `unsafe` blocks and type qualifier | `__unsafe` on a function or block |
+| Also adds | relocation, `choice`/`match`, a new standard library (std2) | nothing; where these are needed, the closest C++ and its error are shown |
+
+## Sources
+
+- **P3390 examples**: every code example in the proposal
   ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html),
   [current draft](https://safecpp.org/draft.html)).
 - **Profiles paper examples**: every example in Baxter's
@@ -15,23 +32,16 @@ Three sources are covered:
   ([cppalliance/safe-cpp](https://github.com/cppalliance/safe-cpp/tree/master/libsafecxx/test)), which are attacks on the
   safety model.
 
-**Circle** is Baxter's C++ compiler ([circle-lang.org](https://www.circle-lang.org/)); **Safe C++** is his proposal,
-implemented in Circle. It adds new syntax: borrows (`T^`), lifetime parameters, `safe` functions, relocation, `choice`
-types and a new standard library (std2).
-
-**-fsafe-cxx** keeps C++'s grammar. It checks a subset of plain C++23 and rejects the rest, and what plain C++
-cannot say is written as standard attributes: `[[clang::lifetimebound]]`, `[[gsl::Owner]]` and `[[gsl::Pointer]]`,
-lifetime parameters on classes and functions (`[[clang::lifetime_params(a, b)]]`, `[[clang::lifetime(a)]]`,
-`[[clang::lifetimes(return = a)]]`), plus one keyword, `__unsafe`. Each Circle example is rewritten this way with the
-same safety property. Where there is no way to say what Circle says (`choice`/`match`, relocation), the example shows
-the closest C++ and the error you get.
-
-Each folder has `circle.cxx` (the original), `ours.cpp` (the -fsafe-cxx version), a diff, both verdicts and the real
-compiler output.
+Each folder has `circle.cxx` (the original), `ours.cpp` (the `-fsafe-cxx` version with the same safety property), a
+diff, both verdicts and the real compiler output.
 
 ## Safety
 
-119 programs that both Circle and -fsafe-cxx can express: 53 with a memory error (Circle or, for the Profiles paper, Baxter rejects them or stops them at run time; plus bugs in legacy code Circle leaves unchecked, minus safe code it refuses for other reasons, such as a call not marked unsafe) and 66 safe ones. Each checker is given the same program: the -fsafe-cxx version, which is plain C++23, for the stock compilers (-std=c++23 -Wall -Wextra; a warning counts only if it is from a memory-safety group such as -Wdangling or -Wreturn-stack-address). No complete Profiles implementation exists; clang's and GCC's lifetime warnings stand in for it. Stock compilers are not run, so their run-time column is empty.
+119 programs that both P3390 and -fsafe-cxx can express: 53 with a memory error and 66 safe.
+
+- **What counts as a memory error:** Circle rejects it or stops it at run time (for the Profiles paper, Baxter says so). Also counted: bugs in legacy code that Circle leaves unchecked. Not counted: safe code Circle refuses for other reasons, such as a call not marked unsafe.
+- **Stock compilers** get the -fsafe-cxx version, which is plain C++23, with -std=c++23 -Wall -Wextra. Only warnings from a memory-safety group (such as -Wdangling or -Wreturn-stack-address) count. They are not run, so their run-time column is empty.
+- **Profiles** has no complete implementation, so clang's and GCC's lifetime warnings stand in for it.
 
 | Checker | Memory errors caught at compile time | Caught at run time | Missed | Safe programs accepted | Safe programs rejected |
 |---|---|---|---|---|---|
@@ -43,99 +53,9 @@ compiler output.
 | Circle (its verdict decides which programs are memory errors) | 40 of 53 (75%) | 10 of 53 (19%) | 3 of 53 (6%) | 64 of 66 (97%) | 2 of 66 (3%) |
 | **-fsafe-cxx** | 45 of 53 (85%) | 8 of 53 (15%) | 0 of 53 (0%) | 49 of 66 (74%) | 17 of 66 (26%) |
 
-## Expressiveness
+Circle's 3 missed are all legacy C++ ([22](examples/22-use-after-free), [29](examples/29-initializer-lists), [30](examples/30-initializer-lists)), which Circle compiles unchecked by design, as Rust does not check `unsafe` code. In its `safe` code, Circle misses none. -fsafe-cxx checks the whole file, so it rejects them.
 
-43 of 173 examples use a Circle feature with no -fsafe-cxx form; each folder shows the closest C++ and the error it gets. One line each:
-
-- [10](examples/10-safe-specifier) (2.1.1 safe-specifier): A function type that says whether its target is checked.
-- [11](examples/11-safe-specifier) (2.1.1 safe-specifier): Telling checked and unchecked functions apart by type.
-- [12](examples/12-safe-specifier) (2.1.1 safe-specifier): Refusing to convert a pointer to an unchecked function into a pointer type that promises a checked one.
-- [13](examples/13-safe-specifier) (2.1.1 safe-specifier): Asking at compile time whether a call is checked, so a template can require a checked callable.
-- [15](examples/15-unsafe-block) (2.1.2 unsafe-block): A marker at each call to an unchecked function, so every such call is visible where it is made.
-- [17](examples/17-the-unsafe-type-qualifier) (2.1.3 The unsafe type qualifier): An unsafe qualifier on a template argument that marks, at the point of use, which type's unchecked operations are allowed.
-- [18](examples/18-the-unsafe-type-qualifier) (2.1.3 The unsafe type qualifier): Refusing a direct call to an unsafe constructor from checked code when no unsafe token covers it.
-- [19](examples/19-the-unsafe-type-qualifier) (2.1.3 The unsafe type qualifier): An unsafe qualifier that flows through a template so its body may call the type's unchecked operations.
-- [41](examples/41-lifetime-parameters) (2.2.8 Lifetime parameters): An outlives-constraint between two parameter lifetimes.
-- [42](examples/42-lifetime-parameters) (2.2.8 Lifetime parameters): An outlives-constraint between two parameter lifetimes of a template.
-- [48](examples/48-lifetime-canonicalization) (2.2.10 Lifetime canonicalization): Function types that differ by their lifetime parameters and outlives-constraints.
-- [52](examples/52-lifetimes-and-templates) (2.2.11 Lifetimes and templates): Telling a type trait whether a borrow type carries a bound lifetime.
-- [53](examples/53-lifetime-normalization) (2.2.12 Lifetime normalization): Outlives-constraints on type parameters, such as requiring that a type argument holds no borrow of the stack.
-- [60](examples/60-relocation-object-model) (2.4 Relocation object model): Relocation, a move that ends the source object, with errors when the source is not an owned place.
-- [62](examples/62-choice-types) (2.5 Choice types): Named alternatives with no conversion to or from an integer, which is what makes exhaustive matching possible.
-- [64](examples/64-pattern-matching) (2.5.1 Pattern matching): Pattern matching with compile-time exhaustiveness checking.
-- [65](examples/65-pattern-matching) (2.5.1 Pattern matching): A concise pattern test over named alternatives, checked against the choice's declared alternatives.
-- [66](examples/66-interior-mutability) (2.6 Interior mutability): Interior mutability: changing an object through a const borrow, as the base for cell, ref_cell and mutex.
-- [67](examples/67-interior-mutability) (2.6 Interior mutability): A guard object that lends out the data for exactly as long as the lock is held. A generic mutex<T> does work, but it hands the data to a callback instead (see example T1).
-- [69](examples/69-send-and-sync) (2.7 send and sync): A per-type marker that keeps a type from being sent to another thread.
-- [70](examples/70-send-and-sync) (2.7 send and sync): Thread-safety properties that a type declares and that follow from its template arguments.
-- [71](examples/71-send-and-sync) (2.7 send and sync): Single-threaded interior mutability, marked so it cannot be shared across threads.
-- [72](examples/72-send-and-sync) (2.7 send and sync): Thread-safety properties of a wrapper that follow from its element type.
-- [73](examples/73-send-and-sync) (2.7 send and sync): A library-declared send and outlives-static requirement; ours is built into the checker for std::jthread only.
-- [74](examples/74-expression-outlives-constraint) (2.8.1 expression-outlives-constraint): A constraint that relates a variadic factory's result lifetimes to the arguments it forwards.
-- [broken/ref_cell](std2-tests/broken-ref-cell) (broken): rc<ref_cell<string>> borrow; no std analog.
-- [compile-fail/cell_box_uaf](std2-tests/compile-fail-cell-box-uaf) (compile-fail): Two objects point at each other through cell<optional<S^>> and drop order makes one dangle. Needs cell (interior mutability) and lifetime parameters; no std analog.
-- [compile-fail/cell1](std2-tests/compile-fail-cell1) (compile-fail): cell explicit-ctor test; std has no cell.
-- [compile-fail/cell2](std2-tests/compile-fail-cell2) (compile-fail): cell::get requires a copyable T; std has no cell.
-- [compile-fail/cell3](std2-tests/compile-fail-cell3) (compile-fail): cell::get requires a copyable T; std has no cell.
-- [compile-fail/manually_drop1](std2-tests/compile-fail-manually-drop1) (compile-fail): manually_drop explicit-ctor test; std has no manually_drop.
-- [compile-fail/mutex2](std2-tests/compile-fail-mutex2) (compile-fail): Expected error is "cannot convert const int^ to int^": a mutable borrow through a non-mut guard. std::mutex guards no data and C++ has no mut; no analog.
-- [compile-fail/rc1](std2-tests/compile-fail-rc1) (compile-fail): rc explicit-ctor test; rc (non-atomic) has no std analog.
-- [compile-fail/ref_cell1](std2-tests/compile-fail-ref-cell1) (compile-fail): ref_cell explicit-ctor test; std has no ref_cell.
-- [compile-fail/ref_cell2](std2-tests/compile-fail-ref-cell2) (compile-fail): Shared and mutable borrow through a ref_cell guard; std has no ref_cell.
-- [compile-fail/thread1](std2-tests/compile-fail-thread1) (compile-fail): Passes a type marked not-send to a thread; C++ has no send trait.
-- [compile-fail/thread2](std2-tests/compile-fail-thread2) (compile-fail): Thread entry point is a non-safe function; we have no safe/unsafe function colouring.
-- [compile-fail/thread3](std2-tests/compile-fail-thread3) (compile-fail): Not-send callable as a thread entry; C++ has no send trait.
-- [compile-fail/unsafe_cell1](std2-tests/compile-fail-unsafe-cell1) (compile-fail): unsafe_cell explicit-ctor test; std has no unsafe_cell.
-- [match_test](std2-tests/match-test) (run): Pattern matching and a choice type (cow) with lifetime parameters; C++ has no choice/match.
-- [rc_test](std2-tests/rc-test) (run): rc and rc<ref_cell>; no std analog for rc or ref_cell.
-- [ref_cell_test](std2-tests/ref-cell-test) (run): cell and ref_cell; no std analog.
-- [sync](std2-tests/sync) (run): static_asserts on send/sync traits; C++ has none.
-
-Expressed, with something lost (8):
-
-- [04](examples/04-type-safety) (1.5.2 Type safety): A sum type whose payload can be read only through an exhaustive match, so reading the wrong state is a compile error rather than a run-time trap.
-- [27](examples/27-iterator-invalidation) (2.2.2 Iterator invalidation): An iterator that stores raw pointers; ours stores the span and an index, with a bounds check on each step.
-- [28](examples/28-iterator-invalidation) (2.2.2 Iterator invalidation): Relocation: push_back moves the element in, and the moved-from argument lives on until its scope ends.
-- [32](examples/32-initializer-lists) (2.2.3 Initializer lists): Ownership of the unconsumed elements: the backing store still owns and destroys them, and taken elements are moved, not relocated.
-- [39](examples/39-lifetime-parameters) (2.2.8 Lifetime parameters): A function type whose borrow parameters carry lifetimes, so the function can be called through a pointer.
-- [46](examples/46-destructors-and-phantom-data) (2.2.9 Destructors and phantom data): Phantom data and a drop check: a container of borrows whose destructor does not touch them.
-- [49](examples/49-lifetimes-and-templates) (2.2.11 Lifetimes and templates): A generic aggregate: Pair<T0, T1> over any types; ours fixes the fields to string_view and binds each lifetime in a constructor.
-- [63](examples/63-choice-types) (2.5 Choice types): Sum types whose payload can be read only through an exhaustive match.
-
-## Claims summary
-
-| | Count | Share |
-|---|---|---|
-| **Claims in Why Safety Profiles Failed that -fsafe-cxx answers** (handled, or handled differently) | 19 of 26 | **73%** |
-| Claims answered in part | 6 of 26 | 23% |
-| Claims not answered | 1 of 26 | 4% |
-
-```mermaid
-pie showData title 26 claims in Why Safety Profiles Failed
-    "Handled" : 10
-    "Handled differently" : 9
-    "Partly handled" : 6
-    "Gap" : 1
-```
-
-Details: [results by source](#results), [claims](#claims-in-why-safety-profiles-failed).
-
-## Results
-
-One column per source; each cell is a count of examples and its share of that source.
-
-| | P3390 examples | Profiles paper examples | std2 tests | **Total** |
-|---|---|---|---|---|
-| **Memory errors -fsafe-cxx accepts** | 0 (0%) | 0 (0%) | 0 (0%) | 0 (0%) |
-| **Safe programs -fsafe-cxx rejects** | 5 (6%) | 6 (18%) | 6 (10%) | 17 (10%) |
-| Same verdict | 38 (49%) | 25 (76%) | 30 (48%) | 93 (54%) |
-| Stricter (compile error where Circle traps, or a bug in code Circle leaves unchecked) | 4 (5%) | 0 (0%) | 2 (3%) | 6 (3%) |
-| Weaker but safe (traps where Circle rejects, or an unmarked call) | 0 (0%) | 1 (3%) | 2 (3%) | 3 (2%) |
-| No -fsafe-cxx form (closest C++ and its error shown) | 25 (32%) | 0 (0%) | 18 (29%) | 43 (25%) |
-| Not compared (not a program, or plain C++ already rejects it) | 6 (8%) | 1 (3%) | 4 (6%) | 11 (6%) |
-| **Total** | **78** | **33** | **62** | **173** |
-
-## The Safe C++ proposal
+## The P3390 proposal
 
 | # | Section | Circle | -fsafe-cxx | Result |
 |---|---|---|---|---|
@@ -323,6 +243,99 @@ One column per source; each cell is a count of examples and its share of that so
 | [tuple_test](std2-tests/tuple-test) | run | accepts | accepts | same verdict |
 | [vector_test](std2-tests/vector-test) | run | accepts | rejects | we reject safe code |
 
+## Expressiveness
+
+43 of 173 examples use a Circle feature with no -fsafe-cxx form; each folder shows the closest C++ and the error it gets. One line each:
+
+- [10](examples/10-safe-specifier) (2.1.1 safe-specifier): A function type that says whether its target is checked.
+- [11](examples/11-safe-specifier) (2.1.1 safe-specifier): Telling checked and unchecked functions apart by type.
+- [12](examples/12-safe-specifier) (2.1.1 safe-specifier): Refusing to convert a pointer to an unchecked function into a pointer type that promises a checked one.
+- [13](examples/13-safe-specifier) (2.1.1 safe-specifier): Asking at compile time whether a call is checked, so a template can require a checked callable.
+- [15](examples/15-unsafe-block) (2.1.2 unsafe-block): A marker at each call to an unchecked function, so every such call is visible where it is made.
+- [17](examples/17-the-unsafe-type-qualifier) (2.1.3 The unsafe type qualifier): An unsafe qualifier on a template argument that marks, at the point of use, which type's unchecked operations are allowed.
+- [18](examples/18-the-unsafe-type-qualifier) (2.1.3 The unsafe type qualifier): Refusing a direct call to an unsafe constructor from checked code when no unsafe token covers it.
+- [19](examples/19-the-unsafe-type-qualifier) (2.1.3 The unsafe type qualifier): An unsafe qualifier that flows through a template so its body may call the type's unchecked operations.
+- [41](examples/41-lifetime-parameters) (2.2.8 Lifetime parameters): An outlives-constraint between two parameter lifetimes.
+- [42](examples/42-lifetime-parameters) (2.2.8 Lifetime parameters): An outlives-constraint between two parameter lifetimes of a template.
+- [48](examples/48-lifetime-canonicalization) (2.2.10 Lifetime canonicalization): Function types that differ by their lifetime parameters and outlives-constraints.
+- [52](examples/52-lifetimes-and-templates) (2.2.11 Lifetimes and templates): Telling a type trait whether a borrow type carries a bound lifetime.
+- [53](examples/53-lifetime-normalization) (2.2.12 Lifetime normalization): Outlives-constraints on type parameters, such as requiring that a type argument holds no borrow of the stack.
+- [60](examples/60-relocation-object-model) (2.4 Relocation object model): Relocation, a move that ends the source object, with errors when the source is not an owned place.
+- [62](examples/62-choice-types) (2.5 Choice types): Named alternatives with no conversion to or from an integer, which is what makes exhaustive matching possible.
+- [64](examples/64-pattern-matching) (2.5.1 Pattern matching): Pattern matching with compile-time exhaustiveness checking.
+- [65](examples/65-pattern-matching) (2.5.1 Pattern matching): A concise pattern test over named alternatives, checked against the choice's declared alternatives.
+- [66](examples/66-interior-mutability) (2.6 Interior mutability): Interior mutability: changing an object through a const borrow, as the base for cell, ref_cell and mutex.
+- [67](examples/67-interior-mutability) (2.6 Interior mutability): A guard object that lends out the data for exactly as long as the lock is held. A generic mutex<T> does work, but it hands the data to a callback instead (see example T1).
+- [69](examples/69-send-and-sync) (2.7 send and sync): A per-type marker that keeps a type from being sent to another thread.
+- [70](examples/70-send-and-sync) (2.7 send and sync): Thread-safety properties that a type declares and that follow from its template arguments.
+- [71](examples/71-send-and-sync) (2.7 send and sync): Single-threaded interior mutability, marked so it cannot be shared across threads.
+- [72](examples/72-send-and-sync) (2.7 send and sync): Thread-safety properties of a wrapper that follow from its element type.
+- [73](examples/73-send-and-sync) (2.7 send and sync): A library-declared send and outlives-static requirement; ours is built into the checker for std::jthread only.
+- [74](examples/74-expression-outlives-constraint) (2.8.1 expression-outlives-constraint): A constraint that relates a variadic factory's result lifetimes to the arguments it forwards.
+- [broken/ref_cell](std2-tests/broken-ref-cell) (broken): rc<ref_cell<string>> borrow; no std analog.
+- [compile-fail/cell_box_uaf](std2-tests/compile-fail-cell-box-uaf) (compile-fail): Two objects point at each other through cell<optional<S^>> and drop order makes one dangle. Needs cell (interior mutability) and lifetime parameters; no std analog.
+- [compile-fail/cell1](std2-tests/compile-fail-cell1) (compile-fail): cell explicit-ctor test; std has no cell.
+- [compile-fail/cell2](std2-tests/compile-fail-cell2) (compile-fail): cell::get requires a copyable T; std has no cell.
+- [compile-fail/cell3](std2-tests/compile-fail-cell3) (compile-fail): cell::get requires a copyable T; std has no cell.
+- [compile-fail/manually_drop1](std2-tests/compile-fail-manually-drop1) (compile-fail): manually_drop explicit-ctor test; std has no manually_drop.
+- [compile-fail/mutex2](std2-tests/compile-fail-mutex2) (compile-fail): Expected error is "cannot convert const int^ to int^": a mutable borrow through a non-mut guard. std::mutex guards no data and C++ has no mut; no analog.
+- [compile-fail/rc1](std2-tests/compile-fail-rc1) (compile-fail): rc explicit-ctor test; rc (non-atomic) has no std analog.
+- [compile-fail/ref_cell1](std2-tests/compile-fail-ref-cell1) (compile-fail): ref_cell explicit-ctor test; std has no ref_cell.
+- [compile-fail/ref_cell2](std2-tests/compile-fail-ref-cell2) (compile-fail): Shared and mutable borrow through a ref_cell guard; std has no ref_cell.
+- [compile-fail/thread1](std2-tests/compile-fail-thread1) (compile-fail): Passes a type marked not-send to a thread; C++ has no send trait.
+- [compile-fail/thread2](std2-tests/compile-fail-thread2) (compile-fail): Thread entry point is a non-safe function; we have no safe/unsafe function colouring.
+- [compile-fail/thread3](std2-tests/compile-fail-thread3) (compile-fail): Not-send callable as a thread entry; C++ has no send trait.
+- [compile-fail/unsafe_cell1](std2-tests/compile-fail-unsafe-cell1) (compile-fail): unsafe_cell explicit-ctor test; std has no unsafe_cell.
+- [match_test](std2-tests/match-test) (run): Pattern matching and a choice type (cow) with lifetime parameters; C++ has no choice/match.
+- [rc_test](std2-tests/rc-test) (run): rc and rc<ref_cell>; no std analog for rc or ref_cell.
+- [ref_cell_test](std2-tests/ref-cell-test) (run): cell and ref_cell; no std analog.
+- [sync](std2-tests/sync) (run): static_asserts on send/sync traits; C++ has none.
+
+Expressed, with something lost (8):
+
+- [04](examples/04-type-safety) (1.5.2 Type safety): A sum type whose payload can be read only through an exhaustive match, so reading the wrong state is a compile error rather than a run-time trap.
+- [27](examples/27-iterator-invalidation) (2.2.2 Iterator invalidation): An iterator that stores raw pointers; ours stores the span and an index, with a bounds check on each step.
+- [28](examples/28-iterator-invalidation) (2.2.2 Iterator invalidation): Relocation: push_back moves the element in, and the moved-from argument lives on until its scope ends.
+- [32](examples/32-initializer-lists) (2.2.3 Initializer lists): Ownership of the unconsumed elements: the backing store still owns and destroys them, and taken elements are moved, not relocated.
+- [39](examples/39-lifetime-parameters) (2.2.8 Lifetime parameters): A function type whose borrow parameters carry lifetimes, so the function can be called through a pointer.
+- [46](examples/46-destructors-and-phantom-data) (2.2.9 Destructors and phantom data): Phantom data and a drop check: a container of borrows whose destructor does not touch them.
+- [49](examples/49-lifetimes-and-templates) (2.2.11 Lifetimes and templates): A generic aggregate: Pair<T0, T1> over any types; ours fixes the fields to string_view and binds each lifetime in a constructor.
+- [63](examples/63-choice-types) (2.5 Choice types): Sum types whose payload can be read only through an exhaustive match.
+
+## Claims summary
+
+| | Count | Share |
+|---|---|---|
+| **Claims in Why Safety Profiles Failed that -fsafe-cxx answers** (handled, or handled differently) | 19 of 26 | **73%** |
+| Claims answered in part | 6 of 26 | 23% |
+| Claims not answered | 1 of 26 | 4% |
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"pie1": "#2e9e5b", "pie2": "#3b82c4", "pie3": "#d9a400", "pie4": "#d1495b", "pieSectionTextColor": "#ffffff", "pieTitleTextColor": "#888888", "pieLegendTextColor": "#888888", "pieStrokeColor": "#ffffff"}}}%%
+pie showData title 26 claims in Why Safety Profiles Failed
+    "Handled" : 10
+    "Handled differently" : 9
+    "Partly handled" : 6
+    "Gap" : 1
+```
+
+Details: [results by source](#results), [claims](#claims-in-why-safety-profiles-failed).
+
+## Results
+
+Each example is compiled by both Circle and -fsafe-cxx, and lands in exactly one row.
+
+| | P3390 examples | Profiles paper examples | std2 tests | **Total** |
+|---|---|---|---|---|
+| **Both give the same verdict** | 38 | 25 | 30 | 93 (54%) |
+| -fsafe-cxx is stricter: a compile error where Circle stops at run time, or a bug in legacy code Circle does not check | 4 | 0 | 2 | 6 (3%) |
+| -fsafe-cxx is weaker but still safe: it stops at run time where Circle gives a compile error, or allows a call Circle wants marked unsafe | 0 | 1 | 2 | 3 (2%) |
+| **-fsafe-cxx rejects a safe program** (the cost of no new syntax) | 5 | 6 | 6 | 17 (10%) |
+| **-fsafe-cxx accepts a memory error** | 0 | 0 | 0 | 0 (0%) |
+| Cannot be written for -fsafe-cxx (the closest C++ and its error are shown) | 25 | 0 | 18 | 43 (25%) |
+| Not compared (not a complete program, or plain C++ already rejects it) | 6 | 1 | 4 | 11 (6%) |
+| **Total** | **78** | **33** | **62** | **173** |
+
 ## Claims in Why Safety Profiles Failed
 
 One row per claim in the paper, not per code example: (a) what it says a memory-safe C++ needs, (b) what it says Profiles
@@ -384,6 +397,6 @@ This compiles every example and fails if any verdict differs from the one record
 
 ## License
 
-The `circle.cxx` files are code examples from the Safe C++ proposal by Sean Baxter and the C++ Alliance
+The `circle.cxx` files are code examples from the Safe C++ proposal (P3390) by Sean Baxter and the C++ Alliance
 ([cppalliance/safe-cpp](https://github.com/cppalliance/safe-cpp)), under the Boost Software License 1.0. Everything
 else is under the same license.

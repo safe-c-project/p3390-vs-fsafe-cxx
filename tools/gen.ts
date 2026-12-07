@@ -76,8 +76,8 @@ async function stockAll(dirs: string[]): Promise<Map<string, Record<string, stri
 
 type Source = { dir: string; title: string; short: string; cite: string; theirs: string; min: number };
 const SOURCES: Source[] = [
-  { dir: "examples", title: "The Safe C++ proposal", short: "P3390 examples", theirs: "Circle", min: 78,
-    cite: "From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html))" },
+  { dir: "examples", title: "The P3390 proposal", short: "P3390 examples", theirs: "Circle", min: 78,
+    cite: "From the Safe C++ proposal, P3390 ([paper](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html))" },
   { dir: "profiles", title: "Why Safety Profiles Failed", short: "Profiles paper examples", theirs: "Baxter's verdict", min: 33,
     cite: "From Sean Baxter's [Why Safety Profiles Failed](https://www.circle-lang.org/draft-profiles.html); the reference verdict is the one the paper says a sound checker must give" },
   { dir: "std2-tests", title: "The std2 test suite", short: "std2 tests", theirs: "Circle", min: 59,
@@ -208,9 +208,7 @@ for (const src of SOURCES) {
 // The summary counts come from meta.json, so a verdict change shows up here too.
 const count = (rows: Meta[], ...os: string[]) => rows.filter(r => os.includes(r.outcome)).length;
 const all = SOURCES.flatMap(s => bySource.get(s.dir)!);
-const cols = [...SOURCES.map(s => bySource.get(s.dir)!), all];
 const pct = (n: number, d: number) => (d ? Math.round((100 * n) / d) : 0);
-const line = (label: string, ...os: string[]) => `| ${label} | ${cols.map(r => `${count(r, ...os)} (${pct(count(r, ...os), r.length)}%)`).join(" | ")} |\n`;
 const link = (m: Meta) => `[${m.id}](${folderOf.get(m)})`;
 
 let top = readFileSync("tools/README.head.md", "utf8");
@@ -241,7 +239,10 @@ const CHECKERS: { label: string; seen: (m: Meta) => Seen | undefined; runs: bool
   { label: "**-fsafe-cxx**", seen: (m: Meta) => fromVerdict(m, m.ours), runs: true },
 ];
 const nBad = programs_.filter(isBad).length;
-top += `\n## Safety\n\n${programs_.length} programs that both Circle and -fsafe-cxx can express: ${nBad} with a memory error (Circle or, for the Profiles paper, Baxter rejects them or stops them at run time; plus bugs in legacy code Circle leaves unchecked, minus safe code it refuses for other reasons, such as a call not marked unsafe) and ${programs_.length - nBad} safe ones. Each checker is given the same program: the -fsafe-cxx version, which is plain C++23, for the stock compilers (-std=c++23 -Wall -Wextra; a warning counts only if it is from a memory-safety group such as -Wdangling or -Wreturn-stack-address). No complete Profiles implementation exists; clang's and GCC's lifetime warnings stand in for it. Stock compilers are not run, so their run-time column is empty.\n\n`;
+top += `\n## Safety\n\n${programs_.length} programs that both P3390 and -fsafe-cxx can express: ${nBad} with a memory error and ${programs_.length - nBad} safe.\n\n` +
+  `- **What counts as a memory error:** Circle rejects it or stops it at run time (for the Profiles paper, Baxter says so). Also counted: bugs in legacy code that Circle leaves unchecked. Not counted: safe code Circle refuses for other reasons, such as a call not marked unsafe.\n` +
+  `- **Stock compilers** get the -fsafe-cxx version, which is plain C++23, with -std=c++23 -Wall -Wextra. Only warnings from a memory-safety group (such as -Wdangling or -Wreturn-stack-address) count. They are not run, so their run-time column is empty.\n` +
+  `- **Profiles** has no complete implementation, so clang's and GCC's lifetime warnings stand in for it.\n\n`;
 top += `| Checker | Memory errors caught at compile time | Caught at run time | Missed | Safe programs accepted | Safe programs rejected |\n|---|---|---|---|---|---|\n`;
 for (const c of CHECKERS) {
   const seen = programs_.map(m => c.seen(m)).filter((s): s is Seen => !!s);
@@ -250,9 +251,19 @@ for (const c of CHECKERS) {
   const cell = (s: Seen, d: number) => `${n(s)} of ${d} (${pct(n(s), d)}%)`;
   top += `| ${c.label} | ${cell("compile", bad)} | ${c.runs ? cell("run", bad) : "not run"} | ${cell("missed", bad)} | ${cell("accepted", good)} | ${cell("rejected", good)} |\n`;
 }
+// Circle checks only `safe` code, so its "missed" cases are legacy C++ it leaves unchecked by design, not holes in
+// its checker. Say so under the table, or the row reads as a claim the data does not support.
+const legacy = programs_.filter(m => m.outcome === "catches-legacy-bug" && m.circle === "accepts");
+if (legacy.length)
+  top += `\nCircle's ${legacy.length} missed are all legacy C++ (${legacy.map(link).join(", ")}), which Circle compiles unchecked by design, as Rust does not check \`unsafe\` code. In its \`safe\` code, Circle misses none. -fsafe-cxx checks the whole file, so it rejects them.\n`;
 for (const m of programs_)
   if (isBad(m) && m.ours === "accepts") top += `\nMemory error -fsafe-cxx accepts, ${link(m)}: ${m.explanation}\n`;
 
+for (const src of SOURCES) {
+  top += `\n## ${src.title}\n\n| # | Section | ${src.theirs} | -fsafe-cxx | Result |\n|---|---|---|---|---|\n`;
+  for (const m of bySource.get(src.dir)!)
+    top += `| ${link(m)} | ${m.section} | ${m.circle} | ${m.ours} | ${OUTCOME[m.outcome] ?? m.outcome} |\n`;
+}
 const lostOnly = all.filter(m => m.outcome === "cannot-express");
 top += `\n## Expressiveness\n\n${lostOnly.length} of ${all.length} examples use a Circle feature with no -fsafe-cxx form; each folder shows the closest C++ and the error it gets. One line each:\n\n`;
 for (const m of lostOnly) top += `- ${link(m)} (${m.section}): ${m.lost}\n`;
@@ -266,31 +277,37 @@ top += `| **Claims in Why Safety Profiles Failed that -fsafe-cxx answers** (hand
 top += `| Claims answered in part | ${vcount(/^partial/)} of ${verdicts.length} | ${pct(vcount(/^partial/), verdicts.length)}% |\n`;
 top += `| Claims not answered | ${vcount(/^gap/)} of ${verdicts.length} | ${pct(vcount(/^gap/), verdicts.length)}% |\n`;
 // GitHub renders mermaid pies; a slice of 0 is left out.
-const slice = (label: string, n: number) => (n ? `    "${label}" : ${n}\n` : "");
-top += "\n```mermaid\npie showData title " + `${verdicts.length} claims in Why Safety Profiles Failed\n`;
-top += slice("Handled", vcount(/^handled(?! differently)/));
-top += slice("Handled differently", vcount(/^handled differently/));
-top += slice("Partly handled", vcount(/^partial/));
-top += slice("Gap", vcount(/^gap/));
+// GitHub's dark theme gives the first slice a near-black fill, so colours are explicit. Mermaid hands out pie1..pieN
+// largest slice first, so the colour list is sorted the same way to keep each label on its own colour.
+const slices = [
+  { label: "Handled", n: vcount(/^handled(?! differently)/), color: "#2e9e5b" },
+  { label: "Handled differently", n: vcount(/^handled differently/), color: "#3b82c4" },
+  { label: "Partly handled", n: vcount(/^partial/), color: "#d9a400" },
+  { label: "Gap", n: vcount(/^gap/), color: "#d1495b" },
+].filter(s => s.n).sort((a, b) => b.n - a.n);
+const pieVars = slices.map((s, i) => `"pie${i + 1}": "${s.color}"`).join(", ");
+top += "\n```mermaid\n" +
+  `%%{init: {"theme": "base", "themeVariables": {${pieVars}, "pieSectionTextColor": "#ffffff", "pieTitleTextColor": "#888888", "pieLegendTextColor": "#888888", "pieStrokeColor": "#ffffff"}}}%%\n` +
+  "pie showData title " + `${verdicts.length} claims in Why Safety Profiles Failed\n`;
+for (const s of slices) top += `    "${s.label}" : ${s.n}\n`;
 top += "```\n";
 top += `\nDetails: [results by source](#results), [claims](#claims-in-why-safety-profiles-failed).\n`;
-top += `\n## Results\n\nOne column per source; each cell is a count of examples and its share of that source.\n\n| | ${SOURCES.map(s => s.short).join(" | ")} | **Total** |\n|---|${SOURCES.map(() => "---|").join("")}---|\n`;
-top += line("**Memory errors -fsafe-cxx accepts**", "accepts-memory-error");
-top += line("**Safe programs -fsafe-cxx rejects**", "false-positive", "rewritten-differs");
-top += line("Same verdict", "agrees", "rewritten");
-top += line("Stricter (compile error where Circle traps, or a bug in code Circle leaves unchecked)", "stricter", "catches-legacy-bug");
-top += line("Weaker but safe (traps where Circle rejects, or an unmarked call)", "traps-instead", "unmarked-call");
-top += line("No -fsafe-cxx form (closest C++ and its error shown)", "cannot-express");
-top += line("Not compared (not a program, or plain C++ already rejects it)", "not-code", "plain-cpp-rejects");
-top += `| **Total** | ${cols.map(r => `**${r.length}**`).join(" | ")} |\n`;
+// Every example lands in exactly one row, so the rows add up to the totals. Per-source cells are plain counts;
+// only the Total column carries a share, to keep the grid readable.
+const row = (label: string, ...os: string[]) =>
+  `| ${label} | ${SOURCES.map(s => count(bySource.get(s.dir)!, ...os)).join(" | ")} | ${count(all, ...os)} (${pct(count(all, ...os), all.length)}%) |\n`;
+top += `\n## Results\n\nEach example is compiled by both Circle and -fsafe-cxx, and lands in exactly one row.\n\n| | ${SOURCES.map(s => s.short).join(" | ")} | **Total** |\n|---|${SOURCES.map(() => "---|").join("")}---|\n`;
+top += row("**Both give the same verdict**", "agrees", "rewritten");
+top += row("-fsafe-cxx is stricter: a compile error where Circle stops at run time, or a bug in legacy code Circle does not check", "stricter", "catches-legacy-bug");
+top += row("-fsafe-cxx is weaker but still safe: it stops at run time where Circle gives a compile error, or allows a call Circle wants marked unsafe", "traps-instead", "unmarked-call");
+top += row("**-fsafe-cxx rejects a safe program** (the cost of no new syntax)", "false-positive", "rewritten-differs");
+top += row("**-fsafe-cxx accepts a memory error**", "accepts-memory-error");
+top += row("Cannot be written for -fsafe-cxx (the closest C++ and its error are shown)", "cannot-express");
+top += row("Not compared (not a complete program, or plain C++ already rejects it)", "not-code", "plain-cpp-rejects");
+top += `| **Total** | ${SOURCES.map(s => `**${bySource.get(s.dir)!.length}**`).join(" | ")} | **${all.length}** |\n`;
 
 
 
-for (const src of SOURCES) {
-  top += `\n## ${src.title}\n\n| # | Section | ${src.theirs} | -fsafe-cxx | Result |\n|---|---|---|---|---|\n`;
-  for (const m of bySource.get(src.dir)!)
-    top += `| ${link(m)} | ${m.section} | ${m.circle} | ${m.ours} | ${OUTCOME[m.outcome] ?? m.outcome} |\n`;
-}
 // The claims table is hand-written; its rows link to the programs below, whose
 // verdicts are checked like the examples'.
 const CLAIMS = "profiles-claims";

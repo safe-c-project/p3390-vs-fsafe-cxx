@@ -13,6 +13,6 @@ This compiles every example and fails if any verdict differs from the one record
 
 ## License
 
-The `circle.cxx` files are code examples from the Safe C++ proposal by Sean Baxter and the C++ Alliance
+The `circle.cxx` files are code examples from the Safe C++ proposal (P3390) by Sean Baxter and the C++ Alliance
 ([cppalliance/safe-cpp](https://github.com/cppalliance/safe-cpp)), under the Boost Software License 1.0. Everything
 else is under the same license.
