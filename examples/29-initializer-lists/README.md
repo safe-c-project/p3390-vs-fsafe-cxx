@@ -84,18 +84,18 @@ int main() {
 Compiler output:
 
 ```text
-ours.cpp:9:33: error: a variable whose type holds a borrow inside a class is not allowed in Safe C++; keep the reference, view or iterator in a variable of its own
-    9 |   initializer_list<string_view> initlist1;
-      |                                 ^
-ours.cpp:9:33: error: a temporary of a class that holds a borrow is not allowed in Safe C++; the checker cannot follow the borrow inside it; pass the reference, view or iterator itself
-ours.cpp:10:33: error: a variable whose type holds a borrow inside a class is not allowed in Safe C++; keep the reference, view or iterator in a variable of its own
-   10 |   initializer_list<string_view> initlist2;
-      |                                 ^
-ours.cpp:10:33: error: a temporary of a class that holds a borrow is not allowed in Safe C++; the checker cannot follow the borrow inside it; pass the reference, view or iterator itself
-ours.cpp:15:15: error: an initializer list of references, views or iterators is not allowed in Safe C++; pass them one by one, or put owned values in the list
+ours.cpp:15:15: error: temporary object does not live long enough [-Werror,-Wlifetime-safety-use-after-scope]
    15 |   initlist1 = {s, s, s, s};
-      |               ^
-ours.cpp:16:15: error: an initializer list of references, views or iterators is not allowed in Safe C++; pass them one by one, or put owned values in the list
+      |               ^~~~~~~~~~~~
+ours.cpp:15:26: note: temporary object is destroyed here
+   15 |   initlist1 = {s, s, s, s};
+      |                          ^
+ours.cpp:18:27: note: later used here
+   18 |   vector<string_view> vec(initlist1);
+      |                           ^~~~~~~~~
+ours.cpp:16:15: error: temporary object does not live long enough [-Werror,-Wlifetime-safety-use-after-scope]
+   16 |   initlist2 = {t, t, t, t};
+      |               ^~~~~~~~~~~~
 ```
 
 ## Diff

@@ -41,7 +41,7 @@ compiler output.
 | Profiles stand-in: GCC 16 dangling warnings | 4 of 53 (8%) | not run | 49 of 53 (92%) | 62 of 65 (95%) | 3 of 65 (5%) |
 | Profiles (per the paper; only the examples where it says what Profiles does) | 1 of 3 (33%) | not run | 2 of 3 (67%) | 0 of 6 (0%) | 6 of 6 (100%) |
 | Circle (its verdict decides which programs are memory errors) | 40 of 53 (75%) | 10 of 53 (19%) | 3 of 53 (6%) | 63 of 65 (97%) | 2 of 65 (3%) |
-| **-fsafe-cxx** | 45 of 53 (85%) | 8 of 53 (15%) | 0 of 53 (0%) | 43 of 65 (66%) | 22 of 65 (34%) |
+| **-fsafe-cxx** | 45 of 53 (85%) | 8 of 53 (15%) | 0 of 53 (0%) | 45 of 65 (69%) | 20 of 65 (31%) |
 
 ## Expressiveness
 
@@ -127,8 +127,8 @@ One column per source; each cell is a count of examples and its share of that so
 | | P3390 examples | Profiles paper examples | std2 tests | **Total** |
 |---|---|---|---|---|
 | **Memory errors -fsafe-cxx accepts** | 0 (0%) | 0 (0%) | 0 (0%) | 0 (0%) |
-| **Safe programs -fsafe-cxx rejects** | 6 (8%) | 6 (18%) | 10 (16%) | 22 (13%) |
-| Same verdict | 36 (46%) | 25 (76%) | 26 (42%) | 87 (50%) |
+| **Safe programs -fsafe-cxx rejects** | 5 (6%) | 6 (18%) | 9 (15%) | 20 (12%) |
+| Same verdict | 37 (47%) | 25 (76%) | 27 (44%) | 89 (51%) |
 | Stricter (compile error where Circle traps, or a bug in code Circle leaves unchecked) | 4 (5%) | 0 (0%) | 2 (3%) | 6 (3%) |
 | Weaker but safe (traps where Circle rejects, or an unmarked call) | 0 (0%) | 1 (3%) | 2 (3%) | 3 (2%) |
 | No -fsafe-cxx form (closest C++ and its error shown) | 26 (33%) | 0 (0%) | 18 (29%) | 44 (25%) |
@@ -164,7 +164,7 @@ One column per source; each cell is a count of examples and its share of that so
 | [23](examples/23-use-after-free) | 2.2.1 Use-after-free | rejects | rejects | same verdict |
 | [24](examples/24-use-after-free) | 2.2.1 Use-after-free | declaration | rejects | expressed differently, we reject safe code |
 | [25](examples/25-iterator-invalidation) | 2.2.2 Iterator invalidation | rejects | rejects | same verdict |
-| [26](examples/26-iterator-invalidation) | 2.2.2 Iterator invalidation | declaration | rejects | expressed differently, we reject safe code |
+| [26](examples/26-iterator-invalidation) | 2.2.2 Iterator invalidation | declaration | accepts | expressed differently, same verdict |
 | [27](examples/27-iterator-invalidation) | 2.2.2 Iterator invalidation | declaration | accepts | expressed differently, same verdict |
 | [28](examples/28-iterator-invalidation) | 2.2.2 Iterator invalidation | declaration | accepts | expressed differently, same verdict |
 | [29](examples/29-initializer-lists) | 2.2.3 Initializer lists | accepts | rejects | we reject a bug Circle compiles unchecked (legacy code) |
@@ -315,7 +315,7 @@ One column per source; each cell is a count of examples and its share of that so
 | [ptr2](std2-tests/ptr2) | run | accepts | rejects | we reject safe code |
 | [rc_test](std2-tests/rc-test) | run | accepts | n/a | no -fsafe-cxx form |
 | [ref_cell_test](std2-tests/ref-cell-test) | run | accepts | n/a | no -fsafe-cxx form |
-| [source_location_test](std2-tests/source-location-test) | run | accepts | rejects | we reject safe code |
+| [source_location_test](std2-tests/source-location-test) | run | accepts | accepts | same verdict |
 | [string_test](std2-tests/string-test) | run | accepts | rejects | we reject safe code |
 | [string_view_test](std2-tests/string-view-test) | run | accepts | rejects | we reject safe code |
 | [sync](std2-tests/sync) | run | accepts | n/a | no -fsafe-cxx form |
@@ -336,7 +336,7 @@ requirements of the proposal, not claims of this paper; see the proposal table a
 | # | Claim (section) | What -fsafe-cxx does | Evidence | Verdict |
 |---|---|---|---|---|
 | A1 | "a new reference type that upholds the 'mutation XOR aliasing' rule as a program-wide invariant" (2.1, 6) | No new type: references, views and iterators are tracked to their owner; a borrow into a container ends when it changes; two arguments of one call may not overlap if either is written | [03](profiles/03-inferring-aliasing), [16b](profiles/16b-c-cannot-enforce-exclusivity), [b08-alias-args](https://github.com/safe-c-project/safe-c/blob/main/clang/utils/safe-cxx/spike/bad/b08-alias-args.cpp) | handled differently (existing reference types, checked by the compiler) |
-| A2 | "lifetime parameters to indicate constraint relationships between function parameters and return references" (2.2, 6) | Inferred from the body inside a file; on a declaration whose body is elsewhere, `[[clang::lifetimebound]]` or `[[clang::lifetimes(return = x)]]`; classes take lifetime parameters (`[[clang::lifetime_params(a, b)]]`), bound by constructors and named by results ([32](examples/32-initializer-lists)) | [06](profiles/06-inferring-lifetimes), [C06](profiles-claims/06-caller-outlives-argument), [C07](profiles-claims/07-declaration-return), [C11](profiles-claims/11-span-element-hole) | partial (no lifetimes on function types or outlives-constraints, [39](examples/39-lifetime-parameters), [41](examples/41-lifetime-parameters); an element read through a `std::span` or iterator parameter over views is tied only to the container, a use after free we accept, [C11](profiles-claims/11-span-element-hole), fix in progress) |
+| A2 | "lifetime parameters to indicate constraint relationships between function parameters and return references" (2.2, 6) | Inferred from the body inside a file; on a declaration whose body is elsewhere, `[[clang::lifetimebound]]` or `[[clang::lifetimes(return = x)]]`; classes take lifetime parameters (`[[clang::lifetime_params(a, b)]]`), bound by constructors and named by results ([32](examples/32-initializer-lists)) | [06](profiles/06-inferring-lifetimes), [C06](profiles-claims/06-caller-outlives-argument), [C07](profiles-claims/07-declaration-return), [C11](profiles-claims/11-span-element-hole) | partial (no lifetimes on function types or outlives-constraints, [39](examples/39-lifetime-parameters), [41](examples/41-lifetime-parameters); an element read through a `std::span` or iterator parameter over views borrows what the element views, [C11](profiles-claims/11-span-element-hole), a hole fixed in safe-c #95) |
 | A3 | "a safe-specifier on functions to establish the absence of soundness preconditions and an unsafe-block to call unsafe operations" (2.3, 6); `[[suppress(profile)]]` "doesn't address the other side of the call" (2.3) | Every function in a -fsafe-cxx file is checked, with no specifier. `__unsafe` turns off checks of one function's body; its signature stays checked for callers | [10b](profiles/10b-inferring-safeness), [b57-unsafe-caller-checked](https://github.com/safe-c-project/safe-c/blob/main/clang/utils/safe-cxx/spike/bad/b57-unsafe-caller-checked.cpp), [15](examples/15-unsafe-block) | partial (no marker at a call to an `__unsafe` or unchecked function, so its preconditions are not shown to the caller: the same caller-side gap the paper finds in `[[suppress]]`) |
 | A4 | vector::operator[]: "How is the compiler told to permit the raw pointer subscript ...? ... enter an unsafe-block" (2.3) | Raw-pointer fields and pointer subscripts are refused. Write with `std::vector`, or put the raw code in an `__unsafe` function or a `[[gsl::Owner]]` container library included as a system header | [07](profiles/07-inferring-safeness) | handled differently (an `__unsafe` function or a trusted library, not a block; trusted classes inside checked code, `class __unsafe C`, are an unmerged draft with known holes: not verified) |
 | A5 | sort: "The first and last iterators must point at elements from the same container" (2.3) | A std algorithm takes only `X.begin(), X.end()` or a whole range | [C01](profiles-claims/01-sort-mixed-containers), [09a](profiles/09a-inferring-safeness), [11](profiles/11-inferring-safeness) | handled |
@@ -367,7 +367,7 @@ requirements of the proposal, not claims of this paper; see the proposal table a
 | B9 | "The functions in <algorithm> mostly involve iterators which are inherently unsafe"; annotations would exceed "1 annotation per 1,000 lines" (5) | Library contracts live in the compiler; iterator algorithms take `X.begin(), X.end()` or a whole range; the cost is rewrites, not annotations | [12a](profiles/12a-c-is-too-irregular-for-profiles), [13a](profiles/13a-c-is-too-irregular-for-profiles), [C04](profiles-claims/04-template-checked-from-body) | handled differently (stepping a map iterator by hand is refused, a style cost, [13a](profiles/13a-c-is-too-irregular-for-profiles)) |
 | B10 | Map APIs: "The conservative aliasing rules gets most member functions wrong" (5) | `m[key]` is right; `m.insert_or_assign(m.at(1), 5)` is refused by the overlap rule | [14](profiles/14-c-is-too-irregular-for-profiles), [13c](profiles/13c-c-is-too-irregular-for-profiles) | partial (safe self-referencing map calls refused) |
 
-Known gaps from this table: elements read through a `std::span` or iterator parameter over views ([C11](profiles-claims/11-span-element-hole), a memory error we accept, fix in progress); no call-site marker or precondition for `__unsafe` and unchecked callees (A3, B7); a declaration-only callee is trusted beyond iterator pairs ([C08](profiles-claims/08-declaration-range-roles)); trusted classes (`class __unsafe C`) are an unmerged draft with known holes; no lifetime parameters on function types, no relocation, no choice types.
+Known gaps from this table: no call-site marker or precondition for `__unsafe` and unchecked callees (A3, B7); a declaration-only callee is trusted beyond iterator pairs ([C08](profiles-claims/08-declaration-range-roles)); trusted classes (`class __unsafe C`) are an unmerged draft with known holes; no lifetime parameters on function types, no relocation, no choice types.
 
 ## Run it
 

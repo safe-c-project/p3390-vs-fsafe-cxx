@@ -52,18 +52,13 @@ int main() {
 Compiler output:
 
 ```text
-ours.cpp:8:43: error: a variable whose type holds a borrow inside a class is not allowed in Safe C++; keep the reference, view or iterator in a variable of its own
-    8 |   std::initializer_list<std::string_view> initlist1;
-      |                                           ^
-ours.cpp:8:43: error: a temporary of a class that holds a borrow is not allowed in Safe C++; the checker cannot follow the borrow inside it; pass the reference, view or iterator itself
-ours.cpp:9:43: error: a variable whose type holds a borrow inside a class is not allowed in Safe C++; keep the reference, view or iterator in a variable of its own
-    9 |   std::initializer_list<std::string_view> initlist2;
-      |                                           ^
-ours.cpp:9:43: error: a temporary of a class that holds a borrow is not allowed in Safe C++; the checker cannot follow the borrow inside it; pass the reference, view or iterator itself
 ours.cpp:15:15: error: an initializer list of references, views or iterators is not allowed in Safe C++; pass them one by one, or put owned values in the list
    15 |   initlist1 = {s, s, s, s};
       |               ^
 ours.cpp:16:15: error: an initializer list of references, views or iterators is not allowed in Safe C++; pass them one by one, or put owned values in the list
+   16 |   initlist2 = {t, t, t, t};
+      |               ^
+2 errors generated.
 ```
 
 ## Diff

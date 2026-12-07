@@ -1,4 +1,4 @@
-// Known hole: an element read through a std::span parameter over views is tied to the vector, not to the string the view points at. Fix in progress.
+// Was a hole, now fixed: an element read through a std::span parameter over views borrows what the element views, so r cannot outlive t.
 #include <span>
 #include <string>
 #include <string_view>

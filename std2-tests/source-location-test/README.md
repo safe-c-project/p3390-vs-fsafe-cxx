@@ -4,7 +4,7 @@ From the std2 test suite in [cppalliance/safe-cpp](https://github.com/cppallianc
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
-| Verdict | accepts | rejects |
+| Verdict | accepts | accepts |
 
 The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No complete Profiles implementation exists; the lifetime warnings stand in for it.
 
@@ -15,9 +15,9 @@ The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No comp
 | Profiles stand-in: LLVM clang 23 lifetime warnings | no warning |
 | Profiles stand-in: GCC 16 dangling warnings | no warning |
 
-**Result:** we reject safe code.
+**Result:** same verdict.
 
-Prints source_location::current().file_name(). False positive: library gap.
+Prints source_location::current().file_name(). Accepted since std::source_location joined the Safe C++ library list.
 
 ## Original
 
@@ -54,7 +54,7 @@ int main() {
 }
 ```
 
-## -fsafe-cxx version (rejects)
+## -fsafe-cxx version (accepts)
 
 ```cpp
 // Port of source_location_test: print the current file name. Circle calls printf in an unsafe
@@ -66,15 +66,6 @@ void source_location() {
   std::puts(loc.file_name());
 }
 int main() { source_location(); }
-```
-
-Compiler output:
-
-```text
-ours.cpp:7:13: error: raw pointer passed to unchecked library function 'puts'; only a string literal or a std::string's c_str() can be passed
-    7 |   std::puts(loc.file_name());
-      |             ^
-1 error generated.
 ```
 
 ## Diff

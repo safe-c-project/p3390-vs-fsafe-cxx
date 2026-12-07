@@ -63,11 +63,16 @@ int main() {
 Compiler output:
 
 ```text
-ours-int.cpp:7:30: error: a variable whose type holds a borrow inside a class is not allowed in Safe C++; keep the reference, view or iterator in a variable of its own
-    7 |   std::initializer_list<int> initlist;
-      |                              ^
-ours-int.cpp:7:30: error: a temporary of a class that holds a borrow is not allowed in Safe C++; the checker cannot follow the borrow inside it; pass the reference, view or iterator itself
-2 errors generated.
+ours-int.cpp:8:14: error: temporary object does not live long enough [-Werror,-Wlifetime-safety-use-after-scope]
+    8 |   initlist = {1, 2, 3, 4};
+      |              ^~~~~~~~~~~~
+ours-int.cpp:8:25: note: temporary object is destroyed here
+    8 |   initlist = {1, 2, 3, 4};
+      |                         ^
+ours-int.cpp:9:24: note: later used here
+    9 |   std::vector<int> vec(initlist);
+      |                        ^~~~~~~~
+1 error generated.
 ```
 
 ## -fsafe-cxx version (rejects)
@@ -96,14 +101,18 @@ int main() {
 Compiler output:
 
 ```text
-ours.cpp:11:43: error: a variable whose type holds a borrow inside a class is not allowed in Safe C++; keep the reference, view or iterator in a variable of its own
-   11 |   std::initializer_list<std::string_view> initlist;
-      |                                           ^
-ours.cpp:11:43: error: a temporary of a class that holds a borrow is not allowed in Safe C++; the checker cannot follow the borrow inside it; pass the reference, view or iterator itself
+ours.cpp:14:14: error: temporary object does not live long enough [-Werror,-Wlifetime-safety-use-after-scope]
+   14 |   initlist = {s, t, s, t};
+      |              ^~~~~~~~~~~~
+ours.cpp:14:25: note: temporary object is destroyed here
+   14 |   initlist = {s, t, s, t};
+      |                         ^
+ours.cpp:15:37: note: later used here
+   15 |   std::vector<std::string_view> vec(initlist);
+      |                                     ^~~~~~~~
 ours.cpp:14:14: error: an initializer list of references, views or iterators is not allowed in Safe C++; pass them one by one, or put owned values in the list
    14 |   initlist = {s, t, s, t};
       |              ^
-3 errors generated.
 ```
 
 ## Diff

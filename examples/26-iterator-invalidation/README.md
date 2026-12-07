@@ -4,7 +4,7 @@ From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
-| Verdict | declaration | rejects |
+| Verdict | declaration | accepts |
 
 The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No complete Profiles implementation exists; the lifetime warnings stand in for it.
 
@@ -15,9 +15,9 @@ The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No comp
 | Profiles stand-in: LLVM clang 23 lifetime warnings | no warning |
 | Profiles stand-in: GCC 16 dangling warnings | no warning |
 
-**Result:** expressed differently, we reject safe code.
+**Result:** expressed differently, same verdict.
 
-vector implements make_iter: a const iterator, a mutable iterator and a consuming iterator that takes the elements. In C++ these are begin()/end() overloads and an && member; the iterator overloads are accepted, but the consuming loop is refused because std::move of our own range class counts as passing it to a library function.
+vector implements make_iter: a const iterator, a mutable iterator and a consuming iterator that takes the elements. In C++ these are begin()/end() overloads and an && member that moves the elements out; all three are accepted.
 
 ## Original
 
@@ -63,7 +63,7 @@ impl vector<T> : make_iter {
 };
 ```
 
-## -fsafe-cxx version (rejects)
+## -fsafe-cxx version (accepts)
 
 ```cpp
 // Circle 26: vector implements the make_iter interface: a const iterator, a mutable iterator and a
@@ -101,15 +101,6 @@ int main() {
   for (const std::string &s : cvec) std::puts(s.c_str());
   for (std::string s : std::move(vec).into_iter()) std::puts(s.c_str());
 }
-```
-
-Compiler output:
-
-```text
-ours.cpp:34:34: error: passing a range of our own class to a library function is not allowed in Safe C++; pass the container member it ranges over
-   34 |   for (std::string s : std::move(vec).into_iter()) std::puts(s.c_str());
-      |                                  ^
-1 error generated.
 ```
 
 ## Diff
