@@ -153,6 +153,23 @@ const handled = vcount(/^handled/);
 top += `| **Claims in Why Safety Profiles Failed that -fsafe-cxx answers** (handled, or handled differently) | ${handled} of ${verdicts.length} | **${pct(handled, verdicts.length)}%** |\n`;
 top += `| Claims answered in part | ${vcount(/^partial/)} of ${verdicts.length} | ${pct(vcount(/^partial/), verdicts.length)}% |\n`;
 top += `| Claims not answered | ${vcount(/^gap/)} of ${verdicts.length} | ${pct(vcount(/^gap/), verdicts.length)}% |\n`;
+// GitHub renders mermaid pies; a slice of 0 is left out, so the accepted
+// memory errors are stated in the title instead.
+const slice = (label: string, n: number) => (n ? `    "${label}" : ${n}\n` : "");
+top += "\n```mermaid\npie showData title " + `${compared.length} examples compared: ${count(compared, "accepts-memory-error")} memory errors accepted\n`;
+top += slice("Same result as Circle", count(compared, "agrees", "rewritten"));
+top += slice("Safer than Circle", count(compared, "stricter", "catches-legacy-bug"));
+top += slice("Safe, traps at run time", count(compared, "traps-instead", "unmarked-call"));
+top += slice("Circle syntax, no C++ form", count(compared, "cannot-express"));
+top += slice("Safe code rejected", count(compared, "false-positive", "rewritten-differs"));
+top += slice("Memory error accepted", count(compared, "accepts-memory-error"));
+top += "```\n";
+top += "\n```mermaid\npie showData title " + `${verdicts.length} claims in Why Safety Profiles Failed\n`;
+top += slice("Handled", vcount(/^handled(?! differently)/));
+top += slice("Handled differently", vcount(/^handled differently/));
+top += slice("Partly handled", vcount(/^partial/));
+top += slice("Gap", vcount(/^gap/));
+top += "```\n";
 top += `\nDetails: [results by source](#results), [claims](#claims-in-why-safety-profiles-failed), [what -fsafe-cxx cannot express](#what--fsafe-cxx-cannot-express).\n`;
 top += `\n## Results\n\nOne column per source; each cell is a count of examples and its share of that source.\n\n| | ${SOURCES.map(s => s.short).join(" | ")} | **Total** |\n|---|${SOURCES.map(() => "---|").join("")}---|\n`;
 top += line("**Memory errors -fsafe-cxx accepts**", "accepts-memory-error");

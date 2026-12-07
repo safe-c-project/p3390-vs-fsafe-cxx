@@ -38,6 +38,23 @@ compiler output.
 | Claims answered in part | 6 of 26 | 23% |
 | Claims not answered | 1 of 26 | 4% |
 
+```mermaid
+pie showData title 162 examples compared: 0 memory errors accepted
+    "Same result as Circle" : 84
+    "Safer than Circle" : 6
+    "Safe, traps at run time" : 3
+    "Circle syntax, no C++ form" : 47
+    "Safe code rejected" : 22
+```
+
+```mermaid
+pie showData title 26 claims in Why Safety Profiles Failed
+    "Handled" : 10
+    "Handled differently" : 9
+    "Partly handled" : 6
+    "Gap" : 1
+```
+
 Details: [results by source](#results), [claims](#claims-in-why-safety-profiles-failed), [what -fsafe-cxx cannot express](#what--fsafe-cxx-cannot-express).
 
 ## Results
