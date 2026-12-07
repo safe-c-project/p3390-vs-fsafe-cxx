@@ -4,11 +4,20 @@ From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
-| Verdict | declaration | rejects |
+| Verdict | declaration | accepts |
 
-**Result:** no -fsafe-cxx form.
+The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No complete Profiles implementation exists; the lifetime warnings stand in for it.
 
-f1/(a, b) takes two borrows with independent lifetimes, both on a declaration and on a function type. Our default for reference parameters already gives each its own lifetime, so f1 called by name is fine, but a call through the F1 function pointer is refused because our function types carry no lifetimes.
+| Compiler | Result |
+|---|---|
+| Standard C++ (Apple clang 21) | no warning |
+| Standard C++ (GCC 16) | no warning |
+| Profiles stand-in: LLVM clang 23 lifetime warnings | no warning |
+| Profiles stand-in: GCC 16 dangling warnings | no warning |
+
+**Result:** expressed differently, same verdict.
+
+f1/(a, b) takes two borrows with independent lifetimes, both on a declaration and on a function type. Our default for reference parameters already gives each its own lifetime, and a call through the F1 function pointer is accepted since references to numbers may cross a function pointer. Lifetimes are still not part of our function types, so a pointer type cannot state them for class references.
 
 **What Circle can say that -fsafe-cxx cannot:** A function type whose borrow parameters carry lifetimes, so the function can be called through a pointer.
 
@@ -22,7 +31,7 @@ using F1 = void/(a, b)(int^/a, int^/b) safe;
 void f1/(a, b)(int^/a, int^/b) safe;
 ```
 
-## -fsafe-cxx version (rejects)
+## -fsafe-cxx version (accepts)
 
 ```cpp
 // Circle 39: f1/(a, b) takes two borrows with independent lifetimes. That is the default for
@@ -41,15 +50,6 @@ int main() {
   F1 *fp = f1;
   fp(x, y);
 }
-```
-
-Compiler output:
-
-```text
-ours.cpp:15:3: error: a call through a function pointer that passes or returns a borrow is not allowed in Safe C++; call the function by name, or pass a lambda to a template
-   15 |   fp(x, y);
-      |   ^
-1 error generated.
 ```
 
 ## Diff

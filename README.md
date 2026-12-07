@@ -31,21 +31,21 @@ compiler output.
 
 ## Safety
 
-118 programs that both Circle and -fsafe-cxx can express: 53 with a memory error (Circle or, for the Profiles paper, Baxter rejects them or stops them at run time; plus bugs in legacy code Circle leaves unchecked, minus safe code it refuses for other reasons, such as a call not marked unsafe) and 65 safe ones. Each checker is given the same program: the -fsafe-cxx version, which is plain C++23, for the stock compilers (-std=c++23 -Wall -Wextra; a warning counts only if it is from a memory-safety group such as -Wdangling or -Wreturn-stack-address). No complete Profiles implementation exists; clang's and GCC's lifetime warnings stand in for it. Stock compilers are not run, so their run-time column is empty.
+119 programs that both Circle and -fsafe-cxx can express: 53 with a memory error (Circle or, for the Profiles paper, Baxter rejects them or stops them at run time; plus bugs in legacy code Circle leaves unchecked, minus safe code it refuses for other reasons, such as a call not marked unsafe) and 66 safe ones. Each checker is given the same program: the -fsafe-cxx version, which is plain C++23, for the stock compilers (-std=c++23 -Wall -Wextra; a warning counts only if it is from a memory-safety group such as -Wdangling or -Wreturn-stack-address). No complete Profiles implementation exists; clang's and GCC's lifetime warnings stand in for it. Stock compilers are not run, so their run-time column is empty.
 
 | Checker | Memory errors caught at compile time | Caught at run time | Missed | Safe programs accepted | Safe programs rejected |
 |---|---|---|---|---|---|
-| Standard C++ (Apple clang 21) | 2 of 53 (4%) | not run | 51 of 53 (96%) | 65 of 65 (100%) | 0 of 65 (0%) |
-| Standard C++ (GCC 16) | 4 of 53 (8%) | not run | 49 of 53 (92%) | 62 of 65 (95%) | 3 of 65 (5%) |
-| Profiles stand-in: LLVM clang 23 lifetime warnings | 9 of 53 (17%) | not run | 44 of 53 (83%) | 64 of 65 (98%) | 1 of 65 (2%) |
-| Profiles stand-in: GCC 16 dangling warnings | 4 of 53 (8%) | not run | 49 of 53 (92%) | 62 of 65 (95%) | 3 of 65 (5%) |
+| Standard C++ (Apple clang 21) | 2 of 53 (4%) | not run | 51 of 53 (96%) | 66 of 66 (100%) | 0 of 66 (0%) |
+| Standard C++ (GCC 16) | 4 of 53 (8%) | not run | 49 of 53 (92%) | 63 of 66 (95%) | 3 of 66 (5%) |
+| Profiles stand-in: LLVM clang 23 lifetime warnings | 9 of 53 (17%) | not run | 44 of 53 (83%) | 65 of 66 (98%) | 1 of 66 (2%) |
+| Profiles stand-in: GCC 16 dangling warnings | 4 of 53 (8%) | not run | 49 of 53 (92%) | 63 of 66 (95%) | 3 of 66 (5%) |
 | Profiles (per the paper; only the examples where it says what Profiles does) | 1 of 3 (33%) | not run | 2 of 3 (67%) | 0 of 6 (0%) | 6 of 6 (100%) |
-| Circle (its verdict decides which programs are memory errors) | 40 of 53 (75%) | 10 of 53 (19%) | 3 of 53 (6%) | 63 of 65 (97%) | 2 of 65 (3%) |
-| **-fsafe-cxx** | 45 of 53 (85%) | 8 of 53 (15%) | 0 of 53 (0%) | 45 of 65 (69%) | 20 of 65 (31%) |
+| Circle (its verdict decides which programs are memory errors) | 40 of 53 (75%) | 10 of 53 (19%) | 3 of 53 (6%) | 64 of 66 (97%) | 2 of 66 (3%) |
+| **-fsafe-cxx** | 45 of 53 (85%) | 8 of 53 (15%) | 0 of 53 (0%) | 49 of 66 (74%) | 17 of 66 (26%) |
 
 ## Expressiveness
 
-44 of 173 examples use a Circle feature with no -fsafe-cxx form; each folder shows the closest C++ and the error it gets. One line each:
+43 of 173 examples use a Circle feature with no -fsafe-cxx form; each folder shows the closest C++ and the error it gets. One line each:
 
 - [10](examples/10-safe-specifier) (2.1.1 safe-specifier): A function type that says whether its target is checked.
 - [11](examples/11-safe-specifier) (2.1.1 safe-specifier): Telling checked and unchecked functions apart by type.
@@ -55,7 +55,6 @@ compiler output.
 - [17](examples/17-the-unsafe-type-qualifier) (2.1.3 The unsafe type qualifier): An unsafe qualifier on a template argument that marks, at the point of use, which type's unchecked operations are allowed.
 - [18](examples/18-the-unsafe-type-qualifier) (2.1.3 The unsafe type qualifier): Refusing a direct call to an unsafe constructor from checked code when no unsafe token covers it.
 - [19](examples/19-the-unsafe-type-qualifier) (2.1.3 The unsafe type qualifier): An unsafe qualifier that flows through a template so its body may call the type's unchecked operations.
-- [39](examples/39-lifetime-parameters) (2.2.8 Lifetime parameters): A function type whose borrow parameters carry lifetimes, so the function can be called through a pointer.
 - [41](examples/41-lifetime-parameters) (2.2.8 Lifetime parameters): An outlives-constraint between two parameter lifetimes.
 - [42](examples/42-lifetime-parameters) (2.2.8 Lifetime parameters): An outlives-constraint between two parameter lifetimes of a template.
 - [48](examples/48-lifetime-canonicalization) (2.2.10 Lifetime canonicalization): Function types that differ by their lifetime parameters and outlives-constraints.
@@ -92,12 +91,13 @@ compiler output.
 - [ref_cell_test](std2-tests/ref-cell-test) (run): cell and ref_cell; no std analog.
 - [sync](std2-tests/sync) (run): static_asserts on send/sync traits; C++ has none.
 
-Expressed, with something lost (7):
+Expressed, with something lost (8):
 
 - [04](examples/04-type-safety) (1.5.2 Type safety): A sum type whose payload can be read only through an exhaustive match, so reading the wrong state is a compile error rather than a run-time trap.
 - [27](examples/27-iterator-invalidation) (2.2.2 Iterator invalidation): An iterator that stores raw pointers; ours stores the span and an index, with a bounds check on each step.
 - [28](examples/28-iterator-invalidation) (2.2.2 Iterator invalidation): Relocation: push_back moves the element in, and the moved-from argument lives on until its scope ends.
 - [32](examples/32-initializer-lists) (2.2.3 Initializer lists): Ownership of the unconsumed elements: the backing store still owns and destroys them, and taken elements are moved, not relocated.
+- [39](examples/39-lifetime-parameters) (2.2.8 Lifetime parameters): A function type whose borrow parameters carry lifetimes, so the function can be called through a pointer.
 - [46](examples/46-destructors-and-phantom-data) (2.2.9 Destructors and phantom data): Phantom data and a drop check: a container of borrows whose destructor does not touch them.
 - [49](examples/49-lifetimes-and-templates) (2.2.11 Lifetimes and templates): A generic aggregate: Pair<T0, T1> over any types; ours fixes the fields to string_view and binds each lifetime in a constructor.
 - [63](examples/63-choice-types) (2.5 Choice types): Sum types whose payload can be read only through an exhaustive match.
@@ -127,11 +127,11 @@ One column per source; each cell is a count of examples and its share of that so
 | | P3390 examples | Profiles paper examples | std2 tests | **Total** |
 |---|---|---|---|---|
 | **Memory errors -fsafe-cxx accepts** | 0 (0%) | 0 (0%) | 0 (0%) | 0 (0%) |
-| **Safe programs -fsafe-cxx rejects** | 5 (6%) | 6 (18%) | 9 (15%) | 20 (12%) |
-| Same verdict | 37 (47%) | 25 (76%) | 27 (44%) | 89 (51%) |
+| **Safe programs -fsafe-cxx rejects** | 5 (6%) | 6 (18%) | 6 (10%) | 17 (10%) |
+| Same verdict | 38 (49%) | 25 (76%) | 30 (48%) | 93 (54%) |
 | Stricter (compile error where Circle traps, or a bug in code Circle leaves unchecked) | 4 (5%) | 0 (0%) | 2 (3%) | 6 (3%) |
 | Weaker but safe (traps where Circle rejects, or an unmarked call) | 0 (0%) | 1 (3%) | 2 (3%) | 3 (2%) |
-| No -fsafe-cxx form (closest C++ and its error shown) | 26 (33%) | 0 (0%) | 18 (29%) | 44 (25%) |
+| No -fsafe-cxx form (closest C++ and its error shown) | 25 (32%) | 0 (0%) | 18 (29%) | 43 (25%) |
 | Not compared (not a program, or plain C++ already rejects it) | 6 (8%) | 1 (3%) | 4 (6%) | 11 (6%) |
 | **Total** | **78** | **33** | **62** | **173** |
 
@@ -177,7 +177,7 @@ One column per source; each cell is a count of examples and its share of that so
 | [36](examples/36-lifetime-error-reporting) | 2.2.6 Lifetime error reporting | rejects | rejects | same verdict |
 | [37](examples/37-lifetime-constraints-on-called-functions) | 2.2.7 Lifetime constraints on called functions | rejects | rejects | same verdict |
 | [38](examples/38-lifetime-constraints-on-called-functions) | 2.2.7 Lifetime constraints on called functions | not-code | n/a | not a program |
-| [39](examples/39-lifetime-parameters) | 2.2.8 Lifetime parameters | declaration | rejects | no -fsafe-cxx form |
+| [39](examples/39-lifetime-parameters) | 2.2.8 Lifetime parameters | declaration | accepts | expressed differently, same verdict |
 | [40](examples/40-lifetime-parameters) | 2.2.8 Lifetime parameters | declaration | accepts | expressed differently, same verdict |
 | [41](examples/41-lifetime-parameters) | 2.2.8 Lifetime parameters | declaration | accepts | no -fsafe-cxx form |
 | [42](examples/42-lifetime-parameters) | 2.2.8 Lifetime parameters | declaration | accepts | no -fsafe-cxx form |
@@ -262,8 +262,8 @@ One column per source; each cell is a count of examples and its share of that so
 |---|---|---|---|---|
 | [box_test](std2-tests/box-test) | run | accepts | accepts | same verdict |
 | [broken/box_variadic_make](std2-tests/broken-box-variadic-make) | broken | rejects | rejects | same verdict |
-| [broken/optional_take_if](std2-tests/broken-optional-take-if) | broken | accepts | rejects | we reject safe code |
-| [broken/optional_take_if2](std2-tests/broken-optional-take-if2) | broken | accepts | rejects | we reject safe code |
+| [broken/optional_take_if](std2-tests/broken-optional-take-if) | broken | accepts | accepts | same verdict |
+| [broken/optional_take_if2](std2-tests/broken-optional-take-if2) | broken | accepts | accepts | same verdict |
 | [broken/rc_segfault](std2-tests/broken-rc-segfault) | broken | accepts | rejects | we reject safe code |
 | [broken/ref_cell](std2-tests/broken-ref-cell) | broken | accepts | n/a | no -fsafe-cxx form |
 | [broken/self_reference](std2-tests/broken-self-reference) | broken | rejects | rejects | same verdict |
@@ -310,7 +310,7 @@ One column per source; each cell is a count of examples and its share of that so
 | [compile-fail/vector1](std2-tests/compile-fail-vector1) | compile-fail | rejects | rejects | same verdict |
 | [compile-fail/vector2](std2-tests/compile-fail-vector2) | compile-fail | rejects | rejects | same verdict |
 | [match_test](std2-tests/match-test) | run | accepts | n/a | no -fsafe-cxx form |
-| [optional_test](std2-tests/optional-test) | run | accepts | rejects | we reject safe code |
+| [optional_test](std2-tests/optional-test) | run | accepts | accepts | same verdict |
 | [ptr1](std2-tests/ptr1) | run | accepts | accepts | same verdict |
 | [ptr2](std2-tests/ptr2) | run | accepts | rejects | we reject safe code |
 | [rc_test](std2-tests/rc-test) | run | accepts | n/a | no -fsafe-cxx form |

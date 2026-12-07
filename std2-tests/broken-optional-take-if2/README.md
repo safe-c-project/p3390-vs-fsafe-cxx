@@ -4,7 +4,7 @@ From the std2 test suite in [cppalliance/safe-cpp](https://github.com/cppallianc
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
-| Verdict | accepts | rejects |
+| Verdict | accepts | accepts |
 
 The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No complete Profiles implementation exists; the lifetime warnings stand in for it.
 
@@ -15,9 +15,9 @@ The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No comp
 | Profiles stand-in: LLVM clang 23 lifetime warnings | no warning |
 | Profiles stand-in: GCC 16 dangling warnings | no warning |
 
-**Result:** we reject safe code.
+**Result:** same verdict.
 
-As optional_take_if with a conditional expression. Same false positive.
+As optional_take_if with a conditional expression. Same Accepted since a call through a function pointer may pass references to numbers (safe-c #106).
 
 ## Original
 
@@ -95,7 +95,7 @@ int main() safe
 }
 ```
 
-## -fsafe-cxx version (rejects)
+## -fsafe-cxx version (accepts)
 
 ```cpp
 // Port of broken/optional_take_if2: as optional_take_if, but the replace happens in a
@@ -122,18 +122,6 @@ int main() {
   auto m_p = take_if(opt, C::invoke);
   if (!m_p.has_value()) throw std::runtime_error("1234");
 }
-```
-
-Compiler output:
-
-```text
-ours.cpp:10:12: error: a call through a function pointer that passes or returns a borrow is not allowed in Safe C++; call the function by name, or pass a lambda to a template
-   10 |     return p(x) ? std::exchange(self, std::optional<T>{}) : std::optional<T>{};
-      |            ^
-ours.cpp:22:14: note: in instantiation of function template specialization 'take_if<int, bool (*)(int &)>' requested here
-   22 |   auto m_p = take_if(opt, C::invoke);
-      |              ^
-1 error generated.
 ```
 
 ## Diff

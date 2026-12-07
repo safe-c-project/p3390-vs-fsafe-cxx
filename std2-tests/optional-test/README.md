@@ -4,7 +4,7 @@ From the std2 test suite in [cppalliance/safe-cpp](https://github.com/cppallianc
 
 | | Circle | -fsafe-cxx |
 |---|---|---|
-| Verdict | accepts | rejects |
+| Verdict | accepts | accepts |
 
 The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No complete Profiles implementation exists; the lifetime warnings stand in for it.
 
@@ -15,9 +15,9 @@ The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No comp
 | Profiles stand-in: LLVM clang 23 lifetime warnings | no warning |
 | Profiles stand-in: GCC 16 dangling warnings | no warning |
 
-**Result:** we reject safe code.
+**Result:** same verdict.
 
-We reject safe code: std::expected not on the library list (optional_accessors, compiled though never called), and take_if called through a function pointer that passes a borrow (C::invoke, as in the source). False positives.
+We reject safe code: std::expected not on the library list (optional_accessors, compiled though never called), and take_if called through a function pointer that passes a borrow (C::invoke, as in the source). Accepted since a call through a function pointer may pass references to numbers (safe-c #106).
 
 ## Original
 
@@ -150,7 +150,7 @@ int main() safe
 }
 ```
 
-## -fsafe-cxx version (rejects)
+## -fsafe-cxx version (accepts)
 
 ```cpp
 // Port of optional_test: std2::optional -> std::optional, ok_or -> a hand-built std::expected,
@@ -245,18 +245,6 @@ int main() {
   // optional_accessors(); is commented out in the source too.
   take();
 }
-```
-
-Compiler output:
-
-```text
-ours.cpp:21:9: error: a call through a function pointer that passes or returns a borrow is not allowed in Safe C++; call the function by name, or pass a lambda to a template
-   21 |     if (p(x))
-      |         ^
-ours.cpp:72:16: note: in instantiation of function template specialization 'take_if<int, bool (*)(int &)>' requested here
-   72 |     auto m_p = take_if(opt, C::invoke);
-      |                ^
-1 error generated.
 ```
 
 ## Diff
