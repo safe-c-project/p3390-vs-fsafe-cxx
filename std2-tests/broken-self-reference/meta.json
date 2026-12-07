@@ -7,5 +7,11 @@
   "our_error": "a 'mutable' field is not allowed in Safe C++; const methods must not change the object",
   "explanation": "Known Circle failure; intended verdict inferred as rejects (object stores a shared borrow of itself while assigning its own field). We also report the reference field and the overlapping argument.",
   "lost": "",
-  "outcome": "agrees"
+  "outcome": "agrees",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

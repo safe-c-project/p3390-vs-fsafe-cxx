@@ -7,5 +7,11 @@
   "our_error": "",
   "explanation": "Library code in a safe function checks the index and panics before the unchecked access. Our form is an __unsafe operator[] that does the same check and then the raw data()[i] access; the escape covers the whole function rather than one block, and calls to it need no marker.",
   "lost": "",
-  "outcome": "rewritten"
+  "outcome": "rewritten",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

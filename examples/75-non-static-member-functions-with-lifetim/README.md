@@ -6,6 +6,15 @@ From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs
 |---|---|---|
 | Verdict | declaration | rejects |
 
+The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No complete Profiles implementation exists; the lifetime warnings stand in for it.
+
+| Compiler | Result |
+|---|---|
+| Standard C++ (Apple clang 21) | no warning |
+| Standard C++ (GCC 16) | no warning |
+| Profiles stand-in: LLVM clang 23 lifetime warnings | no warning |
+| Profiles stand-in: GCC 16 dangling warnings | no warning |
+
 **Result:** expressed differently, we reject safe code.
 
 Member functions of a class with a lifetime: self-parameter syntax (supported in Circle) and ^, const^ and rel ref-qualifiers (proposed, not implemented). C++23 has explicit object parameters and &, const & and && qualifiers, and with Foo as a view class we accept func2 to func5 but refuse func1, since `this Foo &self` is a non-const reference to a view.

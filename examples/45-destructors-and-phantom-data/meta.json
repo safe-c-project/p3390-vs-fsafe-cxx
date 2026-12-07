@@ -7,5 +7,11 @@
   "our_error": "",
   "explanation": "A vector of borrows outlives the borrowed string but is only destroyed, never read: safe, and accepted by both. Since containers of views are tracked (safe-c #62), destroying the vector is not a use of its elements; reading one after the string dies is still rejected.",
   "lost": "",
-  "outcome": "agrees"
+  "outcome": "agrees",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

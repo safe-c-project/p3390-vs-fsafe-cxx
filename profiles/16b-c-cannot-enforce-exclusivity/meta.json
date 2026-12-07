@@ -7,5 +7,11 @@
   "our_error": "an argument that overlaps a mutable reference argument is not allowed in Safe C++; pass the object once, or copy what the call needs first",
   "explanation": "Two mutable borrows of vec live at once (ported as int& params); refused like Circle, though distinct elements would not actually corrupt memory.",
   "lost": "",
-  "outcome": "agrees"
+  "outcome": "agrees",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

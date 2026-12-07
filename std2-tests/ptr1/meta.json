@@ -7,5 +7,11 @@
   "our_error": "",
   "explanation": "Function template called by value and a pointer to call<int>; runs, exit 0. func1 (lifetime parameters, where-clauses) has no C++ form.",
   "lost": "",
-  "outcome": "agrees"
+  "outcome": "agrees",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

@@ -6,6 +6,15 @@ From Sean Baxter's [Why Safety Profiles Failed](https://www.circle-lang.org/draf
 |---|---|---|
 | Verdict | rejects | rejects |
 
+The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No complete Profiles implementation exists; the lifetime warnings stand in for it.
+
+| Compiler | Result |
+|---|---|
+| Standard C++ (Apple clang 21) | no warning |
+| Standard C++ (GCC 16) | no warning |
+| Profiles stand-in: LLVM clang 23 lifetime warnings | no warning |
+| Profiles stand-in: GCC 16 dangling warnings | no warning |
+
 **Result:** same verdict.
 
 Opaque user sort(it, it) with its body in an unchecked file, called with vec1.begin(), vec2.end(). Two iterators of one type in a row, passed to any function, must come from one container, so the call is rejected without seeing the body.

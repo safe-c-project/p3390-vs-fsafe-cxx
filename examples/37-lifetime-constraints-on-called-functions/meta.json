@@ -7,5 +7,11 @@
   "our_error": "local variable 'y' does not live long enough [-Werror,-Wlifetime-safety-use-after-scope]",
   "explanation": "/a /b ported as [[clang::lifetimebound]] on string_view params; error points at the ref2 use; ours-ok.cpp (ref1 only) is accepted.",
   "lost": "",
-  "outcome": "agrees"
+  "outcome": "agrees",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "warns",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

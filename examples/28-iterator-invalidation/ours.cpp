@@ -1,5 +1,6 @@
 // Circle 28: std2::vector::push_back grows the buffer, then writes t into raw storage with __rel_write.
-// Closest C++: the container owns a raw buffer and placement-constructs into it.
+// C++: a [[gsl::Owner]] container owns a raw buffer and placement-constructs into it. Only its
+// __unsafe methods may touch the raw storage; code that uses it is checked.
 #include <cstddef>
 #include <memory>
 #include <utility>
@@ -8,7 +9,7 @@
 #define __unsafe
 #endif
 
-template <class T> class vector {
+template <class T> class [[gsl::Owner]] vector {
   T *p_ = nullptr;
   std::size_t size_ = 0;
   std::size_t capacity_ = 0;
@@ -28,6 +29,7 @@ template <class T> class vector {
 public:
   vector() = default;
   vector(const vector &) = delete;
+  vector &operator=(const vector &) = delete;
   __unsafe ~vector() {
     std::destroy_n(p_, size_);
     if (p_) std::allocator<T>().deallocate(p_, capacity_);

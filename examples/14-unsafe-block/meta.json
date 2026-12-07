@@ -7,5 +7,11 @@
   "our_error": "",
   "explanation": "pointer ops behind an explicit escape; our escape is per function (__unsafe), not per block; ours-noescape.cpp without it is rejected (pointer arithmetic).",
   "lost": "",
-  "outcome": "agrees"
+  "outcome": "agrees",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

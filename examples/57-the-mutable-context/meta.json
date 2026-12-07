@@ -7,5 +7,11 @@
   "our_error": "",
   "explanation": "Shared borrow into B stays live across A[0] += B[0]; no borrow error; both vectors are empty as in the proposal, so the run traps (exit 133) on the bounds check.",
   "lost": "",
-  "outcome": "agrees"
+  "outcome": "agrees",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

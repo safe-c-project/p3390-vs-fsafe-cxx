@@ -7,5 +7,11 @@
   "our_error": "a variable whose type holds a borrow inside a class is not allowed in Safe C++; keep the reference, view or iterator in a variable of its own",
   "explanation": "legacy C++ Circle compiles unchecked (UB); we reject, but by the type ban on initializer_list (and vector<string_view>), not by tracking the dead backing array.",
   "lost": "",
-  "outcome": "catches-legacy-bug"
+  "outcome": "catches-legacy-bug",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

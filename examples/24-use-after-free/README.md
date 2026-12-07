@@ -6,6 +6,15 @@ From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs
 |---|---|---|
 | Verdict | declaration | rejects |
 
+The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No complete Profiles implementation exists; the lifetime warnings stand in for it.
+
+| Compiler | Result |
+|---|---|
+| Standard C++ (Apple clang 21) | no warning |
+| Standard C++ (GCC 16) | no warning |
+| Profiles stand-in: LLVM clang 23 lifetime warnings | no warning |
+| Profiles stand-in: GCC 16 dangling warnings | no warning |
+
 **Result:** expressed differently, we reject safe code.
 
 basic_string_view/(a) is tied to the string it views, and basic_string returns one from str() and from a conversion operator. We refuse the conversion operator because the checker does not see implicit conversions; with only the named str() method the view class is accepted and a view of a dead temporary is caught.

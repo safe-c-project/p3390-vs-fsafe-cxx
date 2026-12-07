@@ -7,5 +7,11 @@
   "our_error": "",
   "explanation": "f5 returns std::min(x, y); accepted with its lifetime inferred from both params.",
   "lost": "",
-  "outcome": "agrees"
+  "outcome": "agrees",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

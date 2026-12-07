@@ -7,5 +7,11 @@
   "our_error": "",
   "explanation": "ok_or then unwrap of an error. With std::expected on the library list, reading the value of an expected holding an error stops the program (libc++ hardening), as Circle panics.",
   "lost": "",
-  "outcome": "agrees"
+  "outcome": "agrees",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

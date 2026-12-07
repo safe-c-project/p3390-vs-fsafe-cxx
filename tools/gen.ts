@@ -2,6 +2,9 @@
 // example's meta.json, compiling ours.cpp (and its variants) with -fsafe-cxx to
 // record the real verdict and errors. --check only verifies that every
 // verdict still matches meta.json and that the generated files are current.
+// Each program is also compiled with stock compilers (STOCK_CLANG, default
+// /usr/bin/clang++, and GXX, default g++-16; a missing one is skipped), with and
+// without their lifetime warnings, and the results are recorded in meta.json.
 //
 // Usage: CXX=/path/to/clang++ bun tools/gen.ts [--check]
 import { readdirSync, readFileSync, writeFileSync, existsSync } from "fs";
@@ -21,7 +24,55 @@ type Meta = {
   id: string; section: string; kind: string; circle: string; ours: string;
   our_error: string; explanation: string; lost: string; outcome: string;
   variants?: Record<string, string>;
+  stock?: Record<string, string>; profiles_paper?: string;
 };
+
+// Stock compilers, as a baseline. No complete Profiles implementation exists, so
+// the lifetime warnings of clang and GCC stand in for it. A program is "flagged"
+// if it does not compile or gets a warning from one of the memory-safety groups
+// below; other warnings (unused variables and the like) do not count.
+const STOCK_CLANG = process.env.STOCK_CLANG ?? "/usr/bin/clang++";
+// Apple clang 21 accepts -Wlifetime-safety but does not run the analysis, so
+// the lifetime stand-in uses an upstream LLVM release that does.
+const LIFETIME_CLANG = process.env.LIFETIME_CLANG ?? "/opt/homebrew/opt/llvm/bin/clang++";
+const GXX = process.env.GXX ?? "g++-16";
+const version = (cxx: string) => {
+  const r = spawnSync(cxx, ["--version"]);
+  if (r.status !== 0) return "";
+  const m = r.stdout.toString().match(/^(Apple clang|Homebrew clang|clang|g\+\+[^)]*\)) version (\d+)|^(g\+\+).*?(\d+)\.\d+\.\d+/m);
+  if (!m) return cxx;
+  return m[1] ? `${m[1].replace("Homebrew clang", "LLVM clang")} ${m[2]}` : `GCC ${m[4]}`;
+};
+const stockFlags = (clang: boolean) => ["-std=c++23", "-Wall", "-Wextra", "-D__unsafe=", clang ? "-fno-color-diagnostics" : "-fdiagnostics-color=never",
+  ...(clang && process.platform === "darwin" ? ["-isysroot", spawnSync("xcrun", ["--show-sdk-path"]).stdout.toString().trim()] : [])];
+const STOCK: { key: string; label: string; cxx: string; args: string[] }[] = [
+  { key: "clang", label: `Standard C++ (${version(STOCK_CLANG)})`, cxx: STOCK_CLANG, args: [...stockFlags(true), "-fsyntax-only"] },
+  { key: "gcc", label: `Standard C++ (${version(GXX)})`, cxx: GXX, args: [...stockFlags(false), "-O2", "-c", "-o", "/dev/null"] },
+  { key: "clang_lifetime", label: `Profiles stand-in: ${version(LIFETIME_CLANG)} lifetime warnings`, cxx: LIFETIME_CLANG,
+    args: [...stockFlags(true), "-fsyntax-only", "-Wdangling", "-Wdangling-gsl", "-Wreturn-stack-address", "-Wlifetime-safety"] },
+  // GCC's dangling and use-after-free warnings come from its optimizer, so it has to generate code.
+  { key: "gcc_lifetime", label: `Profiles stand-in: ${version(GXX)} dangling warnings`, cxx: GXX,
+    args: [...stockFlags(false), "-O2", "-c", "-o", "/dev/null", "-Wdangling-reference", "-Wdangling-pointer=2", "-Wuse-after-free=3"] },
+].filter(c => spawnSync(c.cxx, ["--version"]).status === 0);
+const MEMORY_WARNING = /\[-W(dangling[\w-]*|return-stack-address|return-local-addr|lifetime-safety[\w-]*|use-after-free[\w=-]*|free-nonheap-object|array-bounds[\w=-]*|stringop-[\w-]+|(maybe-)?uninitialized|mismatched-new-delete|self-move|address-of-temporary)\]/;
+
+async function stockVerdict(c: typeof STOCK[number], dir: string): Promise<string> {
+  const p = Bun.spawn([c.cxx, ...c.args, "ours.cpp"], { cwd: dir, stdout: "pipe", stderr: "pipe" });
+  const err = await new Response(p.stderr).text();
+  if ((await p.exited) !== 0) return "error";
+  return MEMORY_WARNING.test(err) ? "warns" : "silent";
+}
+
+// Runs every stock compile up front, a few at a time.
+async function stockAll(dirs: string[]): Promise<Map<string, Record<string, string>>> {
+  const out = new Map<string, Record<string, string>>(dirs.map(d => [d, {}]));
+  const jobs = dirs.flatMap(d => STOCK.map(c => async () => { out.get(d)![c.key] = await stockVerdict(c, d); }));
+  const width = navigator.hardwareConcurrency || 8;
+  await Promise.all(Array.from({ length: width }, async () => { while (jobs.length) await jobs.shift()!(); }));
+  // Jobs finish in any order; key order must not change meta.json.
+  for (const [d, r] of out) out.set(d, Object.fromEntries(STOCK.map(c => [c.key, r[c.key]])));
+  return out;
+}
 
 type Source = { dir: string; title: string; short: string; cite: string; theirs: string; min: number };
 const SOURCES: Source[] = [
@@ -104,6 +155,15 @@ function programs(dir: string, want: string, variants?: Record<string, string>, 
   return page;
 }
 
+// Programs both Circle and -fsafe-cxx can express; only these get the stock
+// compilers and count in the safety table.
+const NOT_PROGRAM = ["not-code", "plain-cpp-rejects", "cannot-express"];
+const isProgram = (m: Meta, dir: string) => !NOT_PROGRAM.includes(m.outcome) && existsSync(join(dir, "ours.cpp"));
+const metaDirs = SOURCES.flatMap(src => readdirSync(src.dir).sort().map(d => join(src.dir, d)));
+const metaOf = new Map(metaDirs.map(dir => [dir, JSON.parse(readFileSync(join(dir, "meta.json"), "utf8")) as Meta]));
+const stock = await stockAll(metaDirs.filter(d => isProgram(metaOf.get(d)!, d)));
+const STOCK_WORD: Record<string, string> = { error: "does not compile", warns: "warns", silent: "no warning" };
+
 const bySource = new Map<string, Meta[]>();
 const folderOf = new Map<Meta, string>();
 for (const src of SOURCES) {
@@ -111,12 +171,27 @@ for (const src of SOURCES) {
   bySource.set(src.dir, rows);
   for (const d of readdirSync(src.dir).sort()) {
     const dir = join(src.dir, d);
-    const m: Meta = JSON.parse(readFileSync(join(dir, "meta.json"), "utf8"));
+    const m = metaOf.get(dir)!;
     rows.push(m);
     folderOf.set(m, dir);
 
+    // Stock results are recomputed on every run: written to meta.json, or
+    // compared with it under --check.
+    const got = stock.get(dir);
+    const want = got ? { ...m.stock, ...got } : undefined;
+    if (JSON.stringify(want) !== JSON.stringify(m.stock)) {
+      if (check) { failures++; console.log(`FAIL ${dir}: stock compilers say ${JSON.stringify(got)}, meta.json ${JSON.stringify(m.stock)}`); }
+      else { m.stock = want; if (!want) delete m.stock; writeFileSync(join(dir, "meta.json"), JSON.stringify(m, null, 2) + "\n"); }
+    }
+
     let page = `# ${m.id}. ${m.section}\n\n${src.cite}.\n\n`;
     page += `| | ${src.theirs} | -fsafe-cxx |\n|---|---|---|\n| Verdict | ${m.circle} | ${m.ours} |\n\n`;
+    if (m.stock) {
+      page += `The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No complete Profiles implementation exists; the lifetime warnings stand in for it.\n\n| Compiler | Result |\n|---|---|\n`;
+      for (const c of STOCK) if (m.stock[c.key]) page += `| ${c.label} | ${STOCK_WORD[m.stock[c.key]]} |\n`;
+      if (m.profiles_paper) page += `| Profiles (per the paper) | ${m.profiles_paper} |\n`;
+      page += "\n";
+    }
     page += `**Result:** ${OUTCOME[m.outcome] ?? m.outcome}.\n\n${m.explanation}\n\n`;
     if (m.lost) page += `**What Circle can say that -fsafe-cxx cannot:** ${m.lost}\n\n`;
     if (existsSync(join(dir, "circle.cxx")))
@@ -142,35 +217,63 @@ let top = readFileSync("tools/README.head.md", "utf8");
 const claimsText = readFileSync("tools/claims.md", "utf8");
 const verdicts = [...claimsText.matchAll(/^\| [AB]\d+ \|.*\| ([^|]*) \|\s*$/gm)].map(m => m[1].trim());
 const vcount = (p: RegExp) => verdicts.filter(v => p.test(v)).length;
-const compared = all.filter(m => !["not-code", "plain-cpp-rejects"].includes(m.outcome));
-const ok = count(compared, "agrees", "rewritten", "stricter", "catches-legacy-bug", "traps-instead", "unmarked-call");
-top += `\n## Summary\n\n| | Count | Share |\n|---|---|---|\n`;
-top += `| **Code examples handled safely (same verdict as Circle, stricter, or a run-time trap instead of an error)** | ${ok} of ${compared.length} | **${pct(ok, compared.length)}%** |\n`;
-top += `| Memory errors -fsafe-cxx accepts | ${count(compared, "accepts-memory-error")} of ${compared.length} | ${pct(count(compared, "accepts-memory-error"), compared.length)}% |\n`;
-top += `| Safe programs -fsafe-cxx rejects | ${count(compared, "false-positive", "rewritten-differs")} of ${compared.length} | ${pct(count(compared, "false-positive", "rewritten-differs"), compared.length)}% |\n`;
-top += `| Circle features with no -fsafe-cxx form | ${count(compared, "cannot-express")} of ${compared.length} | ${pct(count(compared, "cannot-express"), compared.length)}% |\n`;
+
+// Safety: programs both sides can express. Whether a program has a memory error
+// is Circle's verdict (Baxter's, for the Profiles paper): it rejects or traps.
+const programs_ = all.filter(m => isProgram(m, folderOf.get(m)!));
+// Some outcomes override that: safe code we reject (Circle may reject it too, for
+// its own reasons) and a call Circle wants marked unsafe are not memory errors,
+// and a bug in legacy code Circle leaves unchecked is one.
+const isBad = (m: Meta) => m.outcome === "catches-legacy-bug" ||
+  (!["unmarked-call", "false-positive", "rewritten-differs"].includes(m.outcome) && ["rejects", "traps", "panics"].includes(m.circle));
+type Seen = "compile" | "run" | "missed" | "accepted" | "rejected";
+const fromVerdict = (m: Meta, v: string): Seen =>
+  isBad(m) ? (v === "rejects" ? "compile" : v === "traps" || v === "panics" ? "run" : "missed") : (v === "rejects" ? "rejected" : "accepted");
+const fromStock = (m: Meta, key: string): Seen | undefined => {
+  const v = m.stock?.[key];
+  if (!v) return undefined;
+  return fromVerdict(m, v === "silent" ? "accepts" : "rejects");
+};
+const CHECKERS: { label: string; seen: (m: Meta) => Seen | undefined; runs: boolean }[] = [
+  ...STOCK.map(c => ({ label: c.label, seen: (m: Meta) => fromStock(m, c.key), runs: false })),
+  { label: "Profiles (per the paper; only the examples where it says what Profiles does)", seen: (m: Meta) => m.profiles_paper ? fromVerdict(m, m.profiles_paper) : undefined, runs: false },
+  { label: "Circle (its verdict decides which programs are memory errors)", seen: (m: Meta) => fromVerdict(m, m.circle), runs: true },
+  { label: "**-fsafe-cxx**", seen: (m: Meta) => fromVerdict(m, m.ours), runs: true },
+];
+const nBad = programs_.filter(isBad).length;
+top += `\n## Safety\n\n${programs_.length} programs that both Circle and -fsafe-cxx can express: ${nBad} with a memory error (Circle or, for the Profiles paper, Baxter rejects them or stops them at run time; plus bugs in legacy code Circle leaves unchecked, minus safe code it refuses for other reasons, such as a call not marked unsafe) and ${programs_.length - nBad} safe ones. Each checker is given the same program: the -fsafe-cxx version, which is plain C++23, for the stock compilers (-std=c++23 -Wall -Wextra; a warning counts only if it is from a memory-safety group such as -Wdangling or -Wreturn-stack-address). No complete Profiles implementation exists; clang's and GCC's lifetime warnings stand in for it. Stock compilers are not run, so their run-time column is empty.\n\n`;
+top += `| Checker | Memory errors caught at compile time | Caught at run time | Missed | Safe programs accepted | Safe programs rejected |\n|---|---|---|---|---|---|\n`;
+for (const c of CHECKERS) {
+  const seen = programs_.map(m => c.seen(m)).filter((s): s is Seen => !!s);
+  const n = (s: Seen) => seen.filter(x => x === s).length;
+  const bad = n("compile") + n("run") + n("missed"), good = n("accepted") + n("rejected");
+  const cell = (s: Seen, d: number) => `${n(s)} of ${d} (${pct(n(s), d)}%)`;
+  top += `| ${c.label} | ${cell("compile", bad)} | ${c.runs ? cell("run", bad) : "not run"} | ${cell("missed", bad)} | ${cell("accepted", good)} | ${cell("rejected", good)} |\n`;
+}
+for (const m of programs_)
+  if (isBad(m) && m.ours === "accepts") top += `\nMemory error -fsafe-cxx accepts, ${link(m)}: ${m.explanation}\n`;
+
+const lostOnly = all.filter(m => m.outcome === "cannot-express");
+top += `\n## Expressiveness\n\n${lostOnly.length} of ${all.length} examples use a Circle feature with no -fsafe-cxx form; each folder shows the closest C++ and the error it gets. One line each:\n\n`;
+for (const m of lostOnly) top += `- ${link(m)} (${m.section}): ${m.lost}\n`;
+const partial = all.filter(m => m.outcome !== "cannot-express" && m.lost);
+top += `\nExpressed, with something lost (${partial.length}):\n\n`;
+for (const m of partial) top += `- ${link(m)} (${m.section}): ${m.lost}\n`;
+
 const handled = vcount(/^handled/);
+top += `\n## Claims summary\n\n| | Count | Share |\n|---|---|---|\n`;
 top += `| **Claims in Why Safety Profiles Failed that -fsafe-cxx answers** (handled, or handled differently) | ${handled} of ${verdicts.length} | **${pct(handled, verdicts.length)}%** |\n`;
 top += `| Claims answered in part | ${vcount(/^partial/)} of ${verdicts.length} | ${pct(vcount(/^partial/), verdicts.length)}% |\n`;
 top += `| Claims not answered | ${vcount(/^gap/)} of ${verdicts.length} | ${pct(vcount(/^gap/), verdicts.length)}% |\n`;
-// GitHub renders mermaid pies; a slice of 0 is left out, so the accepted
-// memory errors are stated in the title instead.
+// GitHub renders mermaid pies; a slice of 0 is left out.
 const slice = (label: string, n: number) => (n ? `    "${label}" : ${n}\n` : "");
-top += "\n```mermaid\npie showData title " + `${compared.length} examples compared: ${count(compared, "accepts-memory-error")} memory errors accepted\n`;
-top += slice("Same result as Circle", count(compared, "agrees", "rewritten"));
-top += slice("Safer than Circle", count(compared, "stricter", "catches-legacy-bug"));
-top += slice("Safe, traps at run time", count(compared, "traps-instead", "unmarked-call"));
-top += slice("Circle syntax, no C++ form", count(compared, "cannot-express"));
-top += slice("Safe code rejected", count(compared, "false-positive", "rewritten-differs"));
-top += slice("Memory error accepted", count(compared, "accepts-memory-error"));
-top += "```\n";
 top += "\n```mermaid\npie showData title " + `${verdicts.length} claims in Why Safety Profiles Failed\n`;
 top += slice("Handled", vcount(/^handled(?! differently)/));
 top += slice("Handled differently", vcount(/^handled differently/));
 top += slice("Partly handled", vcount(/^partial/));
 top += slice("Gap", vcount(/^gap/));
 top += "```\n";
-top += `\nDetails: [results by source](#results), [claims](#claims-in-why-safety-profiles-failed), [what -fsafe-cxx cannot express](#what--fsafe-cxx-cannot-express).\n`;
+top += `\nDetails: [results by source](#results), [claims](#claims-in-why-safety-profiles-failed).\n`;
 top += `\n## Results\n\nOne column per source; each cell is a count of examples and its share of that source.\n\n| | ${SOURCES.map(s => s.short).join(" | ")} | **Total** |\n|---|${SOURCES.map(() => "---|").join("")}---|\n`;
 top += line("**Memory errors -fsafe-cxx accepts**", "accepts-memory-error");
 top += line("**Safe programs -fsafe-cxx rejects**", "false-positive", "rewritten-differs");
@@ -181,8 +284,6 @@ top += line("No -fsafe-cxx form (closest C++ and its error shown)", "cannot-expr
 top += line("Not compared (not a program, or plain C++ already rejects it)", "not-code", "plain-cpp-rejects");
 top += `| **Total** | ${cols.map(r => `**${r.length}**`).join(" | ")} |\n`;
 
-for (const m of all)
-  if (m.outcome === "accepts-memory-error") top += `\nMemory error accepted, ${link(m)}: ${m.explanation}\n`;
 
 
 for (const src of SOURCES) {
@@ -203,8 +304,6 @@ const claims = readFileSync("tools/claims.md", "utf8");
 for (const [, target] of claims.matchAll(/\]\(([^)#]+)(#[^)]*)?\)/g))
   if (!/^https?:/.test(target) && !existsSync(target)) { failures++; console.log(`FAIL tools/claims.md links to missing ${target}`); }
 top += "\n" + claims;
-top += `\n## What -fsafe-cxx cannot express\n\n`;
-for (const m of all) if (m.kind === "cannot-express") top += `- ${link(m)}: ${m.lost}\n`;
 top += "\n" + readFileSync("tools/README.tail.md", "utf8");
 emit("README.md", top);
 

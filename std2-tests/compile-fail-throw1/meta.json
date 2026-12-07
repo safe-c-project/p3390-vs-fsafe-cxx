@@ -7,5 +7,11 @@
   "our_error": "throwing a reference, pointer, view or iterator is not allowed in Safe C++; throw a value that owns its data",
   "explanation": "Throws a string_view of a local string; the handler reads it after unwinding destroyed the string.",
   "lost": "",
-  "outcome": "agrees"
+  "outcome": "agrees",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

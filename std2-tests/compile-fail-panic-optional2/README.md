@@ -6,6 +6,15 @@ From the std2 test suite in [cppalliance/safe-cpp](https://github.com/cppallianc
 |---|---|---|
 | Verdict | traps | traps |
 
+The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No complete Profiles implementation exists; the lifetime warnings stand in for it.
+
+| Compiler | Result |
+|---|---|
+| Standard C++ (Apple clang 21) | no warning |
+| Standard C++ (GCC 16) | no warning |
+| Profiles stand-in: LLVM clang 23 lifetime warnings | no warning |
+| Profiles stand-in: GCC 16 dangling warnings | no warning |
+
 **Result:** same verdict.
 
 ok_or then unwrap of an error. With std::expected on the library list, reading the value of an expected holding an error stops the program (libc++ hardening), as Circle panics.

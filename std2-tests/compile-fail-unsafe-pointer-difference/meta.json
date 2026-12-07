@@ -7,5 +7,11 @@
   "our_error": "pointer arithmetic is not allowed in Safe C++; use std::span, a container or an index",
   "explanation": "Subtracts pointers into different arrays.",
   "lost": "",
-  "outcome": "agrees"
+  "outcome": "agrees",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

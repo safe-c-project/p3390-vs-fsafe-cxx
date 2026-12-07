@@ -10,5 +10,11 @@
   "outcome": "rewritten",
   "variants": {
     "ours-external.cpp": "rejects"
+  },
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "warns",
+    "gcc_lifetime": "warns"
   }
 }

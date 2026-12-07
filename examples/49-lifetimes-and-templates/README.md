@@ -6,11 +6,20 @@ From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs
 |---|---|---|
 | Verdict | declaration | accepts |
 
+The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No complete Profiles implementation exists; the lifetime warnings stand in for it.
+
+| Compiler | Result |
+|---|---|
+| Standard C++ (Apple clang 21) | no warning |
+| Standard C++ (GCC 16) | no warning |
+| Profiles stand-in: LLVM clang 23 lifetime warnings | no warning |
+| Profiles stand-in: GCC 16 dangling warnings | no warning |
+
 **Result:** expressed differently, same verdict.
 
 Pair<T0+, T1+> gives each view it holds its own lifetime. ours.cpp is the same with [[clang::lifetime_params(a, b)]]: each member borrows under its own parameter, so a view of the first member outlives the second member's source, and a view of the second used after its source dies is rejected (ours-second-dangles.cpp). Circle's template is generic over any T; ours names string_view members (ours-generic.cpp shows a generic template is refused). ours-one-lifetime.cpp is the earlier [[gsl::Pointer]] version with one lifetime for both.
 
-**What Circle can say that -fsafe-cxx cannot:** Separate lifetimes for the two halves, and a generic aggregate whose fields are views; ours ties both halves to one lifetime and needs a class with a constructor.
+**What Circle can say that -fsafe-cxx cannot:** A generic aggregate: Pair<T0, T1> over any types; ours fixes the fields to string_view and binds each lifetime in a constructor.
 
 ## Original
 

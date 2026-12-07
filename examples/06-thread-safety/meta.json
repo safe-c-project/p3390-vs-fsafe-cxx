@@ -7,5 +7,11 @@
   "our_error": "a monitor field that is not private is not allowed in Safe C++; other code would reach it without the lock",
   "explanation": "false positive: shared_ptr to a mutex+string struct, every access locked; monitor-class rewrite ours-monitor.cpp is accepted and runs; sabotage ours-sabotage_monitor.cpp is rejected.",
   "lost": "",
-  "outcome": "false-positive"
+  "outcome": "false-positive",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

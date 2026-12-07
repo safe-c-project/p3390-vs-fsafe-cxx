@@ -7,5 +7,12 @@
   "our_error": "a mutable global or static variable is not allowed in Safe C++; pass it as a parameter, or make it const",
   "explanation": "r6 = f6(60) is safe; refused at f6s mutable static (same cause as 04c), not at the use.",
   "lost": "",
-  "outcome": "false-positive"
+  "outcome": "false-positive",
+  "profiles_paper": "rejects",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "warns",
+    "gcc_lifetime": "warns"
+  }
 }

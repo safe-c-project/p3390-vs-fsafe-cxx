@@ -7,5 +7,12 @@
   "our_error": "an iterator range whose ends may come from different containers is not allowed in Safe C++; take both ends from the same container",
   "explanation": "Correct call f1(vec1.begin(), vec1.end()) is refused because f1s body is refused; Circle would also need an unsafe block in f1.",
   "lost": "",
-  "outcome": "false-positive"
+  "outcome": "false-positive",
+  "profiles_paper": "rejects",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

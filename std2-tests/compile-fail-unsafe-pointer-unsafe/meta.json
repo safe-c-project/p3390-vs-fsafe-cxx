@@ -7,5 +7,11 @@
   "our_error": "taking the address of an object is not allowed in Safe C++; use a reference",
   "explanation": "Port is f3 only (deref, ++, +, < on a raw pointer); f1 (unsafe block) and f2 (unsafe pointer qualifier) have no plain C++ form. We already refuse the &x that Circle allows.",
   "lost": "",
-  "outcome": "agrees"
+  "outcome": "agrees",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

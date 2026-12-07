@@ -7,5 +7,11 @@
   "our_error": "a thread given something it does not own is not allowed in Safe C++; capture by value only owned data (move it in); share std::shared_ptr<const T>, an atomic or a monitor class",
   "explanation": "Thread receives a mutable borrow of a local (std::ref(x)).",
   "lost": "",
-  "outcome": "agrees"
+  "outcome": "agrees",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

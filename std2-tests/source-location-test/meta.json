@@ -7,5 +7,11 @@
   "our_error": "std::source_location is not allowed in Safe C++; it is not on the Safe C++ library list yet",
   "explanation": "Prints source_location::current().file_name(). False positive: library gap.",
   "lost": "",
-  "outcome": "false-positive"
+  "outcome": "false-positive",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

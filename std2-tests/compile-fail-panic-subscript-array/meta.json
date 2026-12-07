@@ -7,5 +7,11 @@
   "our_error": "indexing a C array or raw pointer is not allowed in Safe C++; use std::array, std::vector or std::span, whose operator[] is checked",
   "explanation": "Out-of-bounds subscript of a built-in array; we refuse C array indexing at compile time.",
   "lost": "",
-  "outcome": "stricter"
+  "outcome": "stricter",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

@@ -7,5 +7,11 @@
   "our_error": "an iterator range whose ends may come from different containers is not allowed in Safe C++; take both ends from the same container",
   "explanation": "f1 sorts two unrelated iterators; Baxter treats it as unsafe (sort has preconditions), and we refuse the body.",
   "lost": "",
-  "outcome": "agrees"
+  "outcome": "agrees",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

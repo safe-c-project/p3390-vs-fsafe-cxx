@@ -6,6 +6,15 @@ From Sean Baxter's [Why Safety Profiles Failed](https://www.circle-lang.org/draf
 |---|---|---|
 | Verdict | accepts | rejects |
 
+The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No complete Profiles implementation exists; the lifetime warnings stand in for it.
+
+| Compiler | Result |
+|---|---|
+| Standard C++ (Apple clang 21) | no warning |
+| Standard C++ (GCC 16) | no warning |
+| Profiles stand-in: LLVM clang 23 lifetime warnings | no warning |
+| Profiles stand-in: GCC 16 dangling warnings | no warning |
+
 **Result:** we reject safe code.
 
 Analog: m.insert_or_assign(m.at(1), 5), key aliasing *this, is safe (map insert keeps references valid); refused by the overlap rule.

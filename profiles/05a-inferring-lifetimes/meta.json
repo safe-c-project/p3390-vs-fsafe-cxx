@@ -10,5 +10,12 @@
   "outcome": "rewritten",
   "variants": {
     "ours-external.cpp": "rejects"
+  },
+  "profiles_paper": "rejects",
+  "stock": {
+    "clang": "silent",
+    "gcc": "warns",
+    "clang_lifetime": "silent",
+    "gcc_lifetime": "warns"
   }
 }

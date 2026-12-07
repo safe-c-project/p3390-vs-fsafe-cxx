@@ -7,5 +7,11 @@
   "our_error": "a 'mutable' field is not allowed in Safe C++; const methods must not change the object",
   "explanation": "Changes a mutable member through a const object. Port adds {} to the field (we require field initializers; aggregate init unchanged).",
   "lost": "",
-  "outcome": "agrees"
+  "outcome": "agrees",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

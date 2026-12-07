@@ -6,6 +6,15 @@ From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs
 |---|---|---|
 | Verdict | declaration | accepts |
 
+The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No complete Profiles implementation exists; the lifetime warnings stand in for it.
+
+| Compiler | Result |
+|---|---|
+| Standard C++ (Apple clang 21) | no warning |
+| Standard C++ (GCC 16) | no warning |
+| Profiles stand-in: LLVM clang 23 lifetime warnings | no warning |
+| Profiles stand-in: GCC 16 dangling warnings | no warning |
+
 **Result:** expressed differently, same verdict.
 
 std2::optional is a choice type whose payload can only be reached through match. The closest C++ uses std::optional, where hardened libc++ traps on a bad *o at run time instead of the compiler ruling it out; we refuse the file because std::expected (needed for ok_or) is not on our library list yet, and the optional-only part is accepted. Since std::expected joined the library list, the std::expected version compiles; reading the wrong state traps at run time instead of failing to compile.

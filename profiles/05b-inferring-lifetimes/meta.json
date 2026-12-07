@@ -7,5 +7,12 @@
   "our_error": "temporary object does not live long enough [-Werror,-Wlifetime-safety-use-after-scope]",
   "explanation": "r5 = f5(50, 51) dangles; refused as use after scope.",
   "lost": "",
-  "outcome": "agrees"
+  "outcome": "agrees",
+  "profiles_paper": "rejects",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "warns",
+    "gcc_lifetime": "warns"
+  }
 }

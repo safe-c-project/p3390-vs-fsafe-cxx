@@ -6,6 +6,16 @@ From Sean Baxter's [Why Safety Profiles Failed](https://www.circle-lang.org/draf
 |---|---|---|
 | Verdict | accepts | rejects |
 
+The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No complete Profiles implementation exists; the lifetime warnings stand in for it.
+
+| Compiler | Result |
+|---|---|
+| Standard C++ (Apple clang 21) | no warning |
+| Standard C++ (GCC 16) | no warning |
+| Profiles stand-in: LLVM clang 23 lifetime warnings | no warning |
+| Profiles stand-in: GCC 16 dangling warnings | no warning |
+| Profiles (per the paper) | rejects |
+
 **Result:** we reject safe code.
 
 f3(vec1, vec1[2]) is safe (push_back(const T&) handles self-reference) but our overlap rule refuses it, exactly the Profiles false positive Baxter names.

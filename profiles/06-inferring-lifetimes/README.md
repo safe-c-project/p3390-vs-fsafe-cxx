@@ -6,6 +6,15 @@ From Sean Baxter's [Why Safety Profiles Failed](https://www.circle-lang.org/draf
 |---|---|---|
 | Verdict | accepts | accepts |
 
+The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No complete Profiles implementation exists; the lifetime warnings stand in for it.
+
+| Compiler | Result |
+|---|---|
+| Standard C++ (Apple clang 21) | no warning |
+| Standard C++ (GCC 16) | warns |
+| Profiles stand-in: LLVM clang 23 lifetime warnings | no warning |
+| Profiles stand-in: GCC 16 dangling warnings | warns |
+
 **Result:** expressed differently, same verdict.
 
 f4 marked static: the compiler infers from its body that the result borrows only map, so no annotation is needed (#54). Left external (ours-external.cpp) it still needs [[clang::lifetimebound]] on map, because callers in other files cannot see the body.

@@ -6,6 +6,15 @@ From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs
 |---|---|---|
 | Verdict | declaration | accepts |
 
+The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No complete Profiles implementation exists; the lifetime warnings stand in for it.
+
+| Compiler | Result |
+|---|---|
+| Standard C++ (Apple clang 21) | no warning |
+| Standard C++ (GCC 16) | no warning |
+| Profiles stand-in: LLVM clang 23 lifetime warnings | no warning |
+| Profiles stand-in: GCC 16 dangling warnings | no warning |
+
 **Result:** expressed differently, same verdict.
 
 Library code in a safe function checks the index and panics before the unchecked access. Our form is an __unsafe operator[] that does the same check and then the raw data()[i] access; the escape covers the whole function rather than one block, and calls to it need no marker.

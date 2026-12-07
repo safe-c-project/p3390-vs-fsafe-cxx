@@ -7,5 +7,11 @@
   "our_error": "",
   "explanation": "Shared borrows of vec[0] and vec[1]; accepted, as in Circle.",
   "lost": "",
-  "outcome": "agrees"
+  "outcome": "agrees",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

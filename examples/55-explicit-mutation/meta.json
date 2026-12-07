@@ -7,5 +7,11 @@
   "our_error": "a global standard stream is not allowed in Safe C++; every thread shares its formatting state unlocked; use std::printf or std::puts",
   "explanation": "We refuse std::cout (Circle main here is not marked safe); a style-cost false positive, and with std::puts in place of cout (ours-nocout.cpp) we accept.",
   "lost": "",
-  "outcome": "false-positive"
+  "outcome": "false-positive",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

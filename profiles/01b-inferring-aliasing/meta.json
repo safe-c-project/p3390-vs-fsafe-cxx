@@ -7,5 +7,11 @@
   "our_error": "",
   "explanation": "f2 body is fine if vec and x never alias; we enforce that at call sites instead (see 02c).",
   "lost": "",
-  "outcome": "agrees"
+  "outcome": "agrees",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

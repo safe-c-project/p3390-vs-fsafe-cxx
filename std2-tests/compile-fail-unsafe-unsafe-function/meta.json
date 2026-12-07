@@ -7,5 +7,11 @@
   "our_error": "",
   "explanation": "Calls a function not declared safe. By design we have no function colouring: every function in a -fsafe-cxx file is checked and other files are trusted. Not a memory error.",
   "lost": "",
-  "outcome": "unmarked-call"
+  "outcome": "unmarked-call",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

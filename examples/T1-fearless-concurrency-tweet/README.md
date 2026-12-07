@@ -6,6 +6,15 @@ From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs
 |---|---|---|
 | Verdict | accepts | accepts |
 
+The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No complete Profiles implementation exists; the lifetime warnings stand in for it.
+
+| Compiler | Result |
+|---|---|
+| Standard C++ (Apple clang 21) | no warning |
+| Standard C++ (GCC 16) | no warning |
+| Profiles stand-in: LLVM clang 23 lifetime warnings | warns |
+| Profiles stand-in: GCC 16 dangling warnings | no warning |
+
 **Result:** expressed differently, same verdict.
 
 Not from the proposal: Baxter's demo that shared_ptr<mutex<T>> in Circle is Rust's Arc<Mutex<T>>. With `drop lock_guard;` uncommented, Circle rejects println(*s) (use of *s depends on expired loan). In -fsafe-cxx the same program is a generic MutexProtected<T> that hands the data to a callback while the lock is held (ours.cpp, runs and prints the same triangle of fires); a borrow leaking out of the callback is refused (ours-leak.cpp), and a hand-written monitor class also works (ours-monitor.cpp). As Baxter put it in the thread, the borrow checker takes the place of the callback.

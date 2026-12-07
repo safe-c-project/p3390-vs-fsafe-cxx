@@ -7,5 +7,11 @@
   "our_error": "",
   "explanation": "expect() on empty optional; port uses value(), which throws bad_optional_access, uncaught, abort (exit 134).",
   "lost": "",
-  "outcome": "agrees"
+  "outcome": "agrees",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

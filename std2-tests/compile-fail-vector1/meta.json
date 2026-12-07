@@ -7,5 +7,11 @@
   "our_error": "a variable whose type holds a borrow inside a class is not allowed in Safe C++; keep the reference, view or iterator in a variable of its own",
   "explanation": "vector<string_view> keeps a view of an array that went out of scope. We refuse vector<string_view> outright rather than tracking the expired loan.",
   "lost": "",
-  "outcome": "agrees"
+  "outcome": "agrees",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

@@ -6,9 +6,18 @@ From the std2 test suite in [cppalliance/safe-cpp](https://github.com/cppallianc
 |---|---|---|
 | Verdict | accepts | rejects |
 
+The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No complete Profiles implementation exists; the lifetime warnings stand in for it.
+
+| Compiler | Result |
+|---|---|
+| Standard C++ (Apple clang 21) | no warning |
+| Standard C++ (GCC 16) | no warning |
+| Profiles stand-in: LLVM clang 23 lifetime warnings | no warning |
+| Profiles stand-in: GCC 16 dangling warnings | no warning |
+
 **Result:** we reject safe code.
 
-We reject safe code: vector<int^> and vector<int^^> (ported as reference_wrapper; blanket ban on containers of borrows), vector<string_view>, and line 70 binding a reference_wrapper element of std::span(vec)[0] (likely lifetime-warning false positive; plain int span case is accepted).
+We reject safe code, in one place: vector<int^^>, a vector of borrows of borrows. int^ is ported as a class with one lifetime parameter (IntRef), and vector<IntRef>, spans over it and writes through its elements are accepted, as are vector<string_view> and the span element at line 70; but int^^ needs a class that refers to an IntRef, and a view class may not refer to a view. False positive.
 
 ## Original
 
@@ -203,18 +212,29 @@ int main()
 
 ```cpp
 // Port of vector_test: std2::vector -> std::vector, slices -> std::span, slice_iterator ->
-// begin()/end() and range-for, int^ elements -> std::reference_wrapper<int>, std2::string_view ->
+// begin()/end() and range-for, int^ elements -> a class with a lifetime parameter (IntRef), std2::string_view ->
 // std::string_view (built from std::string, as the source does with slice_from_raw_parts in an
 // unsafe block). The vector of boxes is filled by push_back because a std::vector of
 // std::unique_ptr cannot be list-initialized (the list is copied).
 #include <cstddef>
-#include <functional>
 #include <memory>
 #include <span>
 #include <stdexcept>
 #include <string>
 #include <string_view>
 #include <vector>
+
+// int^ as a class with one lifetime parameter.
+struct [[clang::lifetime_params(a)]] IntRef {
+  [[clang::lifetime(a)]] int &r;
+  [[clang::lifetimes(a = x)]] explicit IntRef(int &x) : r(x) {}
+};
+
+// int^^: a borrow of an IntRef.
+struct [[clang::lifetime_params(a)]] IntRefRef {
+  [[clang::lifetime(a)]] const IntRef &r;
+  [[clang::lifetimes(a = x)]] explicit IntRefRef(const IntRef &x) : r(x) {}
+};
 template <class T, class U>
 void assert_eq(const T& t, const U& u) { if (!(t == u)) throw std::runtime_error("unequal values"); }
 void assert_true(bool b) { if (!b) throw std::runtime_error("failed boolean assertion"); }
@@ -252,28 +272,27 @@ void vector_constructor() {
   {
     int x = 1;
     {
-      std::vector<std::reference_wrapper<int>> vec = {};
-      vec.push_back(std::ref(x));
+      std::vector<IntRef> vec = {};
+      vec.push_back(IntRef(x));
       assert_eq(vec.size(), 1u);
       {
-        std::span<const std::reference_wrapper<int>> elems = vec;
-        assert_eq(elems[0].get(), 1);
+        std::span<const IntRef> elems = vec;
+        assert_eq(elems[0].r, 1);
       }
-      std::span<std::reference_wrapper<int>> elems = vec;
-      elems[0].get() = 20;
+      std::span<IntRef> elems = vec;
+      elems[0].r = 20;
     }
     assert_eq(x, 20);
   }
   {
     int x = 1;
     {
-      std::reference_wrapper<int> p = std::ref(x);
-      std::vector<std::reference_wrapper<std::reference_wrapper<int>>> vec = {};
-      vec.push_back(std::reference_wrapper<std::reference_wrapper<int>>(p));
+      IntRef p(x);
+      std::vector<IntRefRef> vec = {};
+      vec.push_back(IntRefRef(p));
       assert_eq(vec.size(), 1u);
-      const std::reference_wrapper<int>& q = std::span(vec)[0];
-      (void)q;
-      assert_eq(q.get(), 1);
+      const IntRefRef &q = std::span(vec)[0];
+      assert_eq(q.r.r, 1);
     }
   }
   {
@@ -349,18 +368,16 @@ int main() {
 Compiler output:
 
 ```text
-ours.cpp:70:46: warning: temporary bound to local reference 'q' will be destroyed at the end of the full-expression [-Wdangling]
-   70 |       const std::reference_wrapper<int>& q = std::span(vec)[0];
-      |                                              ^~~~~~~~~~~~~~
-ours.cpp:51:48: error: std::reference_wrapper is not allowed in Safe C++; it is not on the Safe C++ library list yet
-   51 |       std::vector<std::reference_wrapper<int>> vec = {};
-      |                                                ^
-ours.cpp:52:21: error: 'ref' is not allowed in Safe C++; it is not on the Safe C++ library list yet; use a listed alternative, or call it from a file that is not Safe C++
-   52 |       vec.push_back(std::ref(x));
-      |                     ^
-ours.cpp:55:54: error: std::reference_wrapper is not allowed in Safe C++; it is not on the Safe C++ library list yet
-   55 |         std::span<const std::reference_wrapper<int>> elems = vec;
-      |                                                      ^
+ours.cpp:22:40: error: a view class field that refers to a view is not allowed in Safe C++; hold the view by value
+   22 |   [[clang::lifetime(a)]] const IntRef &r;
+      |                                        ^
+ours.cpp:23:71: error: handing out the view object a reference parameter refers to, rather than what that view borrows is not allowed in Safe C++; callers keep only what the view borrows alive; return a copy of the value instead
+   23 |   [[clang::lifetimes(a = x)]] explicit IntRefRef(const IntRef &x) : r(x) {}
+      |                                                                       ^
+ours.cpp:81:28: warning: temporary bound to local reference 'q' will be destroyed at the end of the full-expression [-Wdangling]
+   81 |       const IntRefRef &q = std::span(vec)[0];
+      |                            ^~~~~~~~~~~~~~
+1 warning and 2 errors generated.
 ```
 
 ## Diff
@@ -368,7 +385,7 @@ ours.cpp:55:54: error: std::reference_wrapper is not allowed in Safe C++; it is 
 ```diff
 --- circle.cxx
 +++ ours.cpp
-@@ -1,98 +1,89 @@
+@@ -1,98 +1,99 @@
 -// Copyright 2024 Christian Mazakas
 -// Distributed under the Boost Software License, Version 1.0. (See accompanying
 -// file LICENSE.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -377,26 +394,36 @@ ours.cpp:55:54: error: std::reference_wrapper is not allowed in Safe C++; it is 
 -
 -#include <std2.h>
 +// Port of vector_test: std2::vector -> std::vector, slices -> std::span, slice_iterator ->
-+// begin()/end() and range-for, int^ elements -> std::reference_wrapper<int>, std2::string_view ->
++// begin()/end() and range-for, int^ elements -> a class with a lifetime parameter (IntRef), std2::string_view ->
 +// std::string_view (built from std::string, as the source does with slice_from_raw_parts in an
 +// unsafe block). The vector of boxes is filled by push_back because a std::vector of
 +// std::unique_ptr cannot be list-initialized (the list is copied).
 +#include <cstddef>
-+#include <functional>
 +#include <memory>
 +#include <span>
 +#include <stdexcept>
  #include <string>
 +#include <string_view>
 +#include <vector>
+ 
+-#include "helpers.h"
++// int^ as a class with one lifetime parameter.
++struct [[clang::lifetime_params(a)]] IntRef {
++  [[clang::lifetime(a)]] int &r;
++  [[clang::lifetimes(a = x)]] explicit IntRef(int &x) : r(x) {}
++};
+ 
+-void vector_constructor() safe
+-{
++// int^^: a borrow of an IntRef.
++struct [[clang::lifetime_params(a)]] IntRefRef {
++  [[clang::lifetime(a)]] const IntRef &r;
++  [[clang::lifetimes(a = x)]] explicit IntRefRef(const IntRef &x) : r(x) {}
++};
 +template <class T, class U>
 +void assert_eq(const T& t, const U& u) { if (!(t == u)) throw std::runtime_error("unequal values"); }
 +void assert_true(bool b) { if (!b) throw std::runtime_error("failed boolean assertion"); }
- 
--#include "helpers.h"
--
--void vector_constructor() safe
--{
++
 +void vector_constructor() {
    {
 -    std2::vector<int> vec{};
@@ -451,21 +478,21 @@ ours.cpp:55:54: error: std::reference_wrapper is not allowed in Safe C++; it is 
      {
 -      std2::vector<int^> vec = {};
 -      vec^.push_back(^x);
-+      std::vector<std::reference_wrapper<int>> vec = {};
-+      vec.push_back(std::ref(x));
++      std::vector<IntRef> vec = {};
++      vec.push_back(IntRef(x));
        assert_eq(vec.size(), 1u);
 -
        {
 -        const [int^; dyn]^ elems = vec.slice();
 -        assert_eq(*elems[0], 1);
-+        std::span<const std::reference_wrapper<int>> elems = vec;
-+        assert_eq(elems[0].get(), 1);
++        std::span<const IntRef> elems = vec;
++        assert_eq(elems[0].r, 1);
        }
 -
 -      [int^; dyn]^ elems = (^vec).slice();
 -      *elems[0] = 20;
-+      std::span<std::reference_wrapper<int>> elems = vec;
-+      elems[0].get() = 20;
++      std::span<IntRef> elems = vec;
++      elems[0].r = 20;
      }
      assert_eq(x, 20);
    }
@@ -476,17 +503,17 @@ ours.cpp:55:54: error: std::reference_wrapper is not allowed in Safe C++; it is 
 -      int^ p = ^x;
 -      std2::vector<int^^> vec = {};
 -      vec^.push_back(^p);
-+      std::reference_wrapper<int> p = std::ref(x);
-+      std::vector<std::reference_wrapper<std::reference_wrapper<int>>> vec = {};
-+      vec.push_back(std::reference_wrapper<std::reference_wrapper<int>>(p));
++      IntRef p(x);
++      std::vector<IntRefRef> vec = {};
++      vec.push_back(IntRefRef(p));
        assert_eq(vec.size(), 1u);
 -
 -      int^ const^ q = vec.slice()[0];
-+      const std::reference_wrapper<int>& q = std::span(vec)[0];
-       (void)q;
+-      (void)q;
 -
 -      assert_eq(**q, 1);
-+      assert_eq(q.get(), 1);
++      const IntRefRef &q = std::span(vec)[0];
++      assert_eq(q.r.r, 1);
      }
    }
 -
@@ -509,7 +536,7 @@ ours.cpp:55:54: error: std::reference_wrapper is not allowed in Safe C++; it is 
      assert_eq(xs.size(), 5u);
      for (int i = 0; i < 5; ++i) {
        auto idx = static_cast<std::size_t>(i);
-@@ -101,82 +92,49 @@
+@@ -101,82 +102,49 @@
    }
  }
  

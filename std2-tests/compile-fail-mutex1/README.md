@@ -6,6 +6,15 @@ From the std2 test suite in [cppalliance/safe-cpp](https://github.com/cppallianc
 |---|---|---|
 | Verdict | rejects | rejects |
 
+The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No complete Profiles implementation exists; the lifetime warnings stand in for it.
+
+| Compiler | Result |
+|---|---|
+| Standard C++ (Apple clang 21) | no warning |
+| Standard C++ (GCC 16) | no warning |
+| Profiles stand-in: LLVM clang 23 lifetime warnings | no warning |
+| Profiles stand-in: GCC 16 dangling warnings | no warning |
+
 **Result:** same verdict.
 
 Borrow of the guarded int escapes the lock and is written later; port is a monitor class returning int&. Circle's CMake regex expects an explicit-ctor error on mutex<int> = 14, not the escape.

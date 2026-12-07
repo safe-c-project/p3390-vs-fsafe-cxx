@@ -7,5 +7,11 @@
   "our_error": "",
   "explanation": "Same opaque sort with vec1.begin(), vec1.end(); correct use, Circle wants an unsafe block, we trust the external callee.",
   "lost": "",
-  "outcome": "unmarked-call"
+  "outcome": "unmarked-call",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

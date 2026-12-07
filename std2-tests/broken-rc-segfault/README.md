@@ -6,6 +6,15 @@ From the std2 test suite in [cppalliance/safe-cpp](https://github.com/cppallianc
 |---|---|---|
 | Verdict | accepts | rejects |
 
+The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No complete Profiles implementation exists; the lifetime warnings stand in for it.
+
+| Compiler | Result |
+|---|---|
+| Standard C++ (Apple clang 21) | no warning |
+| Standard C++ (GCC 16) | no warning |
+| Profiles stand-in: LLVM clang 23 lifetime warnings | no warning |
+| Profiles stand-in: GCC 16 dangling warnings | no warning |
+
 **Result:** we reject safe code.
 
 Known Circle failure; intended verdict accepts: a refcounted holder of a borrow outlives the borrowed local but is only dropped (drop_only). rc ported as shared_ptr (atomicity irrelevant). We refuse classes holding borrows: false positive by design.

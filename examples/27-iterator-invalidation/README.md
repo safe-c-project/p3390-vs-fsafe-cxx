@@ -6,6 +6,15 @@ From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs
 |---|---|---|
 | Verdict | declaration | accepts |
 
+The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No complete Profiles implementation exists; the lifetime warnings stand in for it.
+
+| Compiler | Result |
+|---|---|
+| Standard C++ (Apple clang 21) | no warning |
+| Standard C++ (GCC 16) | no warning |
+| Profiles stand-in: LLVM clang 23 lifetime warnings | no warning |
+| Profiles stand-in: GCC 16 dangling warnings | no warning |
+
 **Result:** expressed differently, same verdict.
 
 slice_iterator keeps raw pointers into a slice and yields borrows tied to it. In -fsafe-cxx the same iterator is a [[gsl::Pointer]] view class holding the std::span and an index (ours.cpp); it is accepted, and growing the vector while the iterator is live is refused (ours-invalidated.cpp). The literal port with two raw pointer fields is refused (ours-raw-pointers.cpp).

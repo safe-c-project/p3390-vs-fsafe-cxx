@@ -1,11 +1,20 @@
 {
   "id": "46",
   "section": "2.2.9 Destructors and phantom data",
-  "kind": "cannot-express",
+  "kind": "rewrite",
   "circle": "declaration",
-  "ours": "rejects",
-  "our_error": "error: a field holding a raw pointer, reference or view is not allowed in Safe C++; store an owning type (std::string, std::vector, std::unique_ptr, std::shared_ptr) or an index",
-  "explanation": "Vec holds its elements behind T* and declares `T __phantom_data` so the drop check knows its destructor may use T. C++ has no phantom member, and the closest container is refused anyway because a field holding a raw pointer is not allowed.",
-  "lost": "Phantom data that tells the drop check what a container's destructor may touch.",
-  "outcome": "cannot-express"
+  "ours": "accepts",
+  "our_error": "",
+  "explanation": "Vec holds its elements behind T* and declares `T __phantom_data` so the drop check knows its destructor may use T. In C++ Vec is a [[gsl::Owner]] class whose destructor is __unsafe; it is accepted. There is no drop check to inform: a container of your own may not hold borrows at all (ours-holds-borrow.cpp is refused), so its destructor never sees a dead object.",
+  "lost": "Phantom data and a drop check: a container of borrows whose destructor does not touch them.",
+  "outcome": "rewritten",
+  "variants": {
+    "ours-holds-borrow.cpp": "rejects"
+  },
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

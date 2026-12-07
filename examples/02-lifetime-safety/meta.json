@@ -7,5 +7,11 @@
   "our_error": "local variable 's2' does not live long enough [-Werror,-Wlifetime-safety-use-after-scope]",
   "explanation": "vector<string_view> keeps a view of an inner-scope string used after it dies.",
   "lost": "",
-  "outcome": "agrees"
+  "outcome": "agrees",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

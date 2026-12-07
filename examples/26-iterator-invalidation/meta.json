@@ -7,5 +7,11 @@
   "our_error": "error: passing a range of our own class to a library function is not allowed in Safe C++; pass the container member it ranges over",
   "explanation": "vector implements make_iter: a const iterator, a mutable iterator and a consuming iterator that takes the elements. In C++ these are begin()/end() overloads and an && member; the iterator overloads are accepted, but the consuming loop is refused because std::move of our own range class counts as passing it to a library function.",
   "lost": "",
-  "outcome": "rewritten-differs"
+  "outcome": "rewritten-differs",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

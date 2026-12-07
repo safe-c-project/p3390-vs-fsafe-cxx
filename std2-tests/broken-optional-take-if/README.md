@@ -6,6 +6,15 @@ From the std2 test suite in [cppalliance/safe-cpp](https://github.com/cppallianc
 |---|---|---|
 | Verdict | accepts | rejects |
 
+The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No complete Profiles implementation exists; the lifetime warnings stand in for it.
+
+| Compiler | Result |
+|---|---|
+| Standard C++ (Apple clang 21) | no warning |
+| Standard C++ (GCC 16) | no warning |
+| Profiles stand-in: LLVM clang 23 lifetime warnings | no warning |
+| Profiles stand-in: GCC 16 dangling warnings | no warning |
+
 **Result:** we reject safe code.
 
 Known Circle failure; intended verdict accepts (take_if borrows the value for the predicate, then replaces self). We refuse the function-pointer predicate; the same take_if with a lambda is accepted and runs (exit 0). False positive.

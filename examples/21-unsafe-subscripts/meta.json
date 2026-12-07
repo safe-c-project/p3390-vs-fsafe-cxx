@@ -7,5 +7,11 @@
   "our_error": "",
   "explanation": "std2::vector gets an unchecked operator[] overload selected by a no_runtime_check tag. C++23 multi-argument operator[] expresses the same overload set; the unchecked overload is __unsafe, and unlike Circle the caller writes no unsafe token, only the tag.",
   "lost": "",
-  "outcome": "rewritten"
+  "outcome": "rewritten",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

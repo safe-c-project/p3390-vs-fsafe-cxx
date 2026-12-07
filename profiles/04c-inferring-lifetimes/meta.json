@@ -7,5 +7,11 @@
   "our_error": "a mutable global or static variable is not allowed in Safe C++; pass it as a parameter, or make it const",
   "explanation": "f6 is lifetime-safe but a mutable function static is refused; our reason is races (two threads calling f6 would race), not lifetime.",
   "lost": "",
-  "outcome": "false-positive"
+  "outcome": "false-positive",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

@@ -11,5 +11,11 @@
   "variants": {
     "ours-leak.cpp": "rejects",
     "ours-monitor.cpp": "accepts"
+  },
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "warns",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
   }
 }

@@ -7,5 +7,11 @@
   "our_error": "an iterator range whose ends may come from different containers is not allowed in Safe C++; take both ends from the same container",
   "explanation": "Opaque user sort(it, it) with its body in an unchecked file, called with vec1.begin(), vec2.end(). Two iterators of one type in a row, passed to any function, must come from one container, so the call is rejected without seeing the body.",
   "lost": "",
-  "outcome": "agrees"
+  "outcome": "agrees",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

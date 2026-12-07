@@ -7,7 +7,9 @@ CXX=/path/to/clang++ bun tools/gen.ts --check
 ```
 
 This compiles every example and fails if any verdict differs from the one recorded in its `meta.json`. Without
-`--check` it regenerates the pages from the compiler's real output.
+`--check` it regenerates the pages from the compiler's real output. The stock compilers in the safety table are
+`STOCK_CLANG` (default `/usr/bin/clang++`), `LIFETIME_CLANG` (default `/opt/homebrew/opt/llvm/bin/clang++`) and `GXX`
+(default `g++-16`); a missing one is skipped and its recorded results are kept.
 
 ## License
 

@@ -7,5 +7,11 @@
   "our_error": "pointer arithmetic is not allowed in Safe C++; use std::span, a container or an index",
   "explanation": "Offsets and subscripts a raw pointer out of bounds.",
   "lost": "",
-  "outcome": "agrees"
+  "outcome": "agrees",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "warns",
+    "gcc_lifetime": "warns"
+  }
 }

@@ -11,5 +11,11 @@
   "variants": {
     "ours-invalidated.cpp": "rejects",
     "ours-raw-pointers.cpp": "rejects"
+  },
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
   }
 }

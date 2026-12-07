@@ -7,5 +7,11 @@
   "our_error": "error: a conversion operator to a reference, pointer or view is not allowed in Safe C++; the borrow checker does not see implicit conversions; write a named method",
   "explanation": "basic_string_view/(a) is tied to the string it views, and basic_string returns one from str() and from a conversion operator. We refuse the conversion operator because the checker does not see implicit conversions; with only the named str() method the view class is accepted and a view of a dead temporary is caught.",
   "lost": "",
-  "outcome": "rewritten-differs"
+  "outcome": "rewritten-differs",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

@@ -7,5 +7,11 @@
   "our_error": "a variable whose type holds a borrow inside a class is not allowed in Safe C++; keep the reference, view or iterator in a variable of its own",
   "explanation": "initializer_list assigned from a braced list then used; refused by type ban on initializer_list variables (ours-int.cpp with int elements is refused the same way).",
   "lost": "",
-  "outcome": "agrees"
+  "outcome": "agrees",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

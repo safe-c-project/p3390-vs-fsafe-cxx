@@ -4,8 +4,14 @@
   "kind": "port",
   "circle": "accepts",
   "ours": "rejects",
-  "our_error": "temporary object does not live long enough [-Werror,-Wlifetime-safety-use-after-scope]",
-  "explanation": "We reject safe code: vector<int^> and vector<int^^> (ported as reference_wrapper; blanket ban on containers of borrows), vector<string_view>, and line 70 binding a reference_wrapper element of std::span(vec)[0] (likely lifetime-warning false positive; plain int span case is accepted).",
+  "our_error": "a view class field that refers to a view is not allowed in Safe C++; hold the view by value",
+  "explanation": "We reject safe code, in one place: vector<int^^>, a vector of borrows of borrows. int^ is ported as a class with one lifetime parameter (IntRef), and vector<IntRef>, spans over it and writes through its elements are accepted, as are vector<string_view> and the span element at line 70; but int^^ needs a class that refers to an IntRef, and a view class may not refer to a view. False positive.",
   "lost": "",
-  "outcome": "false-positive"
+  "outcome": "false-positive",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

@@ -7,5 +7,11 @@
   "our_error": "an argument that overlaps a mutable reference argument is not allowed in Safe C++; pass the object once, or copy what the call needs first",
   "explanation": "Analog: m.insert_or_assign(m.at(1), 5), key aliasing *this, is safe (map insert keeps references valid); refused by the overlap rule.",
   "lost": "",
-  "outcome": "false-positive"
+  "outcome": "false-positive",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

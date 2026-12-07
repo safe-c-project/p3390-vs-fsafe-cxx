@@ -7,5 +7,11 @@
   "our_error": "a union is not allowed in Safe C++; use std::variant",
   "explanation": "Reads an inactive union member.",
   "lost": "",
-  "outcome": "agrees"
+  "outcome": "agrees",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }

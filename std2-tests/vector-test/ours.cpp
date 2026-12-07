@@ -1,16 +1,27 @@
 // Port of vector_test: std2::vector -> std::vector, slices -> std::span, slice_iterator ->
-// begin()/end() and range-for, int^ elements -> std::reference_wrapper<int>, std2::string_view ->
+// begin()/end() and range-for, int^ elements -> a class with a lifetime parameter (IntRef), std2::string_view ->
 // std::string_view (built from std::string, as the source does with slice_from_raw_parts in an
 // unsafe block). The vector of boxes is filled by push_back because a std::vector of
 // std::unique_ptr cannot be list-initialized (the list is copied).
 #include <cstddef>
-#include <functional>
 #include <memory>
 #include <span>
 #include <stdexcept>
 #include <string>
 #include <string_view>
 #include <vector>
+
+// int^ as a class with one lifetime parameter.
+struct [[clang::lifetime_params(a)]] IntRef {
+  [[clang::lifetime(a)]] int &r;
+  [[clang::lifetimes(a = x)]] explicit IntRef(int &x) : r(x) {}
+};
+
+// int^^: a borrow of an IntRef.
+struct [[clang::lifetime_params(a)]] IntRefRef {
+  [[clang::lifetime(a)]] const IntRef &r;
+  [[clang::lifetimes(a = x)]] explicit IntRefRef(const IntRef &x) : r(x) {}
+};
 template <class T, class U>
 void assert_eq(const T& t, const U& u) { if (!(t == u)) throw std::runtime_error("unequal values"); }
 void assert_true(bool b) { if (!b) throw std::runtime_error("failed boolean assertion"); }
@@ -48,28 +59,27 @@ void vector_constructor() {
   {
     int x = 1;
     {
-      std::vector<std::reference_wrapper<int>> vec = {};
-      vec.push_back(std::ref(x));
+      std::vector<IntRef> vec = {};
+      vec.push_back(IntRef(x));
       assert_eq(vec.size(), 1u);
       {
-        std::span<const std::reference_wrapper<int>> elems = vec;
-        assert_eq(elems[0].get(), 1);
+        std::span<const IntRef> elems = vec;
+        assert_eq(elems[0].r, 1);
       }
-      std::span<std::reference_wrapper<int>> elems = vec;
-      elems[0].get() = 20;
+      std::span<IntRef> elems = vec;
+      elems[0].r = 20;
     }
     assert_eq(x, 20);
   }
   {
     int x = 1;
     {
-      std::reference_wrapper<int> p = std::ref(x);
-      std::vector<std::reference_wrapper<std::reference_wrapper<int>>> vec = {};
-      vec.push_back(std::reference_wrapper<std::reference_wrapper<int>>(p));
+      IntRef p(x);
+      std::vector<IntRefRef> vec = {};
+      vec.push_back(IntRefRef(p));
       assert_eq(vec.size(), 1u);
-      const std::reference_wrapper<int>& q = std::span(vec)[0];
-      (void)q;
-      assert_eq(q.get(), 1);
+      const IntRefRef &q = std::span(vec)[0];
+      assert_eq(q.r.r, 1);
     }
   }
   {

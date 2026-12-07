@@ -7,5 +7,11 @@
   "our_error": "",
   "explanation": "Dereferences a null raw pointer. We compile it and the inserted null check stops it at run time (exit 133; plain build segfaults, 139). Not a hole; Circle refuses at compile time. ASan unavailable: snapshot lacks libclang_rt.asan_osx_dynamic.dylib.",
   "lost": "",
-  "outcome": "traps-instead"
+  "outcome": "traps-instead",
+  "stock": {
+    "clang": "silent",
+    "clang_lifetime": "silent",
+    "gcc": "silent",
+    "gcc_lifetime": "silent"
+  }
 }
