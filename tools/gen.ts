@@ -134,10 +134,26 @@ for (const src of SOURCES) {
 const count = (rows: Meta[], ...os: string[]) => rows.filter(r => os.includes(r.outcome)).length;
 const all = SOURCES.flatMap(s => bySource.get(s.dir)!);
 const cols = [...SOURCES.map(s => bySource.get(s.dir)!), all];
-const line = (label: string, ...os: string[]) => `| ${label} | ${cols.map(r => count(r, ...os)).join(" | ")} |\n`;
+const pct = (n: number, d: number) => (d ? Math.round((100 * n) / d) : 0);
+const line = (label: string, ...os: string[]) => `| ${label} | ${cols.map(r => `${count(r, ...os)} (${pct(count(r, ...os), r.length)}%)`).join(" | ")} |\n`;
 const link = (m: Meta) => `[${m.id}](${folderOf.get(m)})`;
 
 let top = readFileSync("tools/README.head.md", "utf8");
+const claimsText = readFileSync("tools/claims.md", "utf8");
+const verdicts = [...claimsText.matchAll(/^\| [AB]\d+ \|.*\| ([^|]*) \|\s*$/gm)].map(m => m[1].trim());
+const vcount = (p: RegExp) => verdicts.filter(v => p.test(v)).length;
+const compared = all.filter(m => !["not-code", "plain-cpp-rejects"].includes(m.outcome));
+const ok = count(compared, "agrees", "rewritten", "stricter", "catches-legacy-bug", "traps-instead", "unmarked-call");
+top += `\n## Summary\n\n| | Count | Share |\n|---|---|---|\n`;
+top += `| **Code examples handled safely (same verdict as Circle, stricter, or a run-time trap instead of an error)** | ${ok} of ${compared.length} | **${pct(ok, compared.length)}%** |\n`;
+top += `| Memory errors -fsafe-cxx accepts | ${count(compared, "accepts-memory-error")} of ${compared.length} | ${pct(count(compared, "accepts-memory-error"), compared.length)}% |\n`;
+top += `| Safe programs -fsafe-cxx rejects | ${count(compared, "false-positive", "rewritten-differs")} of ${compared.length} | ${pct(count(compared, "false-positive", "rewritten-differs"), compared.length)}% |\n`;
+top += `| Circle features with no -fsafe-cxx form | ${count(compared, "cannot-express")} of ${compared.length} | ${pct(count(compared, "cannot-express"), compared.length)}% |\n`;
+const handled = vcount(/^handled/);
+top += `| **Claims in Why Safety Profiles Failed that -fsafe-cxx answers** (handled, or handled differently) | ${handled} of ${verdicts.length} | **${pct(handled, verdicts.length)}%** |\n`;
+top += `| Claims answered in part | ${vcount(/^partial/)} of ${verdicts.length} | ${pct(vcount(/^partial/), verdicts.length)}% |\n`;
+top += `| Claims not answered | ${vcount(/^gap/)} of ${verdicts.length} | ${pct(vcount(/^gap/), verdicts.length)}% |\n`;
+top += `\nDetails: [results by source](#results), [claims](#claims-in-why-safety-profiles-failed), [what -fsafe-cxx cannot express](#what--fsafe-cxx-cannot-express).\n`;
 top += `\n## Results\n\n| | ${SOURCES.map(s => s.title).join(" | ")} | **Total** |\n|---|${SOURCES.map(() => "---|").join("")}---|\n`;
 top += line("**Memory errors -fsafe-cxx accepts**", "accepts-memory-error");
 top += line("**Safe programs -fsafe-cxx rejects**", "false-positive", "rewritten-differs");
@@ -151,8 +167,6 @@ top += `| **Total** | ${cols.map(r => `**${r.length}**`).join(" | ")} |\n`;
 for (const m of all)
   if (m.outcome === "accepts-memory-error") top += `\nMemory error accepted, ${link(m)}: ${m.explanation}\n`;
 
-top += `\n## What -fsafe-cxx cannot express\n\n`;
-for (const m of all) if (m.kind === "cannot-express") top += `- ${link(m)}: ${m.lost}\n`;
 
 for (const src of SOURCES) {
   top += `\n## ${src.title}\n\n| # | Section | ${src.theirs} | -fsafe-cxx | Result |\n|---|---|---|---|---|\n`;
@@ -172,6 +186,8 @@ const claims = readFileSync("tools/claims.md", "utf8");
 for (const [, target] of claims.matchAll(/\]\(([^)#]+)(#[^)]*)?\)/g))
   if (!/^https?:/.test(target) && !existsSync(target)) { failures++; console.log(`FAIL tools/claims.md links to missing ${target}`); }
 top += "\n" + claims;
+top += `\n## What -fsafe-cxx cannot express\n\n`;
+for (const m of all) if (m.kind === "cannot-express") top += `- ${link(m)}: ${m.lost}\n`;
 top += "\n" + readFileSync("tools/README.tail.md", "utf8");
 emit("README.md", top);
 
