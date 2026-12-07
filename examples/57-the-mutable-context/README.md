@@ -65,6 +65,7 @@ ours-sanity.cpp:11:5: note: this call may move or free what 'B' holds
 ours-sanity.cpp:13:19: note: 'b' is used here; keep an index instead of a reference, iterator or view, or take it again after the call
    13 |   std::size_t x = b;
       |                   ^
+note: 46 function bodies with errors were not checked for nullable pointers, locks or lifetimes, and may have more errors
 1 error generated.
 ```
 

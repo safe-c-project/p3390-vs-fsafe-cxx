@@ -1,0 +1,1 @@
+{"section": "2.3 Inferring safeness", "ours": "rejects", "variants": {"ours-same.cpp": "accepts"}, "explanation": "std::sort with ends from two vectors is refused; with both ends from one vector it is accepted."}

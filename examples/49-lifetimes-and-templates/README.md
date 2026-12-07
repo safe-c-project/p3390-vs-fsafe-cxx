@@ -95,6 +95,7 @@ ours-invalidated.cpp:14:5: note: this call may move or free what 'b' holds
 ours-invalidated.cpp:15:24: note: 'p' is used here; keep an index instead of a reference, iterator or view, or take it again after the call
    15 |   std::printf("%zu\n", p.size());
       |                        ^
+note: 16 function bodies with errors were not checked for nullable pointers, locks or lifetimes, and may have more errors
 1 error generated.
 ```
 

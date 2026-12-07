@@ -60,6 +60,7 @@ ours.cpp:11:5: note: this call may move or free what 's' holds
 ours.cpp:12:11: note: 'view' is used here; keep an index instead of a reference, iterator or view, or take it again after the call
    12 |   println(view);
       |           ^~~~
+note: 16 function bodies with errors were not checked for nullable pointers, locks or lifetimes, and may have more errors
 1 error generated.
 ```
 

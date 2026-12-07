@@ -1,0 +1,1 @@
+{"section": "2.3 Inferring safeness", "ours": "rejects", "explanation": "Iterators kept across a push_back are refused at the sort."}

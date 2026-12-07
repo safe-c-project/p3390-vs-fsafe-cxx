@@ -58,6 +58,7 @@ ours.cpp:9:11: note: this call may move or free what 'vec' holds
 ours.cpp:7:14: note: the range-for loop's iterator is used here; loop over indexes instead, or collect the changes and make them after the loop
     7 |   for (int x : vec) {
       |              ^
+note: 46 function bodies with errors were not checked for nullable pointers, locks or lifetimes, and may have more errors
 1 error generated.
 ```
 

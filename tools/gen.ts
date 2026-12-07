@@ -72,6 +72,38 @@ const emit = (path: string, text: string) => {
   if (!existsSync(path) || readFileSync(path, "utf8") !== text) { failures++; console.log(`STALE ${path}`); }
 };
 
+// Compiles ours.cpp and its variants in dir, checks each verdict against the
+// recorded one, and returns the page text with code and compiler output.
+function programs(dir: string, want: string, variants?: Record<string, string>, plainRejects = false): string {
+  let page = "";
+  for (const f of readdirSync(dir).filter(f => /^ours(-.*)?\.cpp$/.test(f)).sort()) {
+    const c = compile(dir, f);
+    let verdict = c.verdict;
+    if (f === "ours.cpp") {
+      if (want === "traps") verdict = runTrap(dir, f);
+      // A rejection only counts if the file is valid C++ without the flag.
+      if (c.verdict === "rejects" && !plainRejects &&
+          spawnSync(CXX, [...flags, "-D__unsafe=", "-fsyntax-only", f], { cwd: dir }).status !== 0) {
+        failures++;
+        console.log(`FAIL ${dir}: ours.cpp is not valid C++ without -fsafe-cxx`);
+      }
+      if (want !== "n/a" && verdict !== want) {
+        failures++;
+        console.log(`FAIL ${dir}: meta says ${want}, compiler ${verdict}`);
+      }
+    }
+    const wantVariant = variants?.[f];
+    if (f !== "ours.cpp" && wantVariant && verdict !== wantVariant) {
+      failures++;
+      console.log(`FAIL ${dir}: ${f} expected ${wantVariant}, compiler ${verdict}`);
+    }
+    page += `\n## ${f === "ours.cpp" ? "-fsafe-cxx version" : "Variant " + f} (${verdict})\n\n`;
+    page += fence("cpp", readFileSync(join(dir, f), "utf8"));
+    if (c.out) page += `\nCompiler output:\n\n` + fence("text", c.out.split("\n").slice(0, 12).join("\n"));
+  }
+  return page;
+}
+
 const bySource = new Map<string, Meta[]>();
 const folderOf = new Map<Meta, string>();
 for (const src of SOURCES) {
@@ -90,32 +122,7 @@ for (const src of SOURCES) {
     if (existsSync(join(dir, "circle.cxx")))
       page += `## Original\n\n` + fence("cpp", readFileSync(join(dir, "circle.cxx"), "utf8"));
 
-    for (const f of readdirSync(dir).filter(f => /^ours(-.*)?\.cpp$/.test(f)).sort()) {
-      const c = compile(dir, f);
-      let verdict = c.verdict;
-      if (f === "ours.cpp") {
-        const want = m.ours;
-        if (want === "traps") verdict = runTrap(dir, f);
-        // A rejection only counts if the file is valid C++ without the flag.
-        if (c.verdict === "rejects" && m.outcome !== "plain-cpp-rejects" &&
-            spawnSync(CXX, [...flags, "-D__unsafe=", "-fsyntax-only", f], { cwd: dir }).status !== 0) {
-          failures++;
-          console.log(`FAIL ${dir}: ours.cpp is not valid C++ without -fsafe-cxx`);
-        }
-        if (want !== "n/a" && verdict !== want) {
-          failures++;
-          console.log(`FAIL ${dir}: meta says ${want}, compiler ${verdict}`);
-        }
-      }
-      const wantVariant = m.variants?.[f];
-      if (f !== "ours.cpp" && wantVariant && verdict !== wantVariant) {
-        failures++;
-        console.log(`FAIL ${dir}: ${f} expected ${wantVariant}, compiler ${verdict}`);
-      }
-      page += `\n## ${f === "ours.cpp" ? "-fsafe-cxx version" : "Variant " + f} (${verdict})\n\n`;
-      page += fence("cpp", readFileSync(join(dir, f), "utf8"));
-      if (c.out) page += `\nCompiler output:\n\n` + fence("text", c.out.split("\n").slice(0, 12).join("\n"));
-    }
+    page += programs(dir, m.ours, m.variants, m.outcome === "plain-cpp-rejects");
     if (existsSync(join(dir, "circle.cxx")) && existsSync(join(dir, "ours.cpp")))
       page += `\n## Diff\n\n` + fence("diff", unifiedDiff(dir, "circle.cxx", "ours.cpp"));
     emit(join(dir, "README.md"), page);
@@ -152,6 +159,19 @@ for (const src of SOURCES) {
   for (const m of bySource.get(src.dir)!)
     top += `| ${link(m)} | ${m.section} | ${m.circle} | ${m.ours} | ${OUTCOME[m.outcome] ?? m.outcome} |\n`;
 }
+// The claims table is hand-written; its rows link to the programs below, whose
+// verdicts are checked like the examples'.
+const CLAIMS = "profiles-claims";
+for (const d of readdirSync(CLAIMS).sort()) {
+  const dir = join(CLAIMS, d);
+  const m = JSON.parse(readFileSync(join(dir, "meta.json"), "utf8"));
+  const page = `# Claim program ${d}\n\nBacks a row of [Claims in Why Safety Profiles Failed](../../README.md#claims-in-why-safety-profiles-failed); paper section ${m.section}.\n\n${m.explanation}\n`;
+  emit(join(dir, "README.md"), page + programs(dir, m.ours, m.variants));
+}
+const claims = readFileSync("tools/claims.md", "utf8");
+for (const [, target] of claims.matchAll(/\]\(([^)#]+)(#[^)]*)?\)/g))
+  if (!/^https?:/.test(target) && !existsSync(target)) { failures++; console.log(`FAIL tools/claims.md links to missing ${target}`); }
+top += "\n" + claims;
 top += "\n" + readFileSync("tools/README.tail.md", "utf8");
 emit("README.md", top);
 

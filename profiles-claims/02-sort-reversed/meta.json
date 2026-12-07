@@ -1,0 +1,1 @@
+{"section": "2.3 Inferring safeness", "ours": "rejects", "explanation": "std::sort(v.end(), v.begin()) is refused: a std algorithm takes only X.begin(), X.end()."}

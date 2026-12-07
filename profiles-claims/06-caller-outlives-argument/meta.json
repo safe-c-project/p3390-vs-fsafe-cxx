@@ -1,0 +1,1 @@
+{"section": "4 Lifetime parameters don't cause soundness bugs", "ours": "rejects", "explanation": "The result is used after the argument it borrows is gone: refused, with the contract inferred from f's body."}

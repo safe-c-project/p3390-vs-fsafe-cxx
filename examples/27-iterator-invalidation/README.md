@@ -72,6 +72,7 @@ ours-invalidated.cpp:20:7: note: this call may move or free what 'vec' holds
 ours-invalidated.cpp:21:3: note: 'it' is used here; keep an index instead of a reference, iterator or view, or take it again after the call
    21 |   it.next() = 0;
       |   ^~
+note: 49 function bodies with errors were not checked for nullable pointers, locks or lifetimes, and may have more errors
 1 error generated.
 ```
 

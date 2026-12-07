@@ -1,0 +1,1 @@
+{"section": "2.2 Inferring lifetimes", "ours": "accepts", "explanation": "Known hole, fix in progress: an element read through a std::span (or iterator) parameter over views is tied only to the container, so the view outlives its string. A use after free that -fsafe-cxx accepts."}

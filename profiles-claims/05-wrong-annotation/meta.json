@@ -1,0 +1,1 @@
+{"section": "4 Lifetime parameters don't cause soundness bugs", "ours": "rejects", "explanation": "The annotation names y but the body returns x: compile error, not undefined behavior."}

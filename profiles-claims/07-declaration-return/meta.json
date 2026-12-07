@@ -1,0 +1,1 @@
+{"section": "2.2 Inferring lifetimes", "ours": "rejects", "variants": {"ours-lifetimebound.cpp": "accepts"}, "explanation": "With no body and no annotation the result borrows every argument, the Profiles convention, so a safe call is refused. [[clang::lifetimebound]] on the right parameter fixes it."}

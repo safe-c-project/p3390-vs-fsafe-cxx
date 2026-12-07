@@ -1,0 +1,1 @@
+{"section": "5 C++ is too irregular for Profiles", "ours": "rejects", "explanation": "A moved-from local may not be used until assigned. There is no relocation: the moved-from object still exists and is destroyed."}

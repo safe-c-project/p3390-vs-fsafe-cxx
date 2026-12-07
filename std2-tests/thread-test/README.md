@@ -374,7 +374,9 @@ In file included from /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/in
 ours.cpp:92:21: error: std::shared_mutex is not allowed in Safe C++; it is not on the Safe C++ library list yet
    92 |   std::shared_mutex m_;
       |                     ^
-3 errors generated.
+ours.cpp:97:22: error: std::shared_mutex is not allowed in Safe C++; it is not on the Safe C++ library list yet
+   97 |     std::unique_lock guard(m_);
+      |                      ^
 ```
 
 ## Diff

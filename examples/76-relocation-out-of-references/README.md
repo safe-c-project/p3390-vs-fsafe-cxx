@@ -64,7 +64,7 @@ int main() {
 Compiler output:
 
 ```text
-ours.cpp:5:28: error: a swap, iter_swap or iter_move of our own is not allowed in Safe C++; the library calls it with an object and itself; use the standard one, which moves member by member
+ours.cpp:5:28: error: a swap, iter_swap or iter_move of our own is not allowed in Safe C++; the library calls it with an object and itself; use the standard one, which moves member by member, or a swap whose parameters cannot name one object (another type, by non-const reference)
     5 | template <typename T> void swap(T &a, T &b) {
       |                            ^
 ours.cpp:13:5: note: in instantiation of function template specialization 'swap<std::string>' requested here

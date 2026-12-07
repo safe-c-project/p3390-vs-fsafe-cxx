@@ -1,0 +1,1 @@
+{"section": "2.1 Inferring aliasing", "ours": "accepts", "variants": {"ours-split.cpp": "rejects", "ours-body-visible.cpp": "rejects"}, "explanation": "With the body out of sight only iterator pairs are checked (adjacent or not). The precondition that an iterator points into a container parameter is trusted; if the body is compiled with -fsafe-cxx it is refused there."}

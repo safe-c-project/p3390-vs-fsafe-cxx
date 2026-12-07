@@ -48,6 +48,7 @@ ours.cpp:5:14: error: call to deleted constructor of 'std::mutex'
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__mutex/mutex.h:30:3: note: 'mutex' has been explicitly marked deleted here
    30 |   mutex(const mutex&)            = delete;
       |   ^
+note: 3 function bodies with errors were not checked for nullable pointers, locks or lifetimes, and may have more errors
 1 error generated.
 ```
 

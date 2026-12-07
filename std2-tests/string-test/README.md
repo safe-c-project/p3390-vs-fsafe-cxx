@@ -257,12 +257,10 @@ ours.cpp:31:19: error: raw pointer passed to unchecked library function 'basic_s
 ours.cpp:33:39: error: raw pointer passed to unchecked library function 'basic_string_view'; only a string literal or a std::string's c_str() can be passed
    33 |     assert_true(s == std::string_view(buf));
       |                                       ^
-ours.cpp:38:35: error: a raw pointer handed to std::span is not allowed in Safe C++; only std::string, std::string_view and streams take a C string; copy it into a std::string
-   38 |     std::span<const char> p_buf = buf;
-      |                                   ^
 ours.cpp:41:22: error: building a view from iterators or an initializer_list is not allowed in Safe C++; view a container, then take subspan() or substr()
    41 |     assert_true(s == std::string_view(p_buf.begin(), p_buf.end()));
       |                      ^
+3 errors generated.
 ```
 
 ## Diff

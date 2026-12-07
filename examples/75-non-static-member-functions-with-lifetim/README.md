@@ -79,13 +79,18 @@ int main() {
 Compiler output:
 
 ```text
+ours.cpp:15:14: error: this points into 'self', which a later call may move or free before this is used
+   15 |   void func1(this Foo &self, int x) { self.v.remove_prefix(x); }
+      |              ^~~~~~~~~~~~~~
+ours.cpp:15:46: note: this call may move or free what 'self' holds
+   15 |   void func1(this Foo &self, int x) { self.v.remove_prefix(x); }
+      |                                       ~~~~~~~^~~~~~~~~~~~~~~~
+ours.cpp:15:44: note: this is used here; keep an index instead of a reference, iterator or view, or take it again after the call
+   15 |   void func1(this Foo &self, int x) { self.v.remove_prefix(x); }
+      |                                       ~~~~~^
 ours.cpp:15:24: error: a parameter that is a non-const reference to a reference, pointer, view or iterator is not allowed in Safe C++; return the new view or iterator instead
    15 |   void func1(this Foo &self, int x) { self.v.remove_prefix(x); }
       |                        ^
-ours.cpp:15:44: error: reading a view class's borrow from outside is not allowed in Safe C++; add a method that returns it
-   15 |   void func1(this Foo &self, int x) { self.v.remove_prefix(x); }
-      |                                            ^
-2 errors generated.
 ```
 
 ## Diff
