@@ -23,13 +23,13 @@ type Meta = {
   variants?: Record<string, string>;
 };
 
-type Source = { dir: string; title: string; cite: string; theirs: string; min: number };
+type Source = { dir: string; title: string; short: string; cite: string; theirs: string; min: number };
 const SOURCES: Source[] = [
-  { dir: "examples", title: "The Safe C++ proposal", theirs: "Circle", min: 78,
+  { dir: "examples", title: "The Safe C++ proposal", short: "P3390 examples", theirs: "Circle", min: 78,
     cite: "From the Safe C++ proposal ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html), [current draft](https://safecpp.org/draft.html))" },
-  { dir: "profiles", title: "Why Safety Profiles Failed", theirs: "Baxter's verdict", min: 33,
+  { dir: "profiles", title: "Why Safety Profiles Failed", short: "Profiles paper examples", theirs: "Baxter's verdict", min: 33,
     cite: "From Sean Baxter's [Why Safety Profiles Failed](https://www.circle-lang.org/draft-profiles.html); the reference verdict is the one the paper says a sound checker must give" },
-  { dir: "std2-tests", title: "The std2 test suite", theirs: "Circle", min: 59,
+  { dir: "std2-tests", title: "The std2 test suite", short: "std2 tests", theirs: "Circle", min: 59,
     cite: "From the std2 test suite in [cppalliance/safe-cpp](https://github.com/cppalliance/safe-cpp/tree/master/libsafecxx/test), ported from std2 types to std types" },
 ];
 
@@ -154,7 +154,7 @@ top += `| **Claims in Why Safety Profiles Failed that -fsafe-cxx answers** (hand
 top += `| Claims answered in part | ${vcount(/^partial/)} of ${verdicts.length} | ${pct(vcount(/^partial/), verdicts.length)}% |\n`;
 top += `| Claims not answered | ${vcount(/^gap/)} of ${verdicts.length} | ${pct(vcount(/^gap/), verdicts.length)}% |\n`;
 top += `\nDetails: [results by source](#results), [claims](#claims-in-why-safety-profiles-failed), [what -fsafe-cxx cannot express](#what--fsafe-cxx-cannot-express).\n`;
-top += `\n## Results\n\n| | ${SOURCES.map(s => s.title).join(" | ")} | **Total** |\n|---|${SOURCES.map(() => "---|").join("")}---|\n`;
+top += `\n## Results\n\nOne column per source; each cell is a count of examples and its share of that source.\n\n| | ${SOURCES.map(s => s.short).join(" | ")} | **Total** |\n|---|${SOURCES.map(() => "---|").join("")}---|\n`;
 top += line("**Memory errors -fsafe-cxx accepts**", "accepts-memory-error");
 top += line("**Safe programs -fsafe-cxx rejects**", "false-positive", "rewritten-differs");
 top += line("Same verdict", "agrees", "rewritten");

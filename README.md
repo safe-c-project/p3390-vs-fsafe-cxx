@@ -1,26 +1,30 @@
-# Sean Baxter's Safe C++ work, example by example, under -fsafe-cxx
+# Safe C++ (P3390) compared with -fsafe-cxx
 
-Every code example in Sean Baxter's Safe C++ proposal
-([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html),
-[current draft at safecpp.org](https://safecpp.org/draft.html)) next to the same program for
-[-fsafe-cxx](https://github.com/safe-c-project/safe-c), with what each compiler does with it. Two more sources get the same treatment: every example in his
-[Why Safety Profiles Failed](https://www.circle-lang.org/draft-profiles.html), which argues that existing C++ cannot be
-checked, and the std2 test suite ([cppalliance/safe-cpp](https://github.com/cppalliance/safe-cpp/tree/master/libsafecxx/test)),
-whose must-fail tests are attacks on the safety model.
+A detailed comparison of Sean Baxter's Safe C++ proposal with [-fsafe-cxx](https://github.com/safe-c-project/safe-c):
+every example is shown next to its -fsafe-cxx version, with what each compiler does with it.
 
-Names, since they overlap: **Circle** is Sean Baxter's C++ compiler ([circle-lang.org](https://www.circle-lang.org/)).
-**Safe C++** is his proposal for a memory-safe C++, implemented in Circle. It adds new syntax: borrows (`T^`), lifetime
-parameters, `safe` functions, relocation, `choice` types and a new standard library (std2). P3390 was reviewed by the
-committee's safety study group in November 2024, which prioritized Profiles
-([poll: 19 Profiles, 11 both, 6 neutral, 9 Safe C++](https://github.com/cplusplus/papers/issues/2045#issuecomment-2491764145)).
+Three sources are covered:
 
-**-fsafe-cxx** takes the other route: no new syntax. It accepts a subset of plain C++23 that it can check, and rejects
-the rest. So each Circle example here is rewritten as plain C++ with the same safety property, and where -fsafe-cxx has
-no way to say what Circle says (separate lifetimes inside one struct, explicit lifetime parameters, `choice`/`match`), the
-example shows the closest plain C++ and the error you get.
+- **P3390 examples**: every code example in the Safe C++ proposal
+  ([P3390](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3390r0.html),
+  [current draft](https://safecpp.org/draft.html)).
+- **Profiles paper examples**: every example in Baxter's
+  [Why Safety Profiles Failed](https://www.circle-lang.org/draft-profiles.html), which argues that existing C++ cannot be
+  checked. Its arguments are also answered one by one in [Claims](#claims-in-why-safety-profiles-failed).
+- **std2 tests**: the must-fail tests of the std2 library
+  ([cppalliance/safe-cpp](https://github.com/cppalliance/safe-cpp/tree/master/libsafecxx/test)), which are attacks on the
+  safety model.
 
-Each folder under `examples/` has `circle.cxx` (the original, unchanged), `ours.cpp` (the -fsafe-cxx version), a diff,
-both verdicts and the real compiler output.
+**Circle** is Baxter's C++ compiler ([circle-lang.org](https://www.circle-lang.org/)); **Safe C++** is his proposal,
+implemented in Circle. It adds new syntax: borrows (`T^`), lifetime parameters, `safe` functions, relocation, `choice`
+types and a new standard library (std2).
+
+**-fsafe-cxx** adds no syntax. It accepts the subset of plain C++23 it can check and rejects the rest. Each Circle example
+is rewritten as plain C++ with the same safety property. Where plain C++ cannot say what Circle says (separate lifetimes
+inside one struct, explicit lifetime parameters, `choice`/`match`), the example shows the closest C++ and the error you get.
+
+Each folder has `circle.cxx` (the original), `ours.cpp` (the -fsafe-cxx version), a diff, both verdicts and the real
+compiler output.
 
 ## Summary
 
@@ -38,7 +42,9 @@ Details: [results by source](#results), [claims](#claims-in-why-safety-profiles-
 
 ## Results
 
-| | The Safe C++ proposal | Why Safety Profiles Failed | The std2 test suite | **Total** |
+One column per source; each cell is a count of examples and its share of that source.
+
+| | P3390 examples | Profiles paper examples | std2 tests | **Total** |
 |---|---|---|---|---|
 | **Memory errors -fsafe-cxx accepts** | 0 (0%) | 0 (0%) | 0 (0%) | 0 (0%) |
 | **Safe programs -fsafe-cxx rejects** | 6 (8%) | 6 (18%) | 10 (16%) | 22 (13%) |
