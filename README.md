@@ -245,7 +245,23 @@ Circle's 3 missed are all legacy C++ ([22](examples/22-use-after-free), [29](exa
 
 ## Expressiveness
 
-43 of 173 examples use a Circle feature with no -fsafe-cxx form; each folder shows the closest C++ and the error it gets. One line each:
+43 of 173 examples use a Circle feature with no -fsafe-cxx form; each folder shows the closest C++ and the error it gets.
+
+What these amount to, by group:
+
+| Group | Examples | What is really lost |
+|---|---|---|
+| Circle's own library unit tests | cell, ref_cell, rc, manually_drop, unsafe_cell tests | Nothing about safety: they test std2's API (an explicit constructor, a copyable `T`), which no other language has either. |
+| `safe` as part of a function's type | 10-19, thread2 | Mostly syntax. -fsafe-cxx checks per file and per function, and its link check stops a checked file from calling an unchecked body. Lost: overloading a template on "checked callable". |
+| Choice types and `match` | 62, 64, 65, match-test | Syntax. `std::variant` with `std::visit` checks exhaustiveness over alternatives ([64](examples/64-pattern-matching)); value and range patterns become `if`s. |
+| Relocation | 60 | Syntax. Use after move is checked. |
+| Interior mutability | 66, 67, 71, ref_cell tests | Partly real: monitor classes and `_Guarded_by` cover shared state, but a user-written `ref_cell` needs `__unsafe`. |
+| Send and sync traits that follow template arguments | 69-73, thread1, thread3, sync | Real for library authors: std types are marked through API notes; user templates cannot yet inherit the marks. |
+| Outlives constraints | 41, 42, 48, 52, 53, 74 | Real for library authors: lifetime parameters exist, `'a: 'b` does not. |
+
+None of these lets unsafe code compile: a design -fsafe-cxx cannot express is refused, or written in a small `__unsafe` function that is checked by hand. The real gaps limit what a library author can write; application code in the ports (RE2, yaml-cpp) did not need them.
+
+One line each:
 
 - [10](examples/10-safe-specifier) (2.1.1 safe-specifier): A function type that says whether its target is checked.
 - [11](examples/11-safe-specifier) (2.1.1 safe-specifier): Telling checked and unchecked functions apart by type.

@@ -293,7 +293,17 @@ for (const src of SOURCES) {
     top += `| ${link(m)} | ${m.section} | ${m.circle} | ${m.ours} | ${OUTCOME[m.outcome] ?? m.outcome} |\n`;
 }
 const lostOnly = all.filter(m => m.outcome === "cannot-express");
-top += `\n## Expressiveness\n\n${lostOnly.length} of ${all.length} examples use a Circle feature with no -fsafe-cxx form; each folder shows the closest C++ and the error it gets. One line each:\n\n`;
+top += `\n## Expressiveness\n\n${lostOnly.length} of ${all.length} examples use a Circle feature with no -fsafe-cxx form; each folder shows the closest C++ and the error it gets.\n\n`;
+top += `What these amount to, by group:\n\n` +
+  `| Group | Examples | What is really lost |\n|---|---|---|\n` +
+  `| Circle's own library unit tests | cell, ref_cell, rc, manually_drop, unsafe_cell tests | Nothing about safety: they test std2's API (an explicit constructor, a copyable \`T\`), which no other language has either. |\n` +
+  `| \`safe\` as part of a function's type | 10-19, thread2 | Mostly syntax. -fsafe-cxx checks per file and per function, and its link check stops a checked file from calling an unchecked body. Lost: overloading a template on "checked callable". |\n` +
+  `| Choice types and \`match\` | 62, 64, 65, match-test | Syntax. \`std::variant\` with \`std::visit\` checks exhaustiveness over alternatives ([64](examples/64-pattern-matching)); value and range patterns become \`if\`s. |\n` +
+  `| Relocation | 60 | Syntax. Use after move is checked. |\n` +
+  `| Interior mutability | 66, 67, 71, ref_cell tests | Partly real: monitor classes and \`_Guarded_by\` cover shared state, but a user-written \`ref_cell\` needs \`__unsafe\`. |\n` +
+  `| Send and sync traits that follow template arguments | 69-73, thread1, thread3, sync | Real for library authors: std types are marked through API notes; user templates cannot yet inherit the marks. |\n` +
+  `| Outlives constraints | 41, 42, 48, 52, 53, 74 | Real for library authors: lifetime parameters exist, \`'a: 'b\` does not. |\n\n` +
+  `None of these lets unsafe code compile: a design -fsafe-cxx cannot express is refused, or written in a small \`__unsafe\` function that is checked by hand. The real gaps limit what a library author can write; application code in the ports (RE2, yaml-cpp) did not need them.\n\nOne line each:\n\n`;
 for (const m of lostOnly) top += `- ${link(m)} (${m.section}): ${m.lost}\n`;
 const partial = all.filter(m => m.outcome !== "cannot-express" && m.lost);
 top += `\nExpressed, with something lost (${partial.length}):\n\n`;
