@@ -20,6 +20,58 @@ must-fail std2 test, next to an `-fsafe-cxx` version, with what each compiler do
 | Unsafe code | `safe` functions, `unsafe` blocks and type qualifier | `__unsafe` on a function or block |
 | Also adds | relocation, `choice`/`match`, a new standard library (std2) | nothing; where these are needed, the closest C++ and its error are shown |
 
+## Addition by addition
+
+| Circle adds | What it is for | `-fsafe-cxx` instead |
+|---|---|---|
+| `#feature on safety` | opt a file in | the `-fsafe-cxx` flag, per file |
+| `safe` function specifier | checked functions may call only checked code | the whole file is checked; code that is not is `__unsafe` (an attribute behind a macro) |
+| `unsafe { }`, the `unsafe` type qualifier | escape hatches | `__unsafe` functions and blocks; other compilers see an empty macro |
+| Borrows `T^` / `const T^`, exclusivity | Rust's "one mutable or many shared" | plain `T&` and `const T&`, plus three rules (below) |
+| Lifetime parameters `/a`, `where a : b` | say what a result borrows | elision rules, inference from the body within a file, and `[[clang::lifetimebound]]`, `[[clang::lifetime_params]]`, `[[clang::lifetime]]`, `[[clang::lifetimes]]` |
+| Relocation `rel` / `cpy` | a move that ends the object | `std::move` plus a use-after-move check on locals |
+| Initialization analysis | no use of uninitialized or moved-from objects | the use-after-move check; every field has a default value |
+| `choice` and `match` | tagged unions, exhaustive matching | `std::variant`, `std::optional`, `std::expected`: a wrong access stops at run time; an empty local `optional` is a compile error |
+| `[T; dyn]` slices | bounds-carrying views | `std::span`, `std::string_view`, hardened libc++ |
+| `cell`, `ref_cell` | mutate through a shared borrow | monitor classes and atomics; `mutable` is refused |
+| `send` / `sync` | which types may cross threads | built-in rules on what a `std::jthread` is given |
+| Drop check (`drop_only`, phantom data) | destructors must not touch dead borrows | view classes have no destructor; containers of borrows only through std types |
+| std2 (`vector`, `box`, `arc`, `mutex<T>`, `string_view/(a)`) | a library whose APIs state lifetimes | `std::` behind an allowlist, with invalidation, range and overlap rules, and hardened libc++ |
+
+## Why no language change is needed
+
+Each addition does two jobs: it tells the checker something, and it lets you write more programs. Safety needs only
+the first.
+
+- Most of the information is already in C++: `const` says what cannot change, `unique_ptr` and the containers say what
+  owns, references, views and iterators say what borrows, and `[[gsl::Pointer]]` and `[[clang::lifetimebound]]` say
+  where a borrow comes from. Where C++ is silent, a conservative default fills in: any non-const call may invalidate,
+  and an unannotated result borrows from all its arguments.
+- Where the information is missing, the code is rejected instead of extended: raw pointers, `new`/`delete`, unions,
+  `mutable`, mutable globals, pointer fields.
+
+The proposal's central argument is that C++ cannot be checked because it does not uphold exclusivity of mutable
+references. Exclusivity prevents three things, and `-fsafe-cxx` prevents each with a narrower rule:
+
+| Exclusivity prevents | Example | `-fsafe-cxx` rule | Result |
+|---|---|---|---|
+| a borrow invalidated through an alias | `f(vec[0], vec)` where `f` calls `push_back` | an argument overlapping a mutable reference argument is rejected; a non-const call ends borrows into the object | rejected |
+| data races | shared mutable state | threads get owned data, `shared_ptr<const T>`, atomics or monitor classes | rejected |
+| overlapping memory operations | `std::copy(v, v + 4, v + 1)` | a range is one container's `begin()`/`end()`; no pointer arithmetic | rejected |
+
+Two mutable references to the same whole object are allowed: neither can dangle while the object lives.
+
+## What this costs
+
+- **Expressiveness.** The examples with no form (see Expressiveness) are the honest measure: two independent lifetimes related by an
+  outlives constraint, exhaustive `match`, `cell`/`ref_cell`, user-declared send/sync, and a mutex guard that lends out
+  the data it protects. Each needs a workaround or a different design.
+- **Evidence, not proof.** Circle's guarantee follows Rust's model. `-fsafe-cxx`'s rests on a simpler model plus bans,
+  backed by Baxter's cases, blind rounds of adversarial programs judged by AddressSanitizer, and a Lean model of the
+  core borrow rules.
+- **Attributes.** Other compilers ignore them, so the code builds everywhere, but they do mean something to the
+  checker.
+
 ## Sources
 
 - **P3390 examples**: every code example in the proposal
