@@ -8,6 +8,9 @@
   "explanation": "Swap by moving out of a reference and back; safe in C++; Circle refuses relocation out of a reference, we refuse only the name swap (renamed copy ours-renamed.cpp is accepted and correct), so the verdicts agree for unrelated reasons.",
   "lost": "",
   "outcome": "false-positive",
+  "rewrite": "ours-renamed.cpp",
+  "rewrite_change": "the user-written swap is renamed swap_vals, because only the name swap is refused (the library calls it with an object and itself).",
+  "rust": "refuses",
   "stock": {
     "clang": "silent",
     "clang_lifetime": "silent",

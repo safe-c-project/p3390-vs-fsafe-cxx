@@ -19,6 +19,8 @@ The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No comp
 
 We refuse std::cout (Circle main here is not marked safe); a style-cost false positive, and with std::puts in place of cout (ours-nocout.cpp) we accept.
 
+**Accepted rewrite:** [ours-nocout.cpp](ours-nocout.cpp). std::puts replaces std::cout, since a global standard stream is refused. Safe Rust, on the original shape: n/a.
+
 ## Original
 
 ```cpp

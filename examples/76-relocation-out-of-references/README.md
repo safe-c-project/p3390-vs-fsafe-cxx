@@ -19,6 +19,8 @@ The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No comp
 
 Swap by moving out of a reference and back; safe in C++; Circle refuses relocation out of a reference, we refuse only the name swap (renamed copy ours-renamed.cpp is accepted and correct), so the verdicts agree for unrelated reasons.
 
+**Accepted rewrite:** [ours-renamed.cpp](ours-renamed.cpp). the user-written swap is renamed swap_vals, because only the name swap is refused (the library calls it with an object and itself). Safe Rust, on the original shape: refuses.
+
 ## Original
 
 ```cpp

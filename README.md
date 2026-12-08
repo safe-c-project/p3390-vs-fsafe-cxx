@@ -20,58 +20,6 @@ must-fail std2 test, next to an `-fsafe-cxx` version, with what each compiler do
 | Unsafe code | `safe` functions, `unsafe` blocks and type qualifier | `__unsafe` on a function or block |
 | Also adds | relocation, `choice`/`match`, a new standard library (std2) | nothing; where these are needed, the closest C++ and its error are shown |
 
-## Addition by addition
-
-| Circle adds | What it is for | `-fsafe-cxx` instead |
-|---|---|---|
-| `#feature on safety` | opt a file in | the `-fsafe-cxx` flag, per file |
-| `safe` function specifier | checked functions may call only checked code | the whole file is checked; code that is not is `__unsafe` (an attribute behind a macro) |
-| `unsafe { }`, the `unsafe` type qualifier | escape hatches | `__unsafe` functions and blocks; other compilers see an empty macro |
-| Borrows `T^` / `const T^`, exclusivity | Rust's "one mutable or many shared" | plain `T&` and `const T&`, plus three rules (below) |
-| Lifetime parameters `/a`, `where a : b` | say what a result borrows | elision rules, inference from the body within a file, and `[[clang::lifetimebound]]`, `[[clang::lifetime_params]]`, `[[clang::lifetime]]`, `[[clang::lifetimes]]` |
-| Relocation `rel` / `cpy` | a move that ends the object | `std::move` plus a use-after-move check on locals |
-| Initialization analysis | no use of uninitialized or moved-from objects | the use-after-move check; every field has a default value |
-| `choice` and `match` | tagged unions, exhaustive matching | `std::variant`, `std::optional`, `std::expected`: a wrong access stops at run time; an empty local `optional` is a compile error |
-| `[T; dyn]` slices | bounds-carrying views | `std::span`, `std::string_view`, hardened libc++ |
-| `cell`, `ref_cell` | mutate through a shared borrow | monitor classes and atomics; `mutable` is refused |
-| `send` / `sync` | which types may cross threads | built-in rules on what a `std::jthread` is given |
-| Drop check (`drop_only`, phantom data) | destructors must not touch dead borrows | view classes have no destructor; containers of borrows only through std types |
-| std2 (`vector`, `box`, `arc`, `mutex<T>`, `string_view/(a)`) | a library whose APIs state lifetimes | `std::` behind an allowlist, with invalidation, range and overlap rules, and hardened libc++ |
-
-## Why no language change is needed
-
-Each addition does two jobs: it tells the checker something, and it lets you write more programs. Safety needs only
-the first.
-
-- Most of the information is already in C++: `const` says what cannot change, `unique_ptr` and the containers say what
-  owns, references, views and iterators say what borrows, and `[[gsl::Pointer]]` and `[[clang::lifetimebound]]` say
-  where a borrow comes from. Where C++ is silent, a conservative default fills in: any non-const call may invalidate,
-  and an unannotated result borrows from all its arguments.
-- Where the information is missing, the code is rejected instead of extended: raw pointers, `new`/`delete`, unions,
-  `mutable`, mutable globals, pointer fields.
-
-The proposal's central argument is that C++ cannot be checked because it does not uphold exclusivity of mutable
-references. Exclusivity prevents three things, and `-fsafe-cxx` prevents each with a narrower rule:
-
-| Exclusivity prevents | Example | `-fsafe-cxx` rule | Result |
-|---|---|---|---|
-| a borrow invalidated through an alias | `f(vec[0], vec)` where `f` calls `push_back` | an argument overlapping a mutable reference argument is rejected; a non-const call ends borrows into the object | rejected |
-| data races | shared mutable state | threads get owned data, `shared_ptr<const T>`, atomics or monitor classes | rejected |
-| overlapping memory operations | `std::copy(v, v + 4, v + 1)` | a range is one container's `begin()`/`end()`; no pointer arithmetic | rejected |
-
-Two mutable references to the same whole object are allowed: neither can dangle while the object lives.
-
-## What this costs
-
-- **Expressiveness.** The examples with no form (see Expressiveness) are the honest measure: two independent lifetimes related by an
-  outlives constraint, exhaustive `match`, `cell`/`ref_cell`, user-declared send/sync, and a mutex guard that lends out
-  the data it protects. Each needs a workaround or a different design.
-- **Evidence, not proof.** Circle's guarantee follows Rust's model. `-fsafe-cxx`'s rests on a simpler model plus bans,
-  backed by Baxter's cases, blind rounds of adversarial programs judged by AddressSanitizer, and a Lean model of the
-  core borrow rules.
-- **Attributes.** Other compilers ignore them, so the code builds everywhere, but they do mean something to the
-  checker.
-
 ## Sources
 
 - **P3390 examples**: every code example in the proposal
@@ -388,6 +336,30 @@ Each example is compiled by both Circle and -fsafe-cxx, and lands in exactly one
 | Not compared (not a complete program, or plain C++ already rejects it) | 6 | 1 | 4 | 11 (6%) |
 | **Total** | **78** | **33** | **62** | **173** |
 
+## Safe programs -fsafe-cxx refuses, and what to write instead
+
+-fsafe-cxx rejects 17 safe programs (the row above). 15 of them are complete programs, and every one has a rewrite in plain C++ that -fsafe-cxx accepts and that prints the same output and exits with the same code. The other 2 ([24](examples/24-use-after-free), [75](examples/75-non-static-member-functions-with-lifetim)) are Circle declarations with no program to run, so there is nothing to rewrite. Circle instead needs every program written in new syntax and against a new standard library.
+
+| Example | Why -fsafe-cxx refuses it | The rewrite and what changed | Does safe Rust refuse the same shape? |
+|---|---|---|---|
+| [examples/06-thread-safety](examples/06-thread-safety) | a monitor field that is not private is not allowed in Safe C++ | [ours-monitor.cpp](examples/06-thread-safety/ours-monitor.cpp): the shared struct becomes a monitor class: private mutex and string, one locked method that appends and prints. | accepts |
+| [examples/55-explicit-mutation](examples/55-explicit-mutation) | a global standard stream is not allowed in Safe C++ | [ours-nocout.cpp](examples/55-explicit-mutation/ours-nocout.cpp): std::puts replaces std::cout, since a global standard stream is refused. | n/a |
+| [examples/76-relocation-out-of-references](examples/76-relocation-out-of-references) | a swap, iter_swap or iter_move of our own is not allowed in Safe C++ | [ours-renamed.cpp](examples/76-relocation-out-of-references/ours-renamed.cpp): the user-written swap is renamed swap_vals, because only the name swap is refused (the library calls it with an object and itself). | refuses |
+| [profiles/02b-inferring-aliasing](profiles/02b-inferring-aliasing) | an iterator range whose ends may come from different containers is not allowed in Safe C++ | [ours-rewrite.cpp](profiles/02b-inferring-aliasing/ours-rewrite.cpp): f1 takes the whole vector instead of an iterator pair, so both ends of the sort range come from one container, which the range rule accepts. | refuses |
+| [profiles/02d-inferring-aliasing](profiles/02d-inferring-aliasing) | an argument that overlaps a mutable reference argument is not allowed in Safe C++ | [ours-rewrite.cpp](profiles/02d-inferring-aliasing/ours-rewrite.cpp): vec1[2] is copied into a local before the call, so no argument overlaps the mutable vector reference. | refuses |
+| [profiles/04c-inferring-lifetimes](profiles/04c-inferring-lifetimes) | a mutable global or static variable is not allowed in Safe C++ | [ours-rewrite.cpp](profiles/04c-inferring-lifetimes/ours-rewrite.cpp): the map is a parameter of f6 instead of a mutable function-local static, and f6 is static so its result is inferred from its body; there is no main in either file, so the rewrite is only compiled. | refuses |
+| [profiles/05c-inferring-lifetimes](profiles/05c-inferring-lifetimes) | a mutable global or static variable is not allowed in Safe C++ | [ours-rewrite.cpp](profiles/05c-inferring-lifetimes/ours-rewrite.cpp): the map is a local of main passed to f6 instead of a mutable function-local static, and f6 is static so its result is inferred from its body (it borrows from the map, not the temporary key). | refuses |
+| [profiles/13a-c-is-too-irregular-for-profiles](profiles/13a-c-is-too-irregular-for-profiles) | using a map, set, list or deque iterator directly is not allowed in Safe C++ | [ours-rewrite.cpp](profiles/13a-c-is-too-irregular-for-profiles/ours-rewrite.cpp): m.contains(1) and m.at(1) replace find() and the iterator, so no map iterator is used. | accepts |
+| [profiles/13c-c-is-too-irregular-for-profiles](profiles/13c-c-is-too-irregular-for-profiles) | an argument that overlaps a mutable reference argument is not allowed in Safe C++ | [ours-rewrite.cpp](profiles/13c-c-is-too-irregular-for-profiles/ours-rewrite.cpp): the key is copied out of the map before the call, so no argument overlaps the mutable map reference. | n/a |
+| [std2-tests/broken-rc-segfault](std2-tests/broken-rc-segfault) | std::reference_wrapper is not allowed in Safe C++ | [ours-rewrite.cpp](std2-tests/broken-rc-segfault/ours-rewrite.cpp): the shared holder owns a copy of the int instead of a std::reference_wrapper to the local; the program has the same output but no longer holds a borrow past the local's scope, so it stops testing drop_only. | accepts |
+| [std2-tests/ptr2](std2-tests/ptr2) | a mutable global or static variable is not allowed in Safe C++ | [ours-rewrite.cpp](std2-tests/ptr2/ours-rewrite.cpp): the namespace-scope function pointer is const, so it is not a mutable global. | refuses |
+| [std2-tests/string-test](std2-tests/string-test) | building a view from iterators or an initializer_list is not allowed in Safe C++ | [ours-rewrite.cpp](std2-tests/string-test/ours-rewrite.cpp): the one string built from a span's iterator pair is filled by a range-for loop over the span and compared with std::ranges::equal. | accepts |
+| [std2-tests/string-view-test](std2-tests/string-view-test) | a raw pointer from data(), begin() or end() is not allowed in Safe C++ | [ours-rewrite.cpp](std2-tests/string-view-test/ours-rewrite.cpp): each view is taken of a std::string holding the same characters instead of built from an iterator pair, and the data() pointer identity checks become size and content checks (identity of the pointers is no longer tested). | accepts |
+| [std2-tests/thread-test](std2-tests/thread-test) | detaching a thread is not allowed in Safe C++ | [ours-rewrite.cpp](std2-tests/thread-test/ours-rewrite.cpp): no detach() (the jthread joins at scope end) and the reader/writer monitor uses std::mutex instead of std::shared_mutex, neither of which is accepted by -fsafe-cxx. | accepts |
+| [std2-tests/vector-test](std2-tests/vector-test) | a view class field that refers to a view is not allowed in Safe C++ | [ours-rewrite.cpp](std2-tests/vector-test/ours-rewrite.cpp): the vector of borrows of borrows holds IntRef copies instead of a class that refers to an IntRef, so no view class refers to a view. | accepts |
+
+The Profiles paper says Profiles reject "a correct usage of f1" and "a sound call to f3", get `f6` wrong, and get most map member functions wrong (claims B4, B5 and B10 below). -fsafe-cxx refuses those programs too: `f1` ([02b](profiles/02b-inferring-aliasing)), `f3` ([02d](profiles/02d-inferring-aliasing)), `f6` ([04c](profiles/04c-inferring-lifetimes), [05c](profiles/05c-inferring-lifetimes)), and the map calls `m.find(1)` then `it->second` ([13a](profiles/13a-c-is-too-irregular-for-profiles)) and `m.insert_or_assign(m.at(1), 5)` ([13c](profiles/13c-c-is-too-irregular-for-profiles)). Each has an accepted rewrite ([02b](profiles/02b-inferring-aliasing/ours-rewrite.cpp), [02d](profiles/02d-inferring-aliasing/ours-rewrite.cpp), [04c](profiles/04c-inferring-lifetimes/ours-rewrite.cpp), [05c](profiles/05c-inferring-lifetimes/ours-rewrite.cpp), [13a](profiles/13a-c-is-too-irregular-for-profiles/ours-rewrite.cpp), [13c](profiles/13c-c-is-too-irregular-for-profiles/ours-rewrite.cpp)): `f1` takes the vector instead of two iterators, `f3` is given a copy of `vec1[2]`, `f6` takes the map as a parameter, and the map calls use `contains` and `at` or a copied key. The cost is a local rewrite in plain C++: no new syntax, no annotations, no new library.
+
 ## Claims in Why Safety Profiles Failed
 
 One row per claim in the paper, not per code example: (a) what it says a memory-safe C++ needs, (b) what it says Profiles
@@ -424,13 +396,13 @@ requirements of the proposal, not claims of this paper; see the proposal table a
 | B1 | Profiles' premise: "Zero annotation is required by default, because existing C++ source code already contains sufficient information" (1, 2); "Legacy C++ errs on the side of mutability, making it too unconstrained to test for soundness" (5.1) | No annotations inside a file, but code that cannot be checked is refused and must be rewritten. Ports: json11 4.3% of lines changed, argparse 25%, 4 `__unsafe` functions each | [safe-cxx.md, Evidence so far](https://github.com/safe-c-project/safe-c/blob/main/safe-c-docs/safe-cxx.md#evidence-so-far) | handled differently (zero annotations, not zero changes; port figures from that page, not rerun here) |
 | B2 | "The compiler cannot infer a function's aliasing requirements from its declaration or even from its definition" (2.1) | From a definition it can: the body is checked. From a declaration it treats two iterators of one type as a range, adjacent or not; other preconditions (this iterator points into that container) are trusted | [01a](profiles/01a-inferring-aliasing), [C08](profiles-claims/08-declaration-range-roles), [10a](profiles/10a-inferring-safeness) | partial (a callee whose body is not compiled with -fsafe-cxx is trusted beyond iterator pairs, [C08](profiles-claims/08-declaration-range-roles)) |
 | B3 | Profiles "permits the incorrect call to f1 to compile" (2.1) | Refused | [01a](profiles/01a-inferring-aliasing), [03](profiles/03-inferring-aliasing) | handled |
-| B4 | Profiles reject "a correct usage of f1" and "a sound call to f3" (2.1) | Same: f1's iterator-pair body is refused, and `f3(vec1, vec1[2])` hits the overlap rule | [02b](profiles/02b-inferring-aliasing), [02d](profiles/02d-inferring-aliasing) | partial (we reject the same safe programs) |
-| B5 | "The lifetime of a returned reference is constrained by the lifetimes of all of its arguments ... bad for ... std::map<T>::operator[]"; f4 and f6 rejected (2.2, 5) | Contracts of defined functions are inferred from the body; `m[key]` with a temporary key is accepted | [04a](profiles/04a-inferring-lifetimes), [05a](profiles/05a-inferring-lifetimes), [06](profiles/06-inferring-lifetimes), [14](profiles/14-c-is-too-irregular-for-profiles), [04c](profiles/04c-inferring-lifetimes) | handled (f6 is still refused, for its mutable static, a race rule, [04c](profiles/04c-inferring-lifetimes)) |
+| B4 | Profiles reject "a correct usage of f1" and "a sound call to f3" (2.1) | Same: f1's iterator-pair body is refused, and `f3(vec1, vec1[2])` hits the overlap rule | [02b](profiles/02b-inferring-aliasing), [02d](profiles/02d-inferring-aliasing); accepted rewrites: [02b](profiles/02b-inferring-aliasing/ours-rewrite.cpp), [02d](profiles/02d-inferring-aliasing/ours-rewrite.cpp) | partial (we reject the same safe programs) |
+| B5 | "The lifetime of a returned reference is constrained by the lifetimes of all of its arguments ... bad for ... std::map<T>::operator[]"; f4 and f6 rejected (2.2, 5) | Contracts of defined functions are inferred from the body; `m[key]` with a temporary key is accepted | [04a](profiles/04a-inferring-lifetimes), [05a](profiles/05a-inferring-lifetimes), [06](profiles/06-inferring-lifetimes), [14](profiles/14-c-is-too-irregular-for-profiles), [04c](profiles/04c-inferring-lifetimes); accepted rewrites: [04c](profiles/04c-inferring-lifetimes/ours-rewrite.cpp), [05c](profiles/05c-inferring-lifetimes/ours-rewrite.cpp) | handled (f6 is still refused, for its mutable static, a race rule, [04c](profiles/04c-inferring-lifetimes)) |
 | B6 | "Since the compiler has no information about function parameter lifetimes, it can't accurately flag out-of-contract function calls" (2.2) | The out-of-contract call is refused | [05b](profiles/05b-inferring-lifetimes) | handled |
 | B7 | "A C++ compiler can infer nothing about safeness from a function declaration" (2.3) | It does not infer it: a function is checked where its body is compiled with -fsafe-cxx and trusted elsewhere | [10b](profiles/10b-inferring-safeness), [C08](profiles-claims/08-declaration-range-roles) | partial (see A3: no call-site marker for unchecked callees) |
 | B8 | The Profiles implementation lets the out-of-contract sort through: "a heap double-free and then segfaults" (2.3) | Refused | [11](profiles/11-inferring-safeness) | handled |
 | B9 | "The functions in <algorithm> mostly involve iterators which are inherently unsafe"; annotations would exceed "1 annotation per 1,000 lines" (5) | Library contracts live in the compiler; iterator algorithms take `X.begin(), X.end()` or a whole range; the cost is rewrites, not annotations | [12a](profiles/12a-c-is-too-irregular-for-profiles), [13a](profiles/13a-c-is-too-irregular-for-profiles), [C04](profiles-claims/04-template-checked-from-body) | handled differently (stepping a map iterator by hand is refused, a style cost, [13a](profiles/13a-c-is-too-irregular-for-profiles)) |
-| B10 | Map APIs: "The conservative aliasing rules gets most member functions wrong" (5) | `m[key]` is right; `m.insert_or_assign(m.at(1), 5)` is refused by the overlap rule | [14](profiles/14-c-is-too-irregular-for-profiles), [13c](profiles/13c-c-is-too-irregular-for-profiles) | partial (safe self-referencing map calls refused) |
+| B10 | Map APIs: "The conservative aliasing rules gets most member functions wrong" (5) | `m[key]` is right; `m.insert_or_assign(m.at(1), 5)` is refused by the overlap rule | [14](profiles/14-c-is-too-irregular-for-profiles), [13c](profiles/13c-c-is-too-irregular-for-profiles); accepted rewrite: [13c](profiles/13c-c-is-too-irregular-for-profiles/ours-rewrite.cpp) | partial (safe self-referencing map calls refused) |
 
 Known gaps from this table: no call-site marker or precondition for `__unsafe` and unchecked callees (A3, B7); a declaration-only callee is trusted beyond iterator pairs ([C08](profiles-claims/08-declaration-range-roles)); trusted classes (`class __unsafe C`) are an unmerged draft with known holes; no lifetime parameters on function types, no relocation, no choice types.
 

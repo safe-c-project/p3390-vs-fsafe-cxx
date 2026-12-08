@@ -8,6 +8,9 @@
   "explanation": "false positive: shared_ptr to a mutex+string struct, every access locked; monitor-class rewrite ours-monitor.cpp is accepted and runs; sabotage ours-sabotage_monitor.cpp is rejected.",
   "lost": "",
   "outcome": "false-positive",
+  "rewrite": "ours-monitor.cpp",
+  "rewrite_change": "the shared struct becomes a monitor class: private mutex and string, one locked method that appends and prints.",
+  "rust": "accepts",
   "stock": {
     "clang": "silent",
     "clang_lifetime": "silent",

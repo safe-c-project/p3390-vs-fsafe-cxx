@@ -19,6 +19,8 @@ The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No comp
 
 false positive: shared_ptr to a mutex+string struct, every access locked; monitor-class rewrite ours-monitor.cpp is accepted and runs; sabotage ours-sabotage_monitor.cpp is rejected.
 
+**Accepted rewrite:** [ours-monitor.cpp](ours-monitor.cpp). the shared struct becomes a monitor class: private mutex and string, one locked method that appends and prints. Safe Rust, on the original shape: accepts.
+
 ## Original
 
 ```cpp

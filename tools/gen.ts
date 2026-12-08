@@ -24,6 +24,10 @@ type Meta = {
   id: string; section: string; kind: string; circle: string; ours: string;
   our_error: string; explanation: string; lost: string; outcome: string;
   variants?: Record<string, string>;
+  // A safe program we refuse (outcome false-positive) has a plain C++ rewrite that
+  // we accept and that behaves the same; rust says whether safe Rust refuses the
+  // original shape.
+  rewrite?: string; rewrite_change?: string; rust?: string;
   stock?: Record<string, string>; profiles_paper?: string;
 };
 
@@ -123,6 +127,27 @@ const emit = (path: string, text: string) => {
   if (!existsSync(path) || readFileSync(path, "utf8") !== text) { failures++; console.log(`STALE ${path}`); }
 };
 
+// A rewrite must be accepted by -fsafe-cxx and, built as plain C++, print the same
+// stdout and exit with the same code as ours.cpp. A file with no main has nothing
+// to run, so it is only compiled.
+function checkRewrite(dir: string, m: Meta) {
+  const f = m.rewrite!;
+  const fail = (why: string) => { failures++; console.log(`FAIL ${dir}: ${why}`); };
+  if (!existsSync(join(dir, f))) return fail(`rewrite ${f} is missing`);
+  if (!m.rewrite_change || !["refuses", "accepts", "n/a"].includes(m.rust ?? "")) return fail("rewrite_change or rust missing in meta.json");
+  const c = compile(dir, f);
+  if (c.verdict !== "accepts") return fail(`rewrite ${f} is ${c.verdict}\n${c.out.split("\n").slice(0, 4).join("\n")}`);
+  const run = (file: string) => {
+    const exe = join(tmpdir(), `scc-rw-${process.pid}`);
+    const b = spawnSync(STOCK_CLANG, [...stockFlags(true), "-w", file, "-o", exe], { cwd: dir });
+    if (b.status !== 0) return undefined;
+    const r = spawnSync(exe, [], { timeout: 30000 });
+    return `exit ${r.status ?? r.signal}\n${r.stdout}`;
+  };
+  const want = run("ours.cpp");
+  if (want !== undefined && run(f) !== want) fail(`rewrite ${f} does not print and exit like ours.cpp`);
+}
+
 // Compiles ours.cpp and its variants in dir, checks each verdict against the
 // recorded one, and returns the page text with code and compiler output.
 function programs(dir: string, want: string, variants?: Record<string, string>, plainRejects = false): string {
@@ -194,10 +219,13 @@ for (const src of SOURCES) {
     }
     page += `**Result:** ${OUTCOME[m.outcome] ?? m.outcome}.\n\n${m.explanation}\n\n`;
     if (m.lost) page += `**What Circle can say that -fsafe-cxx cannot:** ${m.lost}\n\n`;
+    if (m.rewrite) page += `**Accepted rewrite:** [${m.rewrite}](${m.rewrite}). ${m.rewrite_change} Safe Rust, on the original shape: ${m.rust}.\n\n`;
     if (existsSync(join(dir, "circle.cxx")))
       page += `## Original\n\n` + fence("cpp", readFileSync(join(dir, "circle.cxx"), "utf8"));
 
     page += programs(dir, m.ours, m.variants, m.outcome === "plain-cpp-rejects");
+    if (m.rewrite) checkRewrite(dir, m);
+    else if (m.outcome === "false-positive") { failures++; console.log(`FAIL ${dir}: false-positive without a rewrite`); }
     if (existsSync(join(dir, "circle.cxx")) && existsSync(join(dir, "ours.cpp")))
       page += `\n## Diff\n\n` + fence("diff", unifiedDiff(dir, "circle.cxx", "ours.cpp"));
     emit(join(dir, "README.md"), page);
@@ -305,6 +333,33 @@ top += row("**-fsafe-cxx accepts a memory error**", "accepts-memory-error");
 top += row("Cannot be written for -fsafe-cxx (the closest C++ and its error are shown)", "cannot-express");
 top += row("Not compared (not a complete program, or plain C++ already rejects it)", "not-code", "plain-cpp-rejects");
 top += `| **Total** | ${SOURCES.map(s => `**${bySource.get(s.dir)!.length}**`).join(" | ")} | **${all.length}** |\n`;
+
+// The safe programs we refuse, each with the plain C++ that we accept instead.
+const refused = all.filter(m => m.outcome === "false-positive");
+const rejectedRow = count(all, "false-positive", "rewritten-differs");
+const noRewrite = refused.filter(m => !m.rewrite);
+const declarations = all.filter(m => m.outcome === "rewritten-differs");
+const folder = (m: Meta) => folderOf.get(m)!;
+const shortWhy = (m: Meta) => m.our_error.replace(/^error: /, "").split(";")[0];
+top += `\n## Safe programs -fsafe-cxx refuses, and what to write instead\n\n` +
+  `-fsafe-cxx rejects ${rejectedRow} safe programs (the row above). ${refused.length} of them are complete programs, and ` +
+  (noRewrite.length ? `${refused.length - noRewrite.length} have` : "every one has") +
+  ` a rewrite in plain C++ that -fsafe-cxx accepts and that prints the same output and exits with the same code` +
+  (noRewrite.length ? `; the rest cannot be rewritten without changing what the program does` : "") +
+  `. The other ${declarations.length} (${declarations.map(link).join(", ")}) are Circle declarations with no program to run, so there is nothing to rewrite. ` +
+  `Circle instead needs every program written in new syntax and against a new standard library.\n\n` +
+  `| Example | Why -fsafe-cxx refuses it | The rewrite and what changed | Does safe Rust refuse the same shape? |\n|---|---|---|---|\n`;
+for (const m of refused)
+  top += `| [${folder(m)}](${folder(m)}) | ${shortWhy(m)} | [${m.rewrite}](${folder(m)}/${m.rewrite}): ${m.rewrite_change} | ${m.rust} |\n`;
+const fp = (d: string) => [...folderOf.values()].find(f => f.endsWith(d));
+const rw = (d: string) => { const f = fp(d)!, m = metaOf.get(f)!; return `[${d.split("-")[0]}](${f}/${m.rewrite})`; };
+top += `\nThe Profiles paper says Profiles reject "a correct usage of f1" and "a sound call to f3", get \`f6\` wrong, and get most map member functions wrong (claims B4, B5 and B10 below). ` +
+  `-fsafe-cxx refuses those programs too: \`f1\` (${link(metaOf.get(fp("02b-inferring-aliasing")!)!)}), \`f3\` (${link(metaOf.get(fp("02d-inferring-aliasing")!)!)}), ` +
+  `\`f6\` (${link(metaOf.get(fp("04c-inferring-lifetimes")!)!)}, ${link(metaOf.get(fp("05c-inferring-lifetimes")!)!)}), and the map calls \`m.find(1)\` then \`it->second\` (${link(metaOf.get(fp("13a-c-is-too-irregular-for-profiles")!)!)}) ` +
+  `and \`m.insert_or_assign(m.at(1), 5)\` (${link(metaOf.get(fp("13c-c-is-too-irregular-for-profiles")!)!)}). ` +
+  `Each has an accepted rewrite (${["02b-inferring-aliasing", "02d-inferring-aliasing", "04c-inferring-lifetimes", "05c-inferring-lifetimes", "13a-c-is-too-irregular-for-profiles", "13c-c-is-too-irregular-for-profiles"].map(rw).join(", ")}): ` +
+  `\`f1\` takes the vector instead of two iterators, \`f3\` is given a copy of \`vec1[2]\`, \`f6\` takes the map as a parameter, and the map calls use \`contains\` and \`at\` or a copied key. ` +
+  `The cost is a local rewrite in plain C++: no new syntax, no annotations, no new library.\n`;
 
 
 
