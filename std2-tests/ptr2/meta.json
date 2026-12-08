@@ -8,6 +8,9 @@
   "explanation": "Namespace-scope non-const function pointer to call<int&>. We refuse the declaration; Circle only refuses naming a mutable global in safe code. False positive by design; a const pointer is the rewrite.",
   "lost": "",
   "outcome": "false-positive",
+  "rewrite": "ours-rewrite.cpp",
+  "rewrite_change": "the namespace-scope function pointer is const, so it is not a mutable global.",
+  "rust": "refuses",
   "stock": {
     "clang": "silent",
     "clang_lifetime": "silent",

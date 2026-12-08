@@ -19,6 +19,8 @@ The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No comp
 
 Known Circle failure; intended verdict accepts: a refcounted holder of a borrow outlives the borrowed local but is only dropped (drop_only). rc ported as shared_ptr (atomicity irrelevant). We refuse classes holding borrows: false positive by design.
 
+**Accepted rewrite:** [ours-rewrite.cpp](ours-rewrite.cpp). the shared holder owns a copy of the int instead of a std::reference_wrapper to the local; the program has the same output but no longer holds a borrow past the local's scope, so it stops testing drop_only. Safe Rust, on the original shape: accepts.
+
 ## Original
 
 ```cpp
@@ -95,6 +97,27 @@ int main() safe
 {
   drop_only();
 }
+```
+
+## Variant ours-rewrite.cpp (accepts)
+
+```cpp
+// Port of broken/rc_segfault, rewritten: the shared holder owns a copy of the int instead of
+// borrowing the local, so there is no borrow left to outlive it. The program no longer exercises
+// drop_only; it only shows the same observable behavior.
+#include <memory>
+#include <stdexcept>
+void drop_only() {
+  {
+    std::shared_ptr<int> p;
+    {
+      int x = 1234;
+      p = std::make_shared<int>(x);
+      if (*p != 1234) throw std::runtime_error("unequal values");
+    }
+  }
+}
+int main() { drop_only(); }
 ```
 
 ## -fsafe-cxx version (rejects)

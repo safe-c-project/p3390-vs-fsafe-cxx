@@ -19,6 +19,8 @@ The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No comp
 
 Namespace-scope non-const function pointer to call<int&>. We refuse the declaration; Circle only refuses naming a mutable global in safe code. False positive by design; a const pointer is the rewrite.
 
+**Accepted rewrite:** [ours-rewrite.cpp](ours-rewrite.cpp). the namespace-scope function pointer is const, so it is not a mutable global. Safe Rust, on the original shape: refuses.
+
 ## Original
 
 ```cpp
@@ -30,6 +32,16 @@ T call(T t) { return t; }
 int^(*pf)(int^) = call<int^>;
 
 int main() safe {}
+```
+
+## Variant ours-rewrite.cpp (accepts)
+
+```cpp
+// Port of ptr2, rewritten: the namespace-scope function pointer is const, so nothing can reassign it.
+template <typename T>
+T call(T t) { return t; }
+int& (*const pf)(int&) = call<int&>;
+int main() {}
 ```
 
 ## -fsafe-cxx version (rejects)

@@ -8,6 +8,9 @@
   "explanation": "Known Circle failure; intended verdict accepts: a refcounted holder of a borrow outlives the borrowed local but is only dropped (drop_only). rc ported as shared_ptr (atomicity irrelevant). We refuse classes holding borrows: false positive by design.",
   "lost": "",
   "outcome": "false-positive",
+  "rewrite": "ours-rewrite.cpp",
+  "rewrite_change": "the shared holder owns a copy of the int instead of a std::reference_wrapper to the local; the program has the same output but no longer holds a borrow past the local's scope, so it stops testing drop_only.",
+  "rust": "accepts",
   "stock": {
     "clang": "silent",
     "clang_lifetime": "silent",

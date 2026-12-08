@@ -8,6 +8,9 @@
   "explanation": "We reject safe code, in one place: vector<int^^>, a vector of borrows of borrows. int^ is ported as a class with one lifetime parameter (IntRef), and vector<IntRef>, spans over it and writes through its elements are accepted, as are vector<string_view> and the span element at line 70; but int^^ needs a class that refers to an IntRef, and a view class may not refer to a view. False positive.",
   "lost": "",
   "outcome": "false-positive",
+  "rewrite": "ours-rewrite.cpp",
+  "rewrite_change": "the vector of borrows of borrows holds IntRef copies instead of a class that refers to an IntRef, so no view class refers to a view.",
+  "rust": "accepts",
   "stock": {
     "clang": "silent",
     "clang_lifetime": "silent",

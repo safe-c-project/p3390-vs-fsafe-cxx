@@ -8,6 +8,9 @@
   "explanation": "We reject safe code: comparing data() pointers (the source's identity checks), span over a string literal, string_view built from span iterators. False positives. UTF-validation throws have no std analog and are dropped.",
   "lost": "",
   "outcome": "false-positive",
+  "rewrite": "ours-rewrite.cpp",
+  "rewrite_change": "each view is taken of a std::string holding the same characters instead of built from an iterator pair, and the data() pointer identity checks become size and content checks (identity of the pointers is no longer tested).",
+  "rust": "accepts",
   "stock": {
     "clang": "silent",
     "clang_lifetime": "silent",
