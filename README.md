@@ -262,7 +262,7 @@ Circle's 3 missed are all legacy C++ ([22](examples/22-use-after-free), [29](exa
 - [53](examples/53-lifetime-normalization) (2.2.12 Lifetime normalization): Outlives-constraints on type parameters, such as requiring that a type argument holds no borrow of the stack.
 - [60](examples/60-relocation-object-model) (2.4 Relocation object model): Relocation, a move that ends the source object, with errors when the source is not an owned place.
 - [62](examples/62-choice-types) (2.5 Choice types): Named alternatives with no conversion to or from an integer, which is what makes exhaustive matching possible.
-- [64](examples/64-pattern-matching) (2.5.1 Pattern matching): Pattern matching with compile-time exhaustiveness checking.
+- [64](examples/64-pattern-matching) (2.5.1 Pattern matching): match syntax: value, range and or-patterns, and exhaustiveness checking of values within an alternative.
 - [65](examples/65-pattern-matching) (2.5.1 Pattern matching): A concise pattern test over named alternatives, checked against the choice's declared alternatives.
 - [66](examples/66-interior-mutability) (2.6 Interior mutability): Interior mutability: changing an object through a const borrow, as the base for cell, ref_cell and mutex.
 - [67](examples/67-interior-mutability) (2.6 Interior mutability): A guard object that lends out the data for exactly as long as the lock is held. A generic mutex<T> does work, but it hands the data to a callback instead (see example T1).

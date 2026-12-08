@@ -5,7 +5,7 @@
   "circle": "accepts",
   "ours": "accepts",
   "our_error": "",
-  "explanation": "A match with value, range, variant-type, structured-binding, guard and wildcard patterns; removing the wildcard is an exhaustiveness error. The closest C++ switches on std::variant::index() with checked std::get and is accepted, but nothing checks exhaustiveness and every pattern is spelled out by hand.",
-  "lost": "Pattern matching with compile-time exhaustiveness checking.",
+  "explanation": "A match with value, range, variant-type, structured-binding, guard and wildcard patterns; removing the wildcard is an exhaustiveness error. The C++ form is std::visit over a variant with one struct per alternative: -fsafe-cxx accepts it, and leaving out an alternative is a compile error, so exhaustiveness over alternatives is checked. Value and range patterns are written as ifs inside each case, and nothing checks those for completeness.",
+  "lost": "match syntax: value, range and or-patterns, and exhaustiveness checking of values within an alternative.",
   "outcome": "cannot-express"
 }
