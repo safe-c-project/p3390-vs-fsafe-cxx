@@ -8,6 +8,9 @@
   "explanation": "Analog: m.insert_or_assign(m.at(1), 5), key aliasing *this, is safe (map insert keeps references valid); refused by the overlap rule.",
   "lost": "",
   "outcome": "false-positive",
+  "rewrite": "ours-rewrite.cpp",
+  "rewrite_change": "the key is copied out of the map before the call, so no argument overlaps the mutable map reference.",
+  "rust": "n/a",
   "stock": {
     "clang": "silent",
     "clang_lifetime": "silent",

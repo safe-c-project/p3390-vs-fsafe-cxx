@@ -20,6 +20,8 @@ The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No comp
 
 r6 = f6(60) is safe; refused at f6s mutable static (same cause as 04c), not at the use.
 
+**Accepted rewrite:** [ours-rewrite.cpp](ours-rewrite.cpp). the map is a local of main passed to f6 instead of a mutable function-local static, and f6 is static so its result is inferred from its body (it borrows from the map, not the temporary key). Safe Rust, on the original shape: refuses.
+
 ## Original
 
 ```cpp
@@ -46,6 +48,22 @@ int main() {
   // *Incorrectly* rejects usage of r6.
   // The return reference r6 should not be constrained by the lifetime of 60.
   int z = r6;
+}
+```
+
+## Variant ours-rewrite.cpp (accepts)
+
+```cpp
+// Baxter 05, r6, rewritten: the map lives in main and is passed to f6 instead of being a function-local static.
+#include <map>
+static const int& f6(std::map<int, int>& map, const int& key) {
+  return map[key];
+}
+int main() {
+  std::map<int, int> map;
+  const int& r6 = f6(map, 60);
+  int z = r6;
+  return z;
 }
 ```
 

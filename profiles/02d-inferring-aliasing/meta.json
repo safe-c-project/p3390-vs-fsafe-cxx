@@ -8,6 +8,9 @@
   "explanation": "f3(vec1, vec1[2]) is safe (push_back(const T&) handles self-reference) but our overlap rule refuses it, exactly the Profiles false positive Baxter names.",
   "lost": "",
   "outcome": "false-positive",
+  "rewrite": "ours-rewrite.cpp",
+  "rewrite_change": "vec1[2] is copied into a local before the call, so no argument overlaps the mutable vector reference.",
+  "rust": "refuses",
   "profiles_paper": "rejects",
   "stock": {
     "clang": "silent",

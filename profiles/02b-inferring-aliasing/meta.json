@@ -8,6 +8,9 @@
   "explanation": "Correct call f1(vec1.begin(), vec1.end()) is refused because f1s body is refused; Circle would also need an unsafe block in f1.",
   "lost": "",
   "outcome": "false-positive",
+  "rewrite": "ours-rewrite.cpp",
+  "rewrite_change": "f1 takes the whole vector instead of an iterator pair, so both ends of the sort range come from one container, which the range rule accepts.",
+  "rust": "refuses",
   "profiles_paper": "rejects",
   "stock": {
     "clang": "silent",

@@ -8,6 +8,9 @@
   "explanation": "r6 = f6(60) is safe; refused at f6s mutable static (same cause as 04c), not at the use.",
   "lost": "",
   "outcome": "false-positive",
+  "rewrite": "ours-rewrite.cpp",
+  "rewrite_change": "the map is a local of main passed to f6 instead of a mutable function-local static, and f6 is static so its result is inferred from its body (it borrows from the map, not the temporary key).",
+  "rust": "refuses",
   "profiles_paper": "rejects",
   "stock": {
     "clang": "silent",

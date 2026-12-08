@@ -19,6 +19,8 @@ The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No comp
 
 Analog: m.insert_or_assign(m.at(1), 5), key aliasing *this, is safe (map insert keeps references valid); refused by the overlap rule.
 
+**Accepted rewrite:** [ours-rewrite.cpp](ours-rewrite.cpp). the key is copied out of the map before the call, so no argument overlaps the mutable map reference. Safe Rust, on the original shape: n/a.
+
 ## Original
 
 ```cpp
@@ -59,6 +61,20 @@ std::pair<iterator, bool> map<Key, T>::insert_or_assign( const Key& k, M&& obj )
 //   `k` or `value`.
 template< class M >
 iterator insert_or_assign( const_iterator hint, const Key& k, M&& obj );
+```
+
+## Variant ours-rewrite.cpp (accepts)
+
+```cpp
+// Baxter 13 analog, rewritten: the key is copied out of the map before the call, so no argument aliases *this.
+#include <map>
+int main() {
+  std::map<int, int> m;
+  m[1] = 2;
+  int key = m.at(1);
+  m.insert_or_assign(key, 5);
+  return m.at(2);
+}
 ```
 
 ## -fsafe-cxx version (rejects)

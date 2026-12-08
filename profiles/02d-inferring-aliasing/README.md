@@ -20,6 +20,8 @@ The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No comp
 
 f3(vec1, vec1[2]) is safe (push_back(const T&) handles self-reference) but our overlap rule refuses it, exactly the Profiles false positive Baxter names.
 
+**Accepted rewrite:** [ours-rewrite.cpp](ours-rewrite.cpp). vec1[2] is copied into a local before the call, so no argument overlaps the mutable vector reference. Safe Rust, on the original shape: refuses.
+
 ## Original
 
 ```cpp
@@ -39,6 +41,21 @@ int main() {
 
   // *Incorrectly* rejects call.
   f3(vec1, vec1[2]);
+}
+```
+
+## Variant ours-rewrite.cpp (accepts)
+
+```cpp
+// Baxter 02, call #4, rewritten: the element is copied before the call, so no argument aliases the mutable one.
+#include <vector>
+void f3(std::vector<int>& vec, const int& x) {
+  vec.push_back(x);
+}
+int main() {
+  std::vector<int> vec1{1, 2, 3}, vec2;
+  int x = vec1[2];
+  f3(vec1, x);
 }
 ```
 

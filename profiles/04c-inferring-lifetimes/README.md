@@ -19,6 +19,8 @@ The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No comp
 
 f6 is lifetime-safe but a mutable function static is refused; our reason is races (two threads calling f6 would race), not lifetime.
 
+**Accepted rewrite:** [ours-rewrite.cpp](ours-rewrite.cpp). the map is a parameter of f6 instead of a mutable function-local static, and f6 is static so its result is inferred from its body; there is no main in either file, so the rewrite is only compiled. Safe Rust, on the original shape: refuses.
+
 ## Original
 
 ```cpp
@@ -39,6 +41,16 @@ const int& f5(const int& x, const int& y) {
 // reference parameter.
 const int& f6(const int& key) {
   static std::map<int, int> map;
+  return map[key];
+}
+```
+
+## Variant ours-rewrite.cpp (accepts)
+
+```cpp
+// Baxter 04, f6, rewritten: the map is a parameter instead of a mutable function-local static.
+#include <map>
+static const int& f6(std::map<int, int>& map, const int& key) {
   return map[key];
 }
 ```

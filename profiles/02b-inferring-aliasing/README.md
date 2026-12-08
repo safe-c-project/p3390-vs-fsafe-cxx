@@ -20,6 +20,8 @@ The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No comp
 
 Correct call f1(vec1.begin(), vec1.end()) is refused because f1s body is refused; Circle would also need an unsafe block in f1.
 
+**Accepted rewrite:** [ours-rewrite.cpp](ours-rewrite.cpp). f1 takes the whole vector instead of an iterator pair, so both ends of the sort range come from one container, which the range rule accepts. Safe Rust, on the original shape: refuses.
+
 ## Original
 
 ```cpp
@@ -39,6 +41,21 @@ int main() {
 
   // *Incorrectly* rejects call.
   f3(vec1, vec1[2]);
+}
+```
+
+## Variant ours-rewrite.cpp (accepts)
+
+```cpp
+// Baxter 02, call #2, rewritten: f1 takes the whole container, so both ends come from one object.
+#include <algorithm>
+#include <vector>
+void f1(std::vector<int>& v) {
+  std::sort(v.begin(), v.end());
+}
+int main() {
+  std::vector<int> vec1, vec2;
+  f1(vec1);
 }
 ```
 

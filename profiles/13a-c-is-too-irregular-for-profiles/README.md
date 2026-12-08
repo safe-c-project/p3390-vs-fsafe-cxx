@@ -19,6 +19,8 @@ The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No comp
 
 Analog: m.find(1) then it->second is safe; refused by our map-iterator ban (style cost, rewrite with contains/at), not by lifetime.
 
+**Accepted rewrite:** [ours-rewrite.cpp](ours-rewrite.cpp). m.contains(1) and m.at(1) replace find() and the iterator, so no map iterator is used. Safe Rust, on the original shape: accepts.
+
 ## Original
 
 ```cpp
@@ -59,6 +61,18 @@ std::pair<iterator, bool> map<Key, T>::insert_or_assign( const Key& k, M&& obj )
 //   `k` or `value`.
 template< class M >
 iterator insert_or_assign( const_iterator hint, const Key& k, M&& obj );
+```
+
+## Variant ours-rewrite.cpp (accepts)
+
+```cpp
+// Baxter 13 analog, rewritten: contains() and at() instead of find() and an iterator.
+#include <map>
+int main() {
+  std::map<int, int> m;
+  m[1] = 2;
+  return m.contains(1) ? m.at(1) : 0;
+}
 ```
 
 ## -fsafe-cxx version (rejects)
