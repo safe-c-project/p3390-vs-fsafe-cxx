@@ -59,7 +59,7 @@ Compiler output:
 ours.cpp:7:23: error: a thread given something it does not own is not allowed in Safe C++; capture by value only owned data (move it in); share std::shared_ptr<const T>, an atomic or a monitor class
     7 |   std::jthread t(foo, std::ref(x));
       |                       ^
-ours.cpp:7:23: error: 'ref' is not allowed in Safe C++; it is not on the Safe C++ library list yet; use a listed alternative, or call it from a file that is not Safe C++
+ours.cpp:7:23: error: 'ref' is not allowed in Safe C++; it is not on the Safe C++ library list; use a listed alternative, or call it from a file that is not Safe C++
 2 errors generated.
 ```
 

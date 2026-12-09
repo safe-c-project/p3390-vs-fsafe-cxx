@@ -10,11 +10,15 @@
 import { readdirSync, readFileSync, writeFileSync, existsSync } from "fs";
 import { spawnSync } from "child_process";
 import { tmpdir } from "os";
-import { join } from "path";
+import { join, dirname } from "path";
 
 const CXX = process.env.CXX ?? "clang++";
 const check = process.argv.includes("--check");
-const flags = ["-std=c++23", "-w", "-fno-color-diagnostics"];
+// The safe:: headers (<safe/synchronized.hpp> ...): the release package has them in share/safe-cxx-std,
+// which safec++ passes; a development build is pointed at the repo copy with SAFE_CXX_STD.
+const SAFE_STD = process.env.SAFE_CXX_STD ?? join(dirname(CXX), "..", "share", "safe-cxx-std");
+const safeStd = existsSync(SAFE_STD) ? ["-isystem", SAFE_STD] : [];
+const flags = ["-std=c++23", "-w", "-fno-color-diagnostics", ...safeStd];
 if (process.platform === "darwin") {
   const sdk = spawnSync("xcrun", ["--show-sdk-path"]).stdout.toString().trim();
   flags.push("-isysroot", sdk, "-isystem", `${sdk}/usr/include/c++/v1`);
@@ -47,7 +51,7 @@ const version = (cxx: string) => {
   if (!m) return cxx;
   return m[1] ? `${m[1].replace("Homebrew clang", "LLVM clang")} ${m[2]}` : `GCC ${m[4]}`;
 };
-const stockFlags = (clang: boolean) => ["-std=c++23", "-Wall", "-Wextra", "-D__unsafe=", clang ? "-fno-color-diagnostics" : "-fdiagnostics-color=never",
+const stockFlags = (clang: boolean) => ["-std=c++23", "-Wall", "-Wextra", "-D__unsafe=", ...safeStd, clang ? "-fno-color-diagnostics" : "-fdiagnostics-color=never",
   ...(clang && process.platform === "darwin" ? ["-isysroot", spawnSync("xcrun", ["--show-sdk-path"]).stdout.toString().trim()] : [])];
 const STOCK: { key: string; label: string; cxx: string; args: string[] }[] = [
   { key: "clang", label: `Standard C++ (${version(STOCK_CLANG)})`, cxx: STOCK_CLANG, args: [...stockFlags(true), "-fsyntax-only"] },

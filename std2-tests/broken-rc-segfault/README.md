@@ -145,7 +145,7 @@ int main() { drop_only(); }
 Compiler output:
 
 ```text
-ours.cpp:9:50: error: std::reference_wrapper is not allowed in Safe C++; it is not on the Safe C++ library list yet
+ours.cpp:9:50: error: std::reference_wrapper is not allowed in Safe C++; it is not on the Safe C++ library list
     9 |     std::shared_ptr<std::reference_wrapper<int>> p;
       |                                                  ^
 ours.cpp:9:50: error: a variable whose type holds a borrow inside a class is not allowed in Safe C++; keep the reference, view or iterator in a variable of its own
@@ -153,7 +153,7 @@ ours.cpp:9:50: error: a temporary of a class that holds a borrow is not allowed 
 ours.cpp:12:11: error: a temporary of a class that holds a borrow is not allowed in Safe C++; the checker cannot follow the borrow inside it; pass the reference, view or iterator itself
    12 |       p = std::make_shared<std::reference_wrapper<int>>(x);
       |           ^
-ours.cpp:13:11: error: 'get' is not allowed in Safe C++; it is not on the Safe C++ library list yet; use a listed alternative, or call it from a file that is not Safe C++
+ours.cpp:13:11: error: 'get' is not allowed in Safe C++; it is not on the Safe C++ library list; use a listed alternative, or call it from a file that is not Safe C++
    13 |       if (p->get() != 1234) throw std::runtime_error("unequal values");
       |           ^
 5 errors generated.

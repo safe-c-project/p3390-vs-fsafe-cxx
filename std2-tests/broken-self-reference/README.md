@@ -65,7 +65,7 @@ Compiler output:
 ours.cpp:6:15: error: a 'mutable' field is not allowed in Safe C++; const methods must not change the object
     6 |   mutable int x{};
       |               ^
-ours.cpp:7:50: error: std::reference_wrapper is not allowed in Safe C++; it is not on the Safe C++ library list yet
+ours.cpp:7:50: error: std::reference_wrapper is not allowed in Safe C++; it is not on the Safe C++ library list
     7 |   std::optional<std::reference_wrapper<const X>> b;
       |                                                  ^
 ours.cpp:7:50: error: a field holding a raw pointer, reference or view is not allowed in Safe C++; store an owning type (std::string, std::vector, std::unique_ptr, std::shared_ptr) or an index

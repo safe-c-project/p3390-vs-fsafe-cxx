@@ -64,16 +64,16 @@ int main() {
 Compiler output:
 
 ```text
-ours.cpp:8:50: error: std::reference_wrapper is not allowed in Safe C++; it is not on the Safe C++ library list yet
+ours.cpp:8:50: error: std::reference_wrapper is not allowed in Safe C++; it is not on the Safe C++ library list
     8 |   std::vector<std::reference_wrapper<const int>> v{std::cref(i), std::cref(j)};
       |                                                  ^
 ours.cpp:8:51: error: an initializer list of references, views or iterators is not allowed in Safe C++; pass them one by one, or put owned values in the list
     8 |   std::vector<std::reference_wrapper<const int>> v{std::cref(i), std::cref(j)};
       |                                                   ^
-ours.cpp:8:52: error: 'cref' is not allowed in Safe C++; it is not on the Safe C++ library list yet; use a listed alternative, or call it from a file that is not Safe C++
+ours.cpp:8:52: error: 'cref' is not allowed in Safe C++; it is not on the Safe C++ library list; use a listed alternative, or call it from a file that is not Safe C++
     8 |   std::vector<std::reference_wrapper<const int>> v{std::cref(i), std::cref(j)};
       |                                                    ^
-ours.cpp:8:66: error: 'cref' is not allowed in Safe C++; it is not on the Safe C++ library list yet; use a listed alternative, or call it from a file that is not Safe C++
+ours.cpp:8:66: error: 'cref' is not allowed in Safe C++; it is not on the Safe C++ library list; use a listed alternative, or call it from a file that is not Safe C++
     8 |   std::vector<std::reference_wrapper<const int>> v{std::cref(i), std::cref(j)};
       |                                                                  ^
 ```

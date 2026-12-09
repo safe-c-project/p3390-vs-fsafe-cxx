@@ -5,11 +5,11 @@
   "circle": "accepts",
   "ours": "rejects",
   "our_error": "detaching a thread is not allowed in Safe C++; a detached thread outlives what it uses; let the jthread join",
-  "explanation": "We reject safe code: std::shared_mutex and std::shared_lock not on the library list (library gaps); detach() refused (std2::thread detaches on drop, safe there because entries are 'static + send). Monitor classes and shared_ptr<IntMutex> themselves pass.",
+  "explanation": "We reject safe code: detach() is refused (std2::thread detaches on drop, safe there because entries are 'static + send). The reader-writer lock ports directly: std2::shared_mutex<box<int>> is safe::synchronized<int>. Monitor classes and shared_ptr<IntMutex> pass.",
   "lost": "",
   "outcome": "false-positive",
   "rewrite": "ours-rewrite.cpp",
-  "rewrite_change": "no detach() (the jthread joins at scope end) and the reader/writer monitor uses std::mutex instead of std::shared_mutex, neither of which is accepted by -fsafe-cxx.",
+  "rewrite_change": "no detach() (the jthread joins at scope end); nothing else changes",
   "rust": "accepts",
   "stock": {
     "clang": "silent",

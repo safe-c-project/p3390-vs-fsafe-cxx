@@ -1,11 +1,13 @@
 // Port of thread_test: arc<mutex<int>> -> std::shared_ptr to a monitor class (std::mutex guards
 // no data, so the int lives beside the mutex). std2::thread detaches on drop; std::jthread joins,
-// so the "detach on drop" block calls detach() explicitly. shared_mutex<box<int>> -> a monitor
-// with std::shared_mutex and a std::unique_ptr<int>. Send/sync static_asserts have no analog.
+// so the "detach on drop" block calls detach() explicitly. shared_mutex<box<int>> ->
+// safe::synchronized<int>, the same lock that owns its data (a const box<int> gives a const int;
+// a const std::unique_ptr<int> would not, so the box becomes the int). Send/sync static_asserts
+// have no analog.
 #include <chrono>
 #include <memory>
 #include <mutex>
-#include <shared_mutex>
+#include <safe/synchronized.hpp>
 #include <stdexcept>
 #include <thread>
 #include <vector>
@@ -88,21 +90,6 @@ void mutex_test() {
   assert_eq(val, expected);
 }
 
-class BoxSharedMutex {
-  std::shared_mutex m_;
-  std::unique_ptr<int> value_;
-public:
-  explicit BoxSharedMutex(int v) : value_(std::make_unique<int>(v)) {}
-  void increment() {
-    std::unique_lock guard(m_);
-    *value_ += 1;
-  }
-  int read() {
-    std::shared_lock guard(m_);
-    return *value_;
-  }
-};
-
 constexpr int num_iters = 10'000;
 constexpr int num_writer_threads = 4;
 constexpr int num_reader_threads = 8;
@@ -110,20 +97,20 @@ constexpr int value = num_writer_threads * num_iters;
 
 void shared_mutex_test() {
   std::vector<std::jthread> threads = {};
-  std::shared_ptr<BoxSharedMutex> sp = std::make_shared<BoxSharedMutex>(0);
-  auto writer = [](std::shared_ptr<BoxSharedMutex> sp) {
+  auto sp = std::make_shared<const safe::synchronized<int>>(0);
+  auto writer = [](std::shared_ptr<const safe::synchronized<int>> sp) {
     std::this_thread::sleep_for(std::chrono::milliseconds(250));
     for (int i = 0; i < num_iters; ++i) {
       std::this_thread::yield();
-      sp->increment();
+      sp->write().get() += 1;
     }
   };
-  auto reader = [](std::shared_ptr<BoxSharedMutex> sp) {
+  auto reader = [](std::shared_ptr<const safe::synchronized<int>> sp) {
     std::this_thread::sleep_for(std::chrono::milliseconds(250));
     int v = 0;
     do {
       std::this_thread::yield();
-      v = sp->read();
+      v = sp->read().get();
     } while (v < value);
   };
   for (int i = 0; i < num_writer_threads; ++i)
@@ -132,7 +119,7 @@ void shared_mutex_test() {
     threads.push_back(std::jthread(reader, sp));
   for (std::jthread& t : threads)
     t.join();
-  assert_eq(sp->read(), value);
+  assert_eq(sp->read().get(), value);
 }
 
 int main() {

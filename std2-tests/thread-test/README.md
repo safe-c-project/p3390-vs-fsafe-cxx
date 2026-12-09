@@ -17,9 +17,9 @@ The -fsafe-cxx version compiled as plain C++ (-std=c++23 -Wall -Wextra). No comp
 
 **Result:** we reject safe code.
 
-We reject safe code: std::shared_mutex and std::shared_lock not on the library list (library gaps); detach() refused (std2::thread detaches on drop, safe there because entries are 'static + send). Monitor classes and shared_ptr<IntMutex> themselves pass.
+We reject safe code: detach() is refused (std2::thread detaches on drop, safe there because entries are 'static + send). The reader-writer lock ports directly: std2::shared_mutex<box<int>> is safe::synchronized<int>. Monitor classes and shared_ptr<IntMutex> pass.
 
-**Accepted rewrite:** [ours-rewrite.cpp](ours-rewrite.cpp). no detach() (the jthread joins at scope end) and the reader/writer monitor uses std::mutex instead of std::shared_mutex, neither of which is accepted by -fsafe-cxx. Safe Rust, on the original shape: accepts.
+**Accepted rewrite:** [ours-rewrite.cpp](ours-rewrite.cpp). no detach() (the jthread joins at scope end); nothing else changes Safe Rust, on the original shape: accepts.
 
 ## Original
 
@@ -230,12 +230,13 @@ int main() safe
 
 ```cpp
 // Port of thread_test, rewritten. arc<mutex<int>> -> std::shared_ptr to a monitor class (std::mutex
-// guards no data, so the int lives beside the mutex). Rewrite changes: no detach(), the jthread
-// joins when it goes out of scope; the reader/writer monitor uses std::mutex instead of
-// std::shared_mutex. Send/sync static_asserts have no analog.
+// guards no data, so the int lives beside the mutex). Rewrite change: no detach(), the jthread joins
+// when it goes out of scope. shared_mutex<box<int>> -> safe::synchronized<int>, as in ours.cpp.
+// Send/sync static_asserts have no analog.
 #include <chrono>
 #include <memory>
 #include <mutex>
+#include <safe/synchronized.hpp>
 #include <stdexcept>
 #include <thread>
 #include <vector>
@@ -316,21 +317,6 @@ void mutex_test() {
   assert_eq(val, expected);
 }
 
-class BoxSharedMutex {
-  std::mutex m_;
-  std::unique_ptr<int> value_;
-public:
-  explicit BoxSharedMutex(int v) : value_(std::make_unique<int>(v)) {}
-  void increment() {
-    std::scoped_lock guard(m_);
-    *value_ += 1;
-  }
-  int read() {
-    std::scoped_lock guard(m_);
-    return *value_;
-  }
-};
-
 constexpr int num_iters = 10'000;
 constexpr int num_writer_threads = 4;
 constexpr int num_reader_threads = 8;
@@ -338,20 +324,20 @@ constexpr int value = num_writer_threads * num_iters;
 
 void shared_mutex_test() {
   std::vector<std::jthread> threads = {};
-  std::shared_ptr<BoxSharedMutex> sp = std::make_shared<BoxSharedMutex>(0);
-  auto writer = [](std::shared_ptr<BoxSharedMutex> sp) {
+  auto sp = std::make_shared<const safe::synchronized<int>>(0);
+  auto writer = [](std::shared_ptr<const safe::synchronized<int>> sp) {
     std::this_thread::sleep_for(std::chrono::milliseconds(250));
     for (int i = 0; i < num_iters; ++i) {
       std::this_thread::yield();
-      sp->increment();
+      sp->write().get() += 1;
     }
   };
-  auto reader = [](std::shared_ptr<BoxSharedMutex> sp) {
+  auto reader = [](std::shared_ptr<const safe::synchronized<int>> sp) {
     std::this_thread::sleep_for(std::chrono::milliseconds(250));
     int v = 0;
     do {
       std::this_thread::yield();
-      v = sp->read();
+      v = sp->read().get();
     } while (v < value);
   };
   for (int i = 0; i < num_writer_threads; ++i)
@@ -360,7 +346,7 @@ void shared_mutex_test() {
     threads.push_back(std::jthread(reader, sp));
   for (std::jthread& t : threads)
     t.join();
-  assert_eq(sp->read(), value);
+  assert_eq(sp->read().get(), value);
 }
 
 int main() {
@@ -375,12 +361,14 @@ int main() {
 ```cpp
 // Port of thread_test: arc<mutex<int>> -> std::shared_ptr to a monitor class (std::mutex guards
 // no data, so the int lives beside the mutex). std2::thread detaches on drop; std::jthread joins,
-// so the "detach on drop" block calls detach() explicitly. shared_mutex<box<int>> -> a monitor
-// with std::shared_mutex and a std::unique_ptr<int>. Send/sync static_asserts have no analog.
+// so the "detach on drop" block calls detach() explicitly. shared_mutex<box<int>> ->
+// safe::synchronized<int>, the same lock that owns its data (a const box<int> gives a const int;
+// a const std::unique_ptr<int> would not, so the box becomes the int). Send/sync static_asserts
+// have no analog.
 #include <chrono>
 #include <memory>
 #include <mutex>
-#include <shared_mutex>
+#include <safe/synchronized.hpp>
 #include <stdexcept>
 #include <thread>
 #include <vector>
@@ -463,21 +451,6 @@ void mutex_test() {
   assert_eq(val, expected);
 }
 
-class BoxSharedMutex {
-  std::shared_mutex m_;
-  std::unique_ptr<int> value_;
-public:
-  explicit BoxSharedMutex(int v) : value_(std::make_unique<int>(v)) {}
-  void increment() {
-    std::unique_lock guard(m_);
-    *value_ += 1;
-  }
-  int read() {
-    std::shared_lock guard(m_);
-    return *value_;
-  }
-};
-
 constexpr int num_iters = 10'000;
 constexpr int num_writer_threads = 4;
 constexpr int num_reader_threads = 8;
@@ -485,20 +458,20 @@ constexpr int value = num_writer_threads * num_iters;
 
 void shared_mutex_test() {
   std::vector<std::jthread> threads = {};
-  std::shared_ptr<BoxSharedMutex> sp = std::make_shared<BoxSharedMutex>(0);
-  auto writer = [](std::shared_ptr<BoxSharedMutex> sp) {
+  auto sp = std::make_shared<const safe::synchronized<int>>(0);
+  auto writer = [](std::shared_ptr<const safe::synchronized<int>> sp) {
     std::this_thread::sleep_for(std::chrono::milliseconds(250));
     for (int i = 0; i < num_iters; ++i) {
       std::this_thread::yield();
-      sp->increment();
+      sp->write().get() += 1;
     }
   };
-  auto reader = [](std::shared_ptr<BoxSharedMutex> sp) {
+  auto reader = [](std::shared_ptr<const safe::synchronized<int>> sp) {
     std::this_thread::sleep_for(std::chrono::milliseconds(250));
     int v = 0;
     do {
       std::this_thread::yield();
-      v = sp->read();
+      v = sp->read().get();
     } while (v < value);
   };
   for (int i = 0; i < num_writer_threads; ++i)
@@ -507,7 +480,7 @@ void shared_mutex_test() {
     threads.push_back(std::jthread(reader, sp));
   for (std::jthread& t : threads)
     t.join();
-  assert_eq(sp->read(), value);
+  assert_eq(sp->read().get(), value);
 }
 
 int main() {
@@ -520,18 +493,14 @@ int main() {
 Compiler output:
 
 ```text
-In file included from ours.cpp:10:
+In file included from ours.cpp:12:
 In file included from /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/thread:100:
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__thread/jthread.h:98:30: error: detaching a thread is not allowed in Safe C++; a detached thread outlives what it uses; let the jthread join
    98 |   _LIBCPP_HIDE_FROM_ABI void detach() { __thread_.detach(); }
       |                              ^
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__thread/jthread.h:98:30: error: detaching a thread is not allowed in Safe C++; a detached thread outlives what it uses; let the jthread join
-ours.cpp:92:21: error: std::shared_mutex is not allowed in Safe C++; it is not on the Safe C++ library list yet
-   92 |   std::shared_mutex m_;
-      |                     ^
-ours.cpp:97:22: error: std::shared_mutex is not allowed in Safe C++; it is not on the Safe C++ library list yet
-   97 |     std::unique_lock guard(m_);
-      |                      ^
+note: 152 function bodies with errors were not checked for nullable pointers, locks or lifetimes, and may have more errors
+2 errors generated.
 ```
 
 ## Diff
@@ -539,18 +508,20 @@ ours.cpp:97:22: error: std::shared_mutex is not allowed in Safe C++; it is not o
 ```diff
 --- circle.cxx
 +++ ours.cpp
-@@ -1,199 +1,141 @@
+@@ -1,199 +1,128 @@
 -// Copyright 2024 Christian Mazakas
 -// Distributed under the Boost Software License, Version 1.0. (See accompanying
 -// file LICENSE.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
 +// Port of thread_test: arc<mutex<int>> -> std::shared_ptr to a monitor class (std::mutex guards
 +// no data, so the int lives beside the mutex). std2::thread detaches on drop; std::jthread joins,
-+// so the "detach on drop" block calls detach() explicitly. shared_mutex<box<int>> -> a monitor
-+// with std::shared_mutex and a std::unique_ptr<int>. Send/sync static_asserts have no analog.
++// so the "detach on drop" block calls detach() explicitly. shared_mutex<box<int>> ->
++// safe::synchronized<int>, the same lock that owns its data (a const box<int> gives a const int;
++// a const std::unique_ptr<int> would not, so the box becomes the int). Send/sync static_asserts
++// have no analog.
 +#include <chrono>
 +#include <memory>
 +#include <mutex>
-+#include <shared_mutex>
++#include <safe/synchronized.hpp>
 +#include <stdexcept>
 +#include <thread>
 +#include <vector>
@@ -737,28 +708,14 @@ ours.cpp:97:22: error: std::shared_mutex is not allowed in Safe C++; it is not o
 -{
 -  using value_type = std2::box<int>;
 -  using mutex_type = std2::shared_mutex<value_type>;
-+class BoxSharedMutex {
-+  std::shared_mutex m_;
-+  std::unique_ptr<int> value_;
-+public:
-+  explicit BoxSharedMutex(int v) : value_(std::make_unique<int>(v)) {}
-+  void increment() {
-+    std::unique_lock guard(m_);
-+    *value_ += 1;
-+  }
-+  int read() {
-+    std::shared_lock guard(m_);
-+    return *value_;
-+  }
-+};
- 
--  static_assert(mutex_type~is_send);
--  static_assert(mutex_type~is_sync);
 +constexpr int num_iters = 10'000;
 +constexpr int num_writer_threads = 4;
 +constexpr int num_reader_threads = 8;
 +constexpr int value = num_writer_threads * num_iters;
  
+-  static_assert(mutex_type~is_send);
+-  static_assert(mutex_type~is_sync);
+-
 -  static int const num_iters = 10'000;
 -  static int const num_writer_threads = 4;
 -  static int const num_reader_threads = 8;
@@ -774,8 +731,8 @@ ours.cpp:97:22: error: std::shared_mutex is not allowed in Safe C++; it is not o
 -
 +void shared_mutex_test() {
 +  std::vector<std::jthread> threads = {};
-+  std::shared_ptr<BoxSharedMutex> sp = std::make_shared<BoxSharedMutex>(0);
-+  auto writer = [](std::shared_ptr<BoxSharedMutex> sp) {
++  auto sp = std::make_shared<const safe::synchronized<int>>(0);
++  auto writer = [](std::shared_ptr<const safe::synchronized<int>> sp) {
 +    std::this_thread::sleep_for(std::chrono::milliseconds(250));
      for (int i = 0; i < num_iters; ++i) {
 -      unsafe { std::this_thread::yield(); }
@@ -784,7 +741,7 @@ ours.cpp:97:22: error: std::shared_mutex is not allowed in Safe C++; it is not o
 -      value_type^ v = mut guard.borrow();
 -      mut *v.borrow() += 1;
 +      std::this_thread::yield();
-+      sp->increment();
++      sp->write().get() += 1;
      }
 -
 -    drp sp;
@@ -793,7 +750,7 @@ ours.cpp:97:22: error: std::shared_mutex is not allowed in Safe C++; it is not o
 -  auto reader = [](std2::arc<mutex_type> sp) safe {
 -    unsafe { std::this_thread::sleep_for(std::chrono::milliseconds(250)); }
 -
-+  auto reader = [](std::shared_ptr<BoxSharedMutex> sp) {
++  auto reader = [](std::shared_ptr<const safe::synchronized<int>> sp) {
 +    std::this_thread::sleep_for(std::chrono::milliseconds(250));
      int v = 0;
      do {
@@ -806,7 +763,7 @@ ours.cpp:97:22: error: std::shared_mutex is not allowed in Safe C++; it is not o
 -
 -    drp sp;
 +      std::this_thread::yield();
-+      v = sp->read();
++      v = sp->read().get();
 +    } while (v < value);
    };
 -
@@ -832,7 +789,7 @@ ours.cpp:97:22: error: std::shared_mutex is not allowed in Safe C++; it is not o
 +    threads.push_back(std::jthread(reader, sp));
 +  for (std::jthread& t : threads)
 +    t.join();
-+  assert_eq(sp->read(), value);
++  assert_eq(sp->read().get(), value);
  }
  
 -int main() safe
