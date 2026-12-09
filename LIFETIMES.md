@@ -96,9 +96,22 @@ another. Moves are tracked too: a moved-from local cannot be used until it is as
 ## 2. Written lifetimes, for types that store borrows
 
 A view class (`[[gsl::Pointer]]`) may store borrows that all have one lifetime. Since December 5, 2026, any class may
-store borrows with several lifetimes if it declares them. The spellings are the ones in the
-upstream Clang lifetime-annotations strawman (Utkarsh Saxena, Google), so code written for `-fsafe-cxx` should keep
-working if upstream adopts them; they are plain C++ attributes that other compilers ignore.
+store borrows with several lifetimes if it declares them. They are plain C++ attributes that other compilers ignore.
+
+**Where each attribute comes from.** The engine and some attributes are upstream Clang. The attributes for lifetime
+parameters are implemented only in `-fsafe-cxx`: no LLVM release or pull request has them.
+
+| Attribute | Status upstream | Where it is from |
+|---|---|---|
+| `[[clang::lifetimebound]]` | in Clang | [Clang attribute docs](https://clang.llvm.org/docs/AttributeReference.html#lifetimebound) |
+| `[[gsl::Owner]]`, `[[gsl::Pointer]]` | in Clang | from the C++ Core Guidelines lifetime profile; [Clang attribute docs](https://clang.llvm.org/docs/AttributeReference.html#owner) |
+| The analysis these run on | in Clang, warnings only | [RFC: intra-procedural lifetime analysis](https://discourse.llvm.org/t/rfc-intra-procedural-lifetime-analysis-in-clang/86291), [docs](https://clang.llvm.org/docs/LifetimeSafety.html) |
+| Field-sensitive loans, container interior paths | open pull requests | [llvm#207520](https://github.com/llvm/llvm-project/pull/207520), [llvm#207523](https://github.com/llvm/llvm-project/pull/207523) |
+| `places` and `invalidates` contracts | open pull request (prototype) | [llvm#236200](https://github.com/llvm/llvm-project/pull/236200); not used here |
+| `lifetime_params`, `lifetime`, `lifetimes` | not in Clang | implemented here. The spelling follows a strawman Utkarsh Saxena (Google) showed in a 2026 talk on Clang's lifetime analysis; it has no RFC yet. An earlier, different design: [RFC: Lifetime annotations for C++](https://discourse.llvm.org/t/rfc-lifetime-annotations-for-c/61377) (2022) |
+
+Using upstream's proposed spelling means code written for `-fsafe-cxx` needs no rewrite if upstream adopts it.
+
 
 | Attribute | Meaning | Rust |
 |---|---|---|
