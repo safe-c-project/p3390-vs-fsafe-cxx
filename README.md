@@ -20,6 +20,9 @@ must-fail std2 test, next to an `-fsafe-cxx` version, with what each compiler do
 | Unsafe code | `safe` functions, `unsafe` blocks and type qualifier | `__unsafe` on a function or block |
 | Also adds | relocation, `choice`/`match`, a new standard library (std2) | nothing; where these are needed, the closest C++ and its error are shown |
 
+- How lifetimes, elision and aliasing work in -fsafe-cxx, with checked examples: [LIFETIMES.md](LIFETIMES.md).
+- What -fsafe-cxx is built from (upstream Clang, libc++, its own rules), as a diagram: [PARTS.md](PARTS.md).
+
 ## Sources
 
 - **P3390 examples**: every code example in the proposal
