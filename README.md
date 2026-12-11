@@ -14,11 +14,12 @@ must-fail std2 test, next to an `-fsafe-cxx` version, with what each compiler do
 
 | | P3390 (Circle) | `-fsafe-cxx` |
 |---|---|---|
-| Approach | extends C++ with new types and semantics | checks a subset of plain C++23, rejects the rest |
+| Approach | extends C++ with new types and semantics | checks a subset of the C++ you already write (any standard from C++11 to C++23), rejects the rest |
 | Borrows | new reference type `T^`, exclusive when mutable | plain `T&`, plus invalidation, overlap and thread rules |
-| Lifetimes | lifetime parameters in the syntax | elided or inferred; attributes where needed: `[[clang::lifetimebound]]`, `[[gsl::Owner]]`, `[[gsl::Pointer]]`, `[[clang::lifetime_params(a, b)]]`, `[[clang::lifetime(a)]]`, `[[clang::lifetimes(return = a)]]` |
-| Unsafe code | `safe` functions, `unsafe` blocks and type qualifier | `__unsafe` on a function or block |
-| Also adds | relocation, `choice`/`match`, a new standard library (std2) | nothing; where these are needed, the closest C++ and its error are shown |
+| Lifetimes | lifetime parameters in the syntax | elided or inferred; attributes only where needed:<br>• `[[clang::lifetimebound]]` on a parameter: the result borrows from this argument<br>• `[[clang::lifetimes(return = x)]]` on a function: the result borrows from `x` only<br>• `[[gsl::Owner]]` on a class (the whole type, not a field): it is a container like `std::vector`. A reference or iterator you get from it points into it, and a non-const call on it ends those<br>• `[[gsl::Pointer]]` on a class: it is a handle like `std::string_view`. A variable of this type is checked like a `T&` into whatever it was made from<br>• `[[clang::lifetime_params(a, b)]]` on a view class: names the lifetimes of what it borrows<br>• `[[clang::lifetime(a)]]` on a field: which of those lifetimes this field borrows with |
+| Unsafe code | mark each function `safe`; `unsafe` blocks and type qualifier | nothing to mark: every function in a `-fsafe-cxx` file is checked; `__unsafe` on a function or block opts out |
+| Also adds | relocation, `choice`/`match`, a new standard library (std2) | no new language features: the standard ones fill these roles (`std::variant` + `std::visit` for choice types, `std::expected` and `std::optional` for results, `std::move` for relocation). A few small `safe::` headers add what std lacks (`safe::join` for scoped threads, `safe::synchronized`) |
+| Meaning of accepted code | new semantics (for example `T^`, no implicit mutation); needs Circle | same as ISO C++: it only refuses programs, so what it accepts builds with any compiler |
 
 - How lifetimes, elision and aliasing work in -fsafe-cxx, with checked examples: [LIFETIMES.md](LIFETIMES.md).
 - What -fsafe-cxx is built from (upstream Clang, libc++, its own rules), as a diagram: [PARTS.md](PARTS.md).
